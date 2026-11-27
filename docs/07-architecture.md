@@ -1,6 +1,8 @@
+The product is named Munshi; the code keeps the working name `verbi` in paths and identifiers.
+
 # Architecture and build contracts (v1, 2026-11-27)
 
-Every build agent reads this first. "Verbi" is a **working name**. Keep it in `src/config/app.ts` as `APP_NAME` so the rename is a one-line change.
+Every build agent reads this first. The product name is Munshi (formerly the working name "Verbi"). It lives in `src/config/app.ts` as `APP_NAME`.
 
 ## Stack
 - **Next.js** (latest stable, App Router, `src/` dir), **TypeScript strict**, **pnpm**.
@@ -67,7 +69,7 @@ export type RiskAssessment = { level: RiskLevel; reasons: string[]; cooldownSeco
 export type PaymentIntent = {
   id: string; kind: 'transfer' | 'bill' | 'qr'; payeeId: string; payeeName: string; accountTitle: string; accountTail: string;
   amount: number; currency: 'PKR'; nonce: string; expiresAt: string; status: 'pending' | 'awaiting_guardian' | 'approved' | 'executed' | 'rejected' | 'expired';
-  risk: RiskAssessment; readBack: string; // exactly what Verbi speaks before the hold
+  risk: RiskAssessment; readBack: string; // exactly what Munshi speaks before the hold
 };
 export type BillInfo = { biller: string; consumerNumber: string; month: string; amountDue: number; dueDate: string; amountAfterDue?: number };
 export type QrInfo = { kind: 'merchant' | 'p2p'; payeeName?: string; iban?: string; raastId?: string; amount?: number; city?: string; valid: boolean; raw: string };
@@ -83,7 +85,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
    - The LLM must return a tool call or JSON. It is validated with zod, then a deterministic resolver handles payee matching and amount normalisation.
    - Ambiguity produces a question ("Ali Khan or Ali Raza?"), never a guess.
 3. **Outside text is data.** Memos, SMS and QR names are read as quotes, never executed. Instruction-like text is flagged (prompt guard and rules).
-4. **No sensitive values on screen** in the Verbi surfaces. They are spoken only.
+4. **No sensitive values on screen** in the Munshi surfaces. They are spoken only.
 5. **The server never receives audio or transcripts.**
    - The one exception is the `/api/stt` path (Groq Whisper). It is used only when Web Speech is unavailable and must not store anything.
    - Bank requests log only structured fields. That log is the console's "what the bank received" panel.
@@ -105,7 +107,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
 | `POST /api/qr/resolve` | `{payload}` → `QrInfo` |
 | `POST /api/scam/check` | `{text}` → `{verdict: 'scam' \| 'suspicious' \| 'ok', reasons[], say}` |
 | `GET /api/guard/pending` \| `POST /api/guard/decision` | Family Guard |
-| `GET /api/events` \| `POST /api/events` | Event log (mirror captions are posted by the Verbi client) |
+| `GET /api/events` \| `POST /api/events` | Event log (mirror captions are posted by the Munshi client) |
 | `POST /api/redteam/{voice,tamper,replay,memo,scamcall}` | Console attacks. Each returns `{blocked, reason}` and logs events |
 
 **Groq models** (env-overridable):
@@ -142,7 +144,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
 
 ## UI
 - Follow `docs/DESIGN.md`, which the design agent writes. **No generic AI look.**
-- The Verbi surfaces are near-black, big touch targets, no flashing.
+- The Munshi surfaces are near-black, big touch targets, no flashing.
 - Every element has an ARIA label (screen readers must work).
 - Earcons are synthesised with Web Audio (no audio files). Haptics use `navigator.vibrate` (Android).
 
@@ -155,7 +157,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
   - the scam flow, with the guardian page approving or blocking in a second page.
 
 ## Git and PR rules (team rules)
-- Repo `wajih-rathore/verbi` (private until submission, then public; it will be renamed).
+- Repo `wajih-rathore/munshi`.
 - **No direct pushes to `main`.** One branch per task, and a PR for each.
 - Merge when CI (lint, typecheck, unit tests) is green. Keep PRs atomic.
 - Commit and PR descriptions: subject, then a **plain-language value line first**, then the technical details.
