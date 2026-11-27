@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { enScreens } from "@/lib/i18n/en-screens";
 import { Surface } from "@/ui";
-import { DEMO_FACES } from "@/ui/faces";
+import { GuardianSchema } from "@/lib/guardian";
+import { DEMO_FACES, faceUrl } from "@/ui/faces";
 import { calibrate, savedEarSide } from "@/verbi/audio/ear/calibration";
 import { useAtEar } from "@/verbi/audio/ear/detector";
 import { unlockAudio } from "@/verbi/audio/earcons";
@@ -24,8 +25,8 @@ import { getPrefs, RATE, saveLang, savePrefs, subscribePrefs, type Prefs } from 
 import { createSession, type Session } from "./session";
 import { mirrorScreen, pickEvent, toContext, toView } from "./view";
 
-// shortcut: one demo guardian (server seed.ts); pairing is onboarding's job
-const GUARDIAN: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
+// Hamza until the guardian is set in the bank app (GET /api/account/guardian; server seed.ts holds the default)
+const DEMO_GUARDIAN: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
 
 const finishOnboarding = () => savePrefs({ onboarded: true });
 
@@ -44,6 +45,16 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
   const { dialogue } = session;
   const state = useSyncExternalStore(dialogue.subscribe, dialogue.getState, dialogue.getState);
   const [answered, setAnswered] = useState<string | null>(null); // guard question answered, by payment intent id
+  const [guardian, setGuardian] = useState(DEMO_GUARDIAN);
+  useEffect(() => {
+    fetch(`${baseUrl}/account/guardian`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const g = GuardianSchema.safeParse(data);
+        if (g.success) setGuardian({ name: g.data.name, photo: faceUrl(g.data.face) });
+      })
+      .catch(() => {}); // no server: the demo guardian stays
+  }, [baseUrl]);
 
   useEffect(() => {
     const off = dialogue.subscribe(session.resetStep);
@@ -60,7 +71,7 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
   useEffect(() => session.setAtEar(atEar), [session, atEar]);
   const ear = useSyncExternalStore(session.subscribeEar, session.earState, session.earState);
 
-  const ctx = toContext(state, prefs.audio, GUARDIAN);
+  const ctx = toContext(state, prefs.audio, guardian);
   const view = toView(state, { answered, rate: prefs.rate, detail: prefs.detail, cameraTone: prefs.cameraTone, ear: prefs.ear });
   const camera = state.screen.startsWith("camera_") ? (state.screen.slice("camera_".length) as ScanMode) : null;
   const shown = view ? arrival(view, ctx) : { key: `camera:${camera}`, title: "", say: null };

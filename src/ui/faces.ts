@@ -10,3 +10,8 @@ export const DEMO_FACES = {
   groceryStore: "/demo/faces/f7.svg",
   lesco: "/demo/faces/f8.svg",
 } as const;
+
+/** The faces a family member can pick for the guardian (people only, not Nasreen, the store or the biller). */
+export const GUARDIAN_FACE_IDS = ["f2", "f3", "f4", "f5", "f6"] as const;
+export type GuardianFaceId = (typeof GUARDIAN_FACE_IDS)[number];
+export const faceUrl = (id: GuardianFaceId) => `/demo/faces/${id}.svg`;
