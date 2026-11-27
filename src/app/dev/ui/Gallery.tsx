@@ -219,14 +219,14 @@ export function Gallery() {
             <ul className="grid grid-cols-3 gap-x-3 gap-y-6">
               {[
                 { p: 0, label: "Listen first", dashed: true },
-                { p: 0, label: "Ready" },
+                { p: 0, label: "Ready", ready: true },
                 { p: 0.55, label: "Holding" },
                 { p: 1, label: "Signed" },
                 { p: 1, label: "Done", tone: "good" as const },
                 { p: 1, label: "Not sent", tone: "stop" as const },
               ].map((s) => (
                 <li key={s.label} className="flex flex-col items-center gap-2">
-                  <ThumbprintGlyph size="md" progress={s.p} dashed={s.dashed} tone={s.tone} />
+                  <ThumbprintGlyph size="md" progress={s.p} dashed={s.dashed} ready={s.ready} tone={s.tone} />
                   <span className="text-v-sm text-fg-2">{s.label}</span>
                 </li>
               ))}

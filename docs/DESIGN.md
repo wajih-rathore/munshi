@@ -241,7 +241,7 @@ All interactive components are native `<button>` or `<a>`, have a visible text l
 | `NoteChip` | `value: Denomination` (from `contracts.ts`), `size: "sm" \| "md" \| "lg"` (64 / 112 / 152 px wide, in rem), `count?` | | `role="img"`, "1000 rupee note"; `×2` badge for counts. Put it inside a `<button>` to make it tappable |
 | `CashCounter` | `onDone(amount)`, `hideTotal?`, `initial?: Denomination[]` | empty, counting, smaller notes open, private | 2×2 tray of 5000, 1000, 500, 100 (`NoteChip lg`) + "Smaller notes" (50, 20, 10, same tray). Each tap adds a note, ticks `[10]` and speaks "Plus 1000. 11000 rupees." (self-voicing) or updates a status region (TalkBack). "Take one away" (secondary) above "Done" (primary), stacked full width |
 | `ThumbprintHold` | `onConfirm`, `onCancel?`, `disabled?`, `durationMs = 1500`, `size: "md" \| "lg"`, `label` (idle text, e.g. "Hold to allow"), `className` | idle, holding, armed, done, disabled | §3.2. Fills its wrapper: B3 makes it the lower half of the screen. Stays "Signed" until remounted (`key`) |
-| `ThumbprintGlyph` | `progress: 0–1`, `tone: "signal" \| "go" \| "halt"`, `size` | | Presentational ridges; used by `ThumbprintHold`, receipts and the gallery |
+| `ThumbprintGlyph` | `progress: 0–1`, `tone: "signal" \| "go" \| "halt"`, `size`, `dashed?`, `ready?` | | Presentational ridges; used by `ThumbprintHold`, receipts and the gallery. Track: dashed `line` = disabled, solid `fg` = ready (17:1, so ready differs from disabled in brightness, not only shape), `line` under the fill while holding |
 | `StatusStrip` | `privacy: "private" \| "quiet" \| "open"`, `audio: "earphones" \| "phone" \| "speaker" \| "vibration"`, `guardian?: { name, photo? }`, `frozen?` | normal, frozen | `<header>`, one quiet row, 64 px tall (`min-h-touch`), 20 px `chalk-dim`: icon + one word each for privacy and audio, the guardian as a small face with no text; frozen = `halt` + lock; the full sentence is the sr-only accessible label |
 | `BankMark`, `VerbiMark` | `size` | | Cobalt tile with a white inlaid diamond; void square with a `signal` bar (the Line in miniature). Decorative next to the name |
 
@@ -310,6 +310,7 @@ Component rules:
 | State | Screen | Sound / haptic |
 |---|---|---|
 | read-back | "Listen to the details"; thumbprint dashed, `disabled` until the read-back plays once | Understood |
+| ready | "Hold your thumb here"; ridges solid `chalk`. Open mode: face `lg` beside a `text-v-md` title, then the amount and note chips; the glyph keeps its full 200 px | |
 | mismatch | `TriangleAlert` 64 px `heed`, "Name doesn't match", then back to confirm | Warning |
 | cooldown | "Wait before paying", `text-v-xl` tabular counting down; Cancel button. A delay, never a deadline | Tick each second |
 | holding | Glyph fills linearly over 1500 ms; "Keep holding" | Hold tone + rising haptic |
