@@ -25,7 +25,7 @@ export interface BankAdapter {
   /** Frozen accounts refuse payments until unfrozen with the passkey. */
   isFrozen(): Promise<boolean>;
   setFrozen(frozen: boolean): Promise<void>;
-  /** Kuickpay BillInquiryV3-shaped; null when the consumer number is unknown. */
+  /** Kuickpay BillInquiryV3-shaped; tries every biller when none is given; null when the consumer number is unknown. */
   lookupBill(consumerNumber: string, biller?: string): Promise<BillLookup | null>;
   /** Decodes the EMV payload (lib/qr/emv.ts) and fills in what the bank knows (e.g. account title). */
   resolveQr(payload: string): Promise<QrInfo>;

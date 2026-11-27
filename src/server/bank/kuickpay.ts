@@ -7,8 +7,11 @@ import type { BillInfo } from "@/lib/contracts";
 import type { Store } from "@/server/store/store";
 import { BANK_KEYS, type BillRecord } from "./seed";
 
-/** GetBillers, trimmed to the demo biller. */
-export const BILLERS = [{ mnemonic: "LESCO", name: "Lahore Electric Supply Company", category: "Utilities" }] as const;
+/** GetBillers, trimmed to the demo billers. */
+export const BILLERS = [
+  { mnemonic: "LESCO", name: "Lahore Electric Supply Company", category: "Utilities" },
+  { mnemonic: "IESCO", name: "Islamabad Electric Supply Company", category: "Utilities" },
+] as const;
 
 /** 00 ok, 01 not found, 02 blocked, 03 unknown/duplicate, 04 invalid data, 05 server error, 06 already paid. */
 export type KuickpayCode = "00" | "01" | "02" | "03" | "04" | "05" | "06";
@@ -81,16 +84,14 @@ export async function billPaymentV3(store: Store, req: BillPaymentV3Request): Pr
   };
 }
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-/** Inquiry response -> BillInfo ("1126" -> "November 2026", "20261218" -> "2026-12-18", paisa -> PKR). */
+/** Inquiry response -> BillInfo (billing month "1126" -> "2026-11", due "20261218" -> "2026-12-18", paisa -> PKR). */
 export function toBillInfo(res: BillInquiryV3Response, mnemonic: string, consumerNumber: string): BillInfo {
   const month = res.billing_month ?? "";
   const due = res.due_date ?? "";
   return {
     biller: mnemonic,
     consumerNumber,
-    month: `${MONTHS[Number(month.slice(0, 2)) - 1] ?? month} 20${month.slice(2)}`,
+    month: `20${month.slice(2, 4)}-${month.slice(0, 2)}`,
     amountDue: fromPaisa(res.amount_within_due_date ?? "0"),
     dueDate: `${due.slice(0, 4)}-${due.slice(4, 6)}-${due.slice(6, 8)}`,
     amountAfterDue: res.amount_after_due_date ? fromPaisa(res.amount_after_due_date) : undefined,

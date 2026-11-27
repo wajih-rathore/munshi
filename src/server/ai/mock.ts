@@ -4,8 +4,7 @@ import { createHash } from "node:crypto";
 import type { Intent } from "@/lib/contracts";
 import { parseAmount } from "@/lib/money";
 import { checkScamRules, looksLikeInstruction, type ScamVerdict } from "@/server/guard/scam-rules";
-import { toBillInfo, toPaisa } from "@/server/bank/kuickpay";
-import { BILLS } from "@/server/bank/seed";
+import demoBills from "../../../public/demo/bills/bills.json";
 import type { AiProvider, VisionResult } from "./provider";
 import { NOTE_VALUES, UnreadableImageError } from "./vision";
 
@@ -87,29 +86,13 @@ export function parseCommand(raw: string): Intent {
   return { type: "unknown", reason: "no match" };
 }
 
-// The bundled demo bills (public/demo/bills/*.png), matched by file name or by sha256 of the image bytes.
-const DEMO_BILLS: Record<string, string> = {
-  A_english: "04111153456789",
-  B_naskh: "11142007654321",
-  C_nastaliq: "12153398765432",
-  e2ed9ac35090fd719095fa9693752f40894160ae6dd4e299189c1449e62c5df4: "04111153456789",
-  "01d9c6f079b82cbb5b4238b524167c8785c93496552935c2c0380c8035966a8c": "11142007654321",
-  f3206cd7a6445dd59087fdf732d2c913598e01dbd1d3c4c34a40b0b5dce9b239: "12153398765432",
+// The bundled demo bills (public/demo/bills/*.png, truth in bills.json), matched by file name or sha256 of the bytes.
+const DEMO_BILL_HASHES: Record<string, string> = {
+  e2ed9ac35090fd719095fa9693752f40894160ae6dd4e299189c1449e62c5df4: "A_english.png",
+  "01d9c6f079b82cbb5b4238b524167c8785c93496552935c2c0380c8035966a8c": "B_naskh.png",
+  f3206cd7a6445dd59087fdf732d2c913598e01dbd1d3c4c34a40b0b5dce9b239: "C_nastaliq.png",
+  "8ece05170354776b4035b1572de6aa54544c1392416ddde75ee3c3f3978573e3": "D_iesco.png",
 };
-
-function demoBill(consumerNumber: string | undefined) {
-  const r = BILLS.find((b) => b.consumerNumber === consumerNumber);
-  if (!r) return null;
-  const res = {
-    response_Code: "00" as const,
-    response_description: "Bill found",
-    billing_month: r.billingMonth,
-    due_date: r.dueDate,
-    amount_within_due_date: toPaisa(r.amountWithinDue),
-    amount_after_due_date: toPaisa(r.amountAfterDue),
-  };
-  return toBillInfo(res, r.mnemonic, r.consumerNumber);
-}
 
 export class MockProvider implements AiProvider {
   readonly name = "mock" as const;
@@ -121,15 +104,15 @@ export class MockProvider implements AiProvider {
     throw new Error("Speech-to-text needs GROQ_API_KEY");
   }
   async readImage(imageBase64: string, kind: "bill" | "note", name = ""): Promise<VisionResult> {
-    const stem = name.replace(/^.*\//, "").replace(/\.\w+$/, "");
+    const file = name.replace(/^.*\//, "");
     if (kind === "note") {
-      const value = Number(/(\d+)/.exec(stem)?.[1]);
+      const value = Number(/(\d+)/.exec(file)?.[1]);
       if (NOTE_VALUES.includes(value as never)) return { note: value as (typeof NOTE_VALUES)[number] };
       throw new UnreadableImageError("mock: not a bundled demo note");
     }
     const bytes = Buffer.from(imageBase64.replace(/^data:[^,]*,/, ""), "base64");
     const hash = createHash("sha256").update(bytes).digest("hex");
-    const bill = demoBill(DEMO_BILLS[stem] ?? DEMO_BILLS[hash]);
+    const bill = demoBills.find((b) => b.file === file || b.file === DEMO_BILL_HASHES[hash])?.bill;
     if (!bill) throw new UnreadableImageError("mock: not a bundled demo bill");
     return bill;
   }

@@ -119,6 +119,11 @@ describe("bills, QR, scam, vision, STT", () => {
       amountDue: 12_847,
       status: "unpaid",
     });
+    expect((await call(inquiry.POST(post("/api/bills/inquiry", { consumerNumber: "14141121234567" })))).body).toMatchObject({
+      biller: "IESCO",
+      month: "2026-11",
+      amountDue: 9_684,
+    });
     const ocr = "LESCO ELECTRICITY BILL Consumer Name FATIMA BIBI Reference No 12 15339 8765432 Billing Month NOV-26 Units 1480";
     expect((await call(inquiry.POST(post("/api/bills/inquiry", { billText: ocr })))).body).toMatchObject({ consumerNumber: "12153398765432" });
     expect(await call(inquiry.POST(post("/api/bills/inquiry", { consumerNumber: "12345678" })))).toMatchObject({ status: 404 });

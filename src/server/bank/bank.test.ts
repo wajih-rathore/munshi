@@ -110,7 +110,7 @@ describe("Kuickpay bills", () => {
     expect(await getBank().lookupBill("04111153456789")).toEqual({
       biller: "LESCO",
       consumerNumber: "04111153456789",
-      month: "November 2026",
+      month: "2026-11",
       amountDue: 12_847,
       dueDate: "2026-12-18",
       amountAfterDue: 13_489,

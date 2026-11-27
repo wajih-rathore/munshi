@@ -6,7 +6,7 @@ import { parseEmvQr } from "@/lib/qr/emv";
 import { en } from "@/lib/i18n/en-server";
 import type { Store } from "@/server/store/store";
 import { logBank, type AccountSummary, type BankAdapter, type BankResult, type BillLookup, type TxnQuery } from "./adapter";
-import { billInquiryV3, billPaymentV3, toBillInfo, type BillInquiryV3Request } from "./kuickpay";
+import { BILLERS, billInquiryV3, billPaymentV3, toBillInfo, type BillInquiryV3Request } from "./kuickpay";
 import { BANK_KEYS, writeSeed, type Account } from "./seed";
 
 /** Calendar day in Pakistan (the server runs in UTC). */
@@ -77,11 +77,14 @@ export class MockBankAdapter implements BankAdapter {
     return response;
   }
 
-  async lookupBill(consumerNumber: string, biller = "LESCO"): Promise<BillLookup | null> {
-    const res = await this.inquire(consumerNumber, biller);
-    if (!res.bill_status) return null;
-    const status = ({ U: "unpaid", P: "paid", B: "blocked" } as const)[res.bill_status];
-    return { ...toBillInfo(res, biller, consumerNumber), status };
+  async lookupBill(consumerNumber: string, biller?: string): Promise<BillLookup | null> {
+    for (const mnemonic of biller ? [biller] : BILLERS.map((b) => b.mnemonic)) {
+      const res = await this.inquire(consumerNumber, mnemonic);
+      if (!res.bill_status) continue;
+      const status = ({ U: "unpaid", P: "paid", B: "blocked" } as const)[res.bill_status];
+      return { ...toBillInfo(res, mnemonic, consumerNumber), status };
+    }
+    return null;
   }
 
   async resolveQr(payload: string): Promise<QrInfo> {

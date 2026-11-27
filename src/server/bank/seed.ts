@@ -43,16 +43,25 @@ export type BillRecord = {
   tranAuthId: string;
 };
 
-// The synthetic LESCO bills from the camera spike (public/demo/bills/{A_english,B_naskh,C_nastaliq}.png).
+// The biller's side of the synthetic demo bills (public/demo/bills/*.png; printed values in bills.json).
 export const BILLS: BillRecord[] = [
-  bill("04111153456789", "MUHAMMAD AKRAM KHAN", "20261218", 12_847, 13_489, "698241"),
-  bill("11142007654321", "MUHAMMAD ASLAM", "20261212", 4_562, 4_790, "698242"),
-  bill("12153398765432", "FATIMA BIBI", "20261220", 28_930, 30_377, "698243"),
+  bill("LESCO", "04111153456789", "MUHAMMAD AKRAM KHAN", "20261218", 12_847, 13_489, "698241"),
+  bill("LESCO", "11142007654321", "MUHAMMAD ASLAM", "20261212", 4_562, 4_790, "698242"),
+  bill("LESCO", "12153398765432", "FATIMA BIBI", "20261220", 28_930, 30_377, "698243"),
+  bill("IESCO", "14141121234567", "NASREEN AKHTAR", "20261217", 9_684, 10_652, "698244"),
 ];
 
-function bill(consumerNumber: string, consumerName: string, dueDate: string, within: number, after: number, tranAuthId: string): BillRecord {
+function bill(
+  mnemonic: string,
+  consumerNumber: string,
+  consumerName: string,
+  dueDate: string,
+  within: number,
+  after: number,
+  tranAuthId: string,
+): BillRecord {
   return {
-    mnemonic: "LESCO",
+    mnemonic,
     consumerNumber,
     consumerName,
     billingMonth: "1126",

@@ -43,16 +43,19 @@ describe("MockProvider intent parser", () => {
 describe("MockProvider vision", () => {
   const ai = new MockProvider();
   it("answers the bundled demo bills by name or by file hash", async () => {
-    expect(await ai.readImage("", "bill", "/demo/bills/A_english.png")).toMatchObject({ consumerNumber: "04111153456789", amountDue: 12_847 });
-    const png = "/home/wajih/scratch/verbi-spikes/camera-ocr/out/bills/B_naskh.png";
-    const bytes = (() => {
-      try {
-        return readFileSync(png).toString("base64");
-      } catch {
-        return null; // the spike file only exists on the dev VM
-      }
-    })();
-    if (bytes) expect(await ai.readImage(`data:image/png;base64,${bytes}`, "bill")).toMatchObject({ amountDue: 4_562 });
+    expect(await ai.readImage("", "bill", "/demo/bills/A_english.png")).toEqual({
+      biller: "LESCO",
+      consumerNumber: "04111153456789",
+      month: "2026-11",
+      amountDue: 12_847,
+      dueDate: "2026-12-18",
+      amountAfterDue: 13_489,
+    });
+    // The camera sends plain base64 (no data: prefix).
+    for (const [file, amountDue] of [["B_naskh.png", 4_562], ["D_iesco.png", 9_684]] as const) {
+      const base64 = readFileSync(`public/demo/bills/${file}`).toString("base64");
+      expect(await ai.readImage(base64, "bill")).toMatchObject({ amountDue });
+    }
   });
 
   it("names a demo note, and refuses images it can't know", async () => {
@@ -131,7 +134,7 @@ describe("GroqProvider (mocked fetch)", () => {
   });
 
   it("reads a bill with the vision model in JSON mode and validates it", async () => {
-    const bill = { biller: "LESCO", consumerNumber: "04 11115 3456789", month: "November 2026", amountDue: "12,847", dueDate: "2026-12-18" };
+    const bill = { biller: "LESCO", consumerNumber: "04 11115 3456789", month: "2026-11", amountDue: "12,847", dueDate: "2026-12-18" };
     const fn = stub(chat({ content: JSON.stringify(bill) }));
     expect(await groq.readImage("AAAA", "bill")).toEqual({ ...bill, consumerNumber: "04111153456789", amountDue: 12_847 });
     const { body } = call(fn);
