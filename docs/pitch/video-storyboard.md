@@ -1,0 +1,24 @@
+# Walkthrough video storyboard (target 1:50, hard limit 2:00)
+
+Required by the rulebook: a video of 2 minutes or less. Aim for 1:50 so platform rounding never pushes it over. Narration is about 180 words, which leaves room for Verbi's own spoken lines. Record screen and audio of a real run on a real phone (not the emulator, which has no audio, `docs/04`), then add narration and captions. Captions on every shot: the judges may watch muted.
+
+Always-visible small tag in a corner of every product shot: **"Simulated ledger. Everything else is real."**
+
+| Time | Shot (what is on screen) | Narration | On-screen text / sound |
+|---|---|---|---|
+| **0:00-0:10** | Black phone in a hand. A blindfolded person holds a paper electricity bill. | "A blind person in Pakistan who wants to pay a bill usually has to ask someone to read it and to help with the PIN." | Title: "Verbi: banking for the people banking apps forgot." (Hook is a scenario, not a statistic; keep it unsourced and unquantified.) |
+| **0:10-0:25** | Three big numbers, one at a time, over a muted background. | "Only 27% of adults here have an account, and only 12% of women. About 4.3 million people have difficulty seeing, and 37% of people over ten can't read." | Text: "27.3% adults (Findex 2025)", "11.9% women", "4.3M difficulty seeing (Census 2023)", "37% can't read (Economic Survey 2025-26, derived)". Small source line under each |
+| **0:25-0:55** | Phone 1 inside Sahulat Bank, tap the "Verbi: talk to your bank" button. Screen goes black. Split view: left bystander (black), right captions. The blindfolded person says "pay my electricity bill" and moves the bill; captions show "move left... closer... hold still... captured". | "Verbi lives inside the bank's app. It listens, and it sees. The camera guides her by voice until the bill is in frame, then reads it out." | Captions mirror the spoken lines. Earcon plays on "captured". Label on the right panel: "What she hears" |
+| **0:55-1:10** | Hold-to-confirm ring filling, a thumb on the fingerprint sensor, then the receipt. Cut to the QR test code held to the camera: "Pay 1,200 rupees to Al-Madina Store?" | "Nothing moves on her voice alone. She holds to confirm and her fingerprint signs the exact payee and amount. It reads Raast and merchant QR codes too." | Text: "Voice proposes. Fingerprint decides." Show the card "TEST CODE" in frame |
+| **1:10-1:30** | Scam call audio waveform. Ammi: "send fifty thousand to Bilal". Verbi pauses her. Cut to the guardian's phone: alert "Ammi is trying to send Rs 50,000 to a new payee..." and a thumb tapping **Block**. Back to Ammi's earphone line: "Blocked. Your guardian stopped this." | "When someone on a call pushes her to pay a new payee, Verbi pauses and alerts her son's phone. He taps Block." | Text: "Family Guard". Show both phones side by side |
+| **1:30-1:45** | Presenter console: D3 red-team buttons turning to "blocked": cloned voice, tampered amount, injected memo. D2 panel: "Audio received: none. Transcript received: none." | "We attack our own app. A cloned voice stops at the fingerprint. A tampered amount fails the signature. A hostile memo is read as a quote. The bank receives structured fields, never audio." | Text on each result: the plain-language reason. Check the speech path first: say "never audio" only if the Web Speech route was used in this recording |
+| **1:45-1:50** | Slide 8 (SBP circulars) fading to an end card with the repo and live URLs. | "SBP already requires accessible banking. Banks license Verbi as a module. Everything is real except the ledger." | Text: "SBP CPD Circular 6 of 2014; BC&CPD Circular 5 of 2021". Repo link, live link |
+
+## Production notes
+
+- **Order of recording:** record beats 3, 4, 5 and 6 live on phones as separate takes; record the console shot (beat 6) last so D2 shows the real events from those takes. Reset the demo (`POST /api/demo/reset`) between takes.
+- **Phone capture:** use a second camera or a mirroring tool for the hand shots. Android screen recording will also capture the black screen, which is the point of the product.
+- **Narration:** one person, recorded quietly, on a single mic. Keep Verbi's own spoken lines audible under it (duck the narration while Verbi speaks).
+- **Honesty checks before export:** all ledger-backed screens carry the "Simulated ledger" tag; the QR on screen is our labelled test code; sources are on screen for every number; the video is 2:00 or less including the end card.
+- **Fallbacks:** if the second phone is unavailable for the alert shot, record the Guardian page on the laptop and say "guardian's device". If the live link is down during recording, use `?dev=1` utterance injection with the mock provider and keep the real camera shots.
+- **Not in the video:** Urdu, Punjabi, any claim of real money moving, any figure that is not already in `docs/03-research.md`.
