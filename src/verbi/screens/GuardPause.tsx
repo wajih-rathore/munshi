@@ -1,5 +1,5 @@
 "use client";
-import { PhoneCall, ShieldCheck } from "lucide-react";
+import { Clock, PhoneCall, ShieldCheck } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
 import { Button, Face } from "@/ui";
 import { Strip } from "./Home";
@@ -45,12 +45,11 @@ export function GuardPause({ view, ctx, onAction }: { view: GuardView; ctx: Verb
           title: t.guard.waiting(name),
           detail:
             view.secondsLeft > 0 ? (
-              <>
-                <p aria-hidden className="font-digits text-v-xl tabular-nums">
-                  {view.secondsLeft}
-                </p>
-                <p className="sr-only">{t.common.seconds(view.secondsLeft)}</p>
-              </>
+              // A quiet, labelled wait: a bare big number reads as a deadline, or as an amount.
+              <p className="flex items-center gap-3 text-v-md text-fg-2 tabular-nums">
+                <Clock aria-hidden className="size-10 shrink-0" strokeWidth={2.5} />
+                {t.common.seconds(view.secondsLeft)}
+              </p>
             ) : (
               <p className="text-v-sm text-pretty text-fg-2">{t.guard.stillWaiting}</p>
             ),
