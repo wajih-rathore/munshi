@@ -3,6 +3,9 @@ import { z } from "zod";
 
 export const notImplemented = () => Response.json({ error: "not implemented" }, { status: 501 });
 
+/** A plain-language error the client can speak as-is. */
+export const fail = (status: number, error: string, extra?: object) => Response.json({ error, ...extra }, { status });
+
 const invalid = (error: z.ZodError) =>
   Response.json(
     { error: "invalid request", issues: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) },

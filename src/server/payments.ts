@@ -1,0 +1,226 @@
+// Payment lifecycle: prepare (risk, read-back, guardian request) -> guardian decision -> authorize (bound passkey) -> execute.
+// Server-held intents: the client only ever sends an intent id and an assertion, so it can't change what gets paid.
+import { randomBytes, randomUUID } from "node:crypto";
+import type { AuthenticationResponseJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/server";
+import type { Payee, PaymentIntent, RiskAssessment } from "@/lib/contracts";
+import { en } from "@/lib/i18n/en-server";
+import { amountInWords } from "@/lib/money";
+import { matchPayee } from "@/lib/names";
+import { assessRisk } from "@/server/guard/risk";
+import { getBank, logBank, type BankResult } from "@/server/bank/adapter";
+import { ACCOUNT } from "@/server/bank/seed";
+import { appendEvent } from "@/server/events";
+import {
+  CHALLENGE_TTL_SECONDS,
+  paymentAuthOptions,
+  verifyPaymentAssertion,
+  type AssertionFailure,
+  type Rp,
+  type StoredCredential,
+} from "@/server/passkey/webauthn";
+import { getStore } from "@/server/store/store";
+
+const RECORD_TTL_SECONDS = 3600; // the intent record outlives its 60 s approval window for status lookups
+const intentKey = (id: string) => `pay:${id}`;
+const liveKey = (id: string) => `pay:live:${id}`; // exists only while the intent may be approved; Store.take burns it
+const GUARD_QUEUE = "guard:queue";
+const FAILED_KEY = "guard:failed";
+/** Scam phrases heard in recent utterances (set by the intent route; a risk input). */
+export const SCAM_PHRASES_KEY = "guard:scam-phrases";
+
+/** names.ts confidence needed to act on a spoken name without asking. */
+export const MIN_PAYEE_CONFIDENCE = 0.6;
+
+export type PayeeResolution = { payee: Payee } | { candidates: Payee[] };
+
+/** A spoken name via names.ts. Never guesses: low confidence returns the candidates to ask about. */
+export function resolveName(spoken: string, payees: Payee[]): PayeeResolution {
+  const match = matchPayee(spoken, payees);
+  const top = match.candidates[0];
+  if (top && match.confidence >= MIN_PAYEE_CONFIDENCE) return { payee: top.payee };
+  return { candidates: match.candidates.slice(0, 3).map((c) => c.payee) };
+}
+
+/** A payee id, else a spoken name. */
+export function resolvePayee(ref: string, payees: Payee[]): PayeeResolution {
+  const byId = payees.find((p) => p.id === ref);
+  return byId ? { payee: byId } : resolveName(ref, payees);
+}
+
+export type Draft = { kind: PaymentIntent["kind"]; payee: Payee; amount: number };
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Exactly what Verbi speaks before the hold. */
+function readBack(i: Omit<PaymentIntent, "readBack">): string {
+  const amount = amountInWords(i.amount);
+  const what =
+    i.kind === "bill"
+      ? en.payment.bill(amount, i.payeeName, i.accountTail)
+      : i.kind === "qr"
+        ? en.payment.qr(amount, i.payeeName, i.accountTail)
+        : en.payment.transfer(amount, i.payeeName, i.accountTitle, i.accountTail);
+  const mismatch = i.kind === "transfer" && norm(i.accountTitle) !== norm(i.payeeName) ? en.payment.titleMismatch(i.accountTitle, i.payeeName) : "";
+  const reasons = i.risk.reasons.length ? en.payment.reasons(i.risk.reasons) : "";
+  const next = {
+    pending: en.payment.hold,
+    approved: `${en.guard.approved(ACCOUNT.guardianName)} ${en.payment.hold}`,
+    awaiting_guardian: en.guard.asked(ACCOUNT.guardianName),
+    rejected: en.payment.blocked,
+    executed: "",
+    expired: "",
+  }[i.status];
+  return [what, mismatch, reasons, next].filter(Boolean).join(" ");
+}
+
+const withReadBack = (i: Omit<PaymentIntent, "readBack">): PaymentIntent => ({ ...i, readBack: readBack(i) });
+const freshWindow = () => ({
+  nonce: randomBytes(16).toString("base64url"),
+  expiresAt: new Date(Date.now() + CHALLENGE_TTL_SECONDS * 1000).toISOString(),
+});
+
+export async function getIntent(id: string) {
+  return getStore().get<PaymentIntent>(intentKey(id));
+}
+export async function saveIntent(intent: PaymentIntent) {
+  await getStore().set(intentKey(intent.id), intent, { ttlSeconds: RECORD_TTL_SECONDS });
+}
+/** Opens the single-use approval window (until expiresAt). */
+async function arm(intent: PaymentIntent) {
+  const ttlSeconds = Math.max(1, Math.ceil((Date.parse(intent.expiresAt) - Date.now()) / 1000));
+  await getStore().set(liveKey(intent.id), 1, { ttlSeconds });
+}
+
+/** Builds, stores and (when pending) arms an intent. */
+export async function createIntent(draft: Draft, risk: RiskAssessment, status: PaymentIntent["status"]): Promise<PaymentIntent> {
+  const { payee } = draft;
+  const intent = withReadBack({
+    id: randomUUID(),
+    kind: draft.kind,
+    payeeId: payee.id,
+    payeeName: payee.nickname,
+    accountTitle: payee.accountTitle,
+    accountTail: payee.accountTail,
+    amount: draft.amount,
+    currency: "PKR",
+    ...freshWindow(),
+    status,
+    risk,
+  });
+  await saveIntent(intent);
+  if (status === "pending") await arm(intent);
+  return intent;
+}
+
+export type Prepared = { paymentIntent: PaymentIntent; authOptions: PublicKeyCredentialRequestOptionsJSON | null };
+
+export async function preparePayment(draft: Draft, onCall: boolean, rp: Rp): Promise<Prepared> {
+  const store = getStore();
+  const [usualAmount, failedAttempts, scamPhrases] = await Promise.all([
+    getBank().getUsualAmount(),
+    store.get<number>(FAILED_KEY),
+    store.get<string[]>(SCAM_PHRASES_KEY),
+  ]);
+  const risk = assessRisk({
+    payee: draft.payee,
+    amount: draft.amount,
+    usualAmount,
+    onCall,
+    scamPhrases: scamPhrases ?? [],
+    at: new Date(),
+    failedAttempts: failedAttempts ?? 0,
+    helperMode: false,
+  });
+  const status = risk.level === "blocked" ? "rejected" : risk.requiresGuardian ? "awaiting_guardian" : "pending";
+  const intent = await createIntent(draft, risk, status);
+  if (status === "awaiting_guardian") {
+    await store.push(GUARD_QUEUE, intent.id);
+    await appendEvent("guardian", "request", { holderName: ACCOUNT.holderName, paymentIntent: intent });
+  }
+  return { paymentIntent: intent, authOptions: status === "pending" ? await paymentAuthOptions(intent, rp) : null };
+}
+
+export type Failure = { ok: false; status: number; reason: string; code?: AssertionFailure };
+
+const notLive: Record<PaymentIntent["status"], string> = {
+  executed: en.payment.alreadyUsed,
+  awaiting_guardian: en.payment.waitingGuardian,
+  rejected: en.payment.stopped,
+  expired: en.passkey.expired,
+  pending: en.passkey.expired, // armed window lapsed
+  approved: en.passkey.expired,
+};
+
+/**
+ * Burns the intent's approval window, then checks the passkey assertion against the server-held intent.
+ * `credential` is only passed by the red-team console (its own software authenticator).
+ */
+export async function authorize(
+  intentId: string,
+  assertion: AuthenticationResponseJSON,
+  rp: Rp,
+  credential?: StoredCredential,
+): Promise<{ ok: true; intent: PaymentIntent } | Failure> {
+  const store = getStore();
+  const intent = await getIntent(intentId);
+  if (!intent) return { ok: false, status: 404, reason: en.payment.notFound };
+  if (!(await store.take(liveKey(intentId)))) return { ok: false, status: 409, reason: notLive[intent.status] };
+  const check = await verifyPaymentAssertion(intent, assertion, rp, credential);
+  await logBank("payment.authorization", {
+    intentId,
+    kind: intent.kind,
+    payeeId: intent.payeeId,
+    amount: intent.amount,
+    currency: intent.currency,
+    noncePresent: Boolean(intent.nonce),
+    expiresAt: intent.expiresAt,
+    signatureValid: check.ok,
+    result: check.ok ? "ok" : check.code,
+  });
+  if (check.ok) return { ok: true, intent };
+  await saveIntent({ ...intent, status: check.code === "expired" ? "expired" : "rejected" });
+  await store.incr(FAILED_KEY);
+  return { ok: false, status: 403, reason: check.reason, code: check.code };
+}
+
+export type Confirmed = { ok: true; paymentIntent: PaymentIntent; txn: Extract<BankResult, { ok: true }>["txn"]; balance: number; say: string };
+
+export async function confirmPayment(intentId: string, assertion: AuthenticationResponseJSON, rp: Rp): Promise<Confirmed | Failure> {
+  const auth = await authorize(intentId, assertion, rp);
+  if (!auth.ok) return auth;
+  const bank = getBank();
+  const result = auth.intent.kind === "bill" ? await bank.payBill(auth.intent) : await bank.transfer(auth.intent);
+  if (!result.ok) {
+    await saveIntent({ ...auth.intent, status: "rejected" });
+    return { ok: false, status: 422, reason: result.reason };
+  }
+  const executed = { ...auth.intent, status: "executed" as const };
+  await saveIntent(executed);
+  await getStore().del(FAILED_KEY);
+  const say = en.payment.done(amountInWords(executed.amount), executed.payeeName);
+  return { ok: true, paymentIntent: executed, txn: result.txn, balance: result.balance, say };
+}
+
+/** Intents waiting for the guardian, oldest first. */
+export async function pendingForGuardian(): Promise<PaymentIntent[]> {
+  const ids = await getStore().range<string>(GUARD_QUEUE);
+  const intents = await Promise.all(ids.map(getIntent));
+  return intents.filter((i): i is PaymentIntent => i?.status === "awaiting_guardian");
+}
+
+/** Guardian allows (fresh 60 s window, new nonce, so a second hold + passkey) or blocks. */
+export async function decideForGuardian(intentId: string, decision: "allow" | "block", rp: Rp): Promise<Prepared | Failure> {
+  const intent = await getIntent(intentId);
+  if (!intent) return { ok: false, status: 404, reason: en.payment.notFound };
+  if (intent.status !== "awaiting_guardian") return { ok: false, status: 409, reason: en.guard.alreadyDecided };
+  const decided = withReadBack({ ...intent, ...(decision === "allow" ? freshWindow() : {}), status: decision === "allow" ? "approved" : "rejected" });
+  await saveIntent(decided);
+  let authOptions: PublicKeyCredentialRequestOptionsJSON | null = null;
+  if (decision === "allow") {
+    await arm(decided);
+    authOptions = await paymentAuthOptions(decided, rp);
+  }
+  // The Verbi client polls the guardian channel for this; authOptions carry no secret (the passkey is the proof).
+  await appendEvent("guardian", "decision", { intentId, decision, paymentIntent: decided, authOptions });
+  return { paymentIntent: decided, authOptions };
+}
