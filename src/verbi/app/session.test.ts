@@ -1,7 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import { enDialogue as t } from "@/lib/i18n/en-dialogue";
+import { EAR } from "@/verbi/audio/ear/detector";
+import { playClips } from "@/verbi/audio/ear/playback";
 import { createFixtureApi } from "@/verbi/client";
 import { createSession } from "./session";
+
+// Ear mode plays clips through Web Audio, which node lacks: a fake player that finishes when told to.
+let finish: (played: boolean) => void = () => {};
+vi.mock("@/verbi/audio/ear/playback", () => ({
+  playClips: vi.fn(() => {
+    const done = new Promise<boolean>((r) => (finish = r));
+    return { done, stop: vi.fn(() => finish(false)) };
+  }),
+}));
+vi.mock("@/verbi/audio/ear/calibration", () => ({ savedEarSide: () => "left" }));
+vi.mock("@/verbi/audio/earcons", async (real) => ({ ...(await real<object>()), audioOut: () => ({ ac: {}, master: {} }) }));
 
 /** A session on the fixtures; `captions()` = every line Verbi spoke (the console mirror gets each one). */
 function setup() {
@@ -43,5 +56,33 @@ describe("session: one owner of speech", () => {
     const level = session.level();
     expect(level).toBeGreaterThanOrEqual(0.05);
     expect(level).toBeLessThanOrEqual(0.45);
+  });
+});
+
+describe("session: ear mode", () => {
+  it("asks for the ear aloud, plays the line only while at the ear, and shows the console no value", async () => {
+    const api = createFixtureApi();
+    const posted = vi.spyOn(api, "postMirror");
+    const session = createSession(api, "private", true);
+    const captions = () => posted.mock.calls.filter(([type]) => type === "caption").map(([, p]) => (p as { text: string }).text);
+
+    session.inject({ type: "heard", text: "what is my balance" });
+    await vi.waitFor(() => expect(session.earState()).toBe("waiting"));
+    expect(captions()).toEqual(["what is my balance", t.spokenAtEar, t.holdToEar]);
+    expect(playClips).not.toHaveBeenCalled();
+
+    session.setAtEar(true);
+    expect(session.earState()).toBe("playing");
+    expect(playClips).toHaveBeenLastCalledWith({}, ["your-balance-is", "84", "thousand", "3", "hundred", "50", "rupees"], "left", EAR.volume);
+
+    session.setAtEar(false); // lowered: stops, and waits for the ear again
+    await vi.waitFor(() => expect(session.earState()).toBe("waiting"));
+
+    session.setAtEar(true); // raised again: starts over, and this time plays to the end
+    expect(playClips).toHaveBeenCalledTimes(2);
+    finish(true);
+    await vi.waitFor(() => expect(session.earState()).toBe("off"));
+    expect(session.dialogue.getState().phase).toBe("idle");
+    expect(captions().join(" ")).not.toMatch(/eighty/);
   });
 });

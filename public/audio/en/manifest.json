@@ -1,0 +1,705 @@
+{
+ "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+ "voice": "af_heart",
+ "speed": 1,
+ "sampleRate": 12000,
+ "clips": {
+  "0": {
+   "text": "zero",
+   "spoken": "zero",
+   "ms": 550,
+   "bytes": 13244
+  },
+  "1": {
+   "text": "one",
+   "spoken": "one",
+   "ms": 430,
+   "bytes": 10364
+  },
+  "2": {
+   "text": "two",
+   "spoken": "two",
+   "ms": 470,
+   "bytes": 11324
+  },
+  "3": {
+   "text": "three",
+   "spoken": "three",
+   "ms": 500,
+   "bytes": 12044
+  },
+  "4": {
+   "text": "four",
+   "spoken": "four",
+   "ms": 480,
+   "bytes": 11564
+  },
+  "5": {
+   "text": "five",
+   "spoken": "five",
+   "ms": 510,
+   "bytes": 12284
+  },
+  "6": {
+   "text": "six",
+   "spoken": "six",
+   "ms": 500,
+   "bytes": 12044
+  },
+  "7": {
+   "text": "seven",
+   "spoken": "seven",
+   "ms": 540,
+   "bytes": 13004
+  },
+  "8": {
+   "text": "eight",
+   "spoken": "eight",
+   "ms": 450,
+   "bytes": 10844
+  },
+  "9": {
+   "text": "nine",
+   "spoken": "nine",
+   "ms": 510,
+   "bytes": 12284
+  },
+  "10": {
+   "text": "ten",
+   "spoken": "ten",
+   "ms": 450,
+   "bytes": 10844
+  },
+  "11": {
+   "text": "eleven",
+   "spoken": "eleven",
+   "ms": 550,
+   "bytes": 13244
+  },
+  "12": {
+   "text": "twelve",
+   "spoken": "twelve",
+   "ms": 490,
+   "bytes": 11804
+  },
+  "13": {
+   "text": "thirteen",
+   "spoken": "thirteen",
+   "ms": 630,
+   "bytes": 15164
+  },
+  "14": {
+   "text": "fourteen",
+   "spoken": "fourteen",
+   "ms": 620,
+   "bytes": 14924
+  },
+  "15": {
+   "text": "fifteen",
+   "spoken": "fifteen",
+   "ms": 640,
+   "bytes": 15404
+  },
+  "16": {
+   "text": "sixteen",
+   "spoken": "sixteen",
+   "ms": 690,
+   "bytes": 16604
+  },
+  "17": {
+   "text": "seventeen",
+   "spoken": "seventeen",
+   "ms": 740,
+   "bytes": 17804
+  },
+  "18": {
+   "text": "eighteen",
+   "spoken": "eighteen",
+   "ms": 560,
+   "bytes": 13484
+  },
+  "19": {
+   "text": "nineteen",
+   "spoken": "nineteen",
+   "ms": 660,
+   "bytes": 15884
+  },
+  "20": {
+   "text": "twenty",
+   "spoken": "twenty",
+   "ms": 640,
+   "bytes": 15404
+  },
+  "21": {
+   "text": "twenty-one",
+   "spoken": "twenty-one",
+   "ms": 630,
+   "bytes": 15164
+  },
+  "22": {
+   "text": "twenty-two",
+   "spoken": "twenty-two",
+   "ms": 760,
+   "bytes": 18284
+  },
+  "23": {
+   "text": "twenty-three",
+   "spoken": "twenty-three",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "24": {
+   "text": "twenty-four",
+   "spoken": "twenty-four",
+   "ms": 700,
+   "bytes": 16844
+  },
+  "25": {
+   "text": "twenty-five",
+   "spoken": "twenty-five",
+   "ms": 700,
+   "bytes": 16844
+  },
+  "26": {
+   "text": "twenty-six",
+   "spoken": "twenty-six",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "27": {
+   "text": "twenty-seven",
+   "spoken": "twenty-seven",
+   "ms": 730,
+   "bytes": 17564
+  },
+  "28": {
+   "text": "twenty-eight",
+   "spoken": "twenty-eight",
+   "ms": 670,
+   "bytes": 16124
+  },
+  "29": {
+   "text": "twenty-nine",
+   "spoken": "twenty-nine",
+   "ms": 700,
+   "bytes": 16844
+  },
+  "30": {
+   "text": "thirty",
+   "spoken": "thirty",
+   "ms": 520,
+   "bytes": 12524
+  },
+  "31": {
+   "text": "thirty-one",
+   "spoken": "thirty-one",
+   "ms": 700,
+   "bytes": 16844
+  },
+  "32": {
+   "text": "thirty-two",
+   "spoken": "thirty-two",
+   "ms": 710,
+   "bytes": 17084
+  },
+  "33": {
+   "text": "thirty-three",
+   "spoken": "thirty-three",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "34": {
+   "text": "thirty-four",
+   "spoken": "thirty-four",
+   "ms": 690,
+   "bytes": 16604
+  },
+  "35": {
+   "text": "thirty-five",
+   "spoken": "thirty-five",
+   "ms": 730,
+   "bytes": 17564
+  },
+  "36": {
+   "text": "thirty-six",
+   "spoken": "thirty-six",
+   "ms": 790,
+   "bytes": 19004
+  },
+  "37": {
+   "text": "thirty-seven",
+   "spoken": "thirty-seven",
+   "ms": 700,
+   "bytes": 16844
+  },
+  "38": {
+   "text": "thirty-eight",
+   "spoken": "thirty-eight",
+   "ms": 720,
+   "bytes": 17324
+  },
+  "39": {
+   "text": "thirty-nine",
+   "spoken": "thirty-nine",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "40": {
+   "text": "forty",
+   "spoken": "forty",
+   "ms": 560,
+   "bytes": 13484
+  },
+  "41": {
+   "text": "forty-one",
+   "spoken": "forty-one",
+   "ms": 670,
+   "bytes": 16124
+  },
+  "42": {
+   "text": "forty-two",
+   "spoken": "forty-two",
+   "ms": 730,
+   "bytes": 17564
+  },
+  "43": {
+   "text": "forty-three",
+   "spoken": "forty-three",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "44": {
+   "text": "forty-four",
+   "spoken": "forty-four",
+   "ms": 720,
+   "bytes": 17324
+  },
+  "45": {
+   "text": "forty-five",
+   "spoken": "forty-five",
+   "ms": 780,
+   "bytes": 18764
+  },
+  "46": {
+   "text": "forty-six",
+   "spoken": "forty-six",
+   "ms": 800,
+   "bytes": 19244
+  },
+  "47": {
+   "text": "forty-seven",
+   "spoken": "forty-seven",
+   "ms": 780,
+   "bytes": 18764
+  },
+  "48": {
+   "text": "forty-eight",
+   "spoken": "forty-eight",
+   "ms": 690,
+   "bytes": 16604
+  },
+  "49": {
+   "text": "forty-nine",
+   "spoken": "forty-nine",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "50": {
+   "text": "fifty",
+   "spoken": "fifty",
+   "ms": 600,
+   "bytes": 14444
+  },
+  "51": {
+   "text": "fifty-one",
+   "spoken": "fifty-one",
+   "ms": 700,
+   "bytes": 16844
+  },
+  "52": {
+   "text": "fifty-two",
+   "spoken": "fifty-two",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "53": {
+   "text": "fifty-three",
+   "spoken": "fifty-three",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "54": {
+   "text": "fifty-four",
+   "spoken": "fifty-four",
+   "ms": 760,
+   "bytes": 18284
+  },
+  "55": {
+   "text": "fifty-five",
+   "spoken": "fifty-five",
+   "ms": 800,
+   "bytes": 19244
+  },
+  "56": {
+   "text": "fifty-six",
+   "spoken": "fifty-six",
+   "ms": 840,
+   "bytes": 20204
+  },
+  "57": {
+   "text": "fifty-seven",
+   "spoken": "fifty-seven",
+   "ms": 840,
+   "bytes": 20204
+  },
+  "58": {
+   "text": "fifty-eight",
+   "spoken": "fifty-eight",
+   "ms": 720,
+   "bytes": 17324
+  },
+  "59": {
+   "text": "fifty-nine",
+   "spoken": "fifty-nine",
+   "ms": 800,
+   "bytes": 19244
+  },
+  "60": {
+   "text": "sixty",
+   "spoken": "sixty",
+   "ms": 630,
+   "bytes": 15164
+  },
+  "61": {
+   "text": "sixty-one",
+   "spoken": "sixty-one",
+   "ms": 710,
+   "bytes": 17084
+  },
+  "62": {
+   "text": "sixty-two",
+   "spoken": "sixty-two",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "63": {
+   "text": "sixty-three",
+   "spoken": "sixty-three",
+   "ms": 810,
+   "bytes": 19484
+  },
+  "64": {
+   "text": "sixty-four",
+   "spoken": "sixty-four",
+   "ms": 780,
+   "bytes": 18764
+  },
+  "65": {
+   "text": "sixty-five",
+   "spoken": "sixty-five",
+   "ms": 810,
+   "bytes": 19484
+  },
+  "66": {
+   "text": "sixty-six",
+   "spoken": "sixty-six",
+   "ms": 850,
+   "bytes": 20444
+  },
+  "67": {
+   "text": "sixty-seven",
+   "spoken": "sixty-seven",
+   "ms": 850,
+   "bytes": 20444
+  },
+  "68": {
+   "text": "sixty-eight",
+   "spoken": "sixty-eight",
+   "ms": 760,
+   "bytes": 18284
+  },
+  "69": {
+   "text": "sixty-nine",
+   "spoken": "sixty-nine",
+   "ms": 790,
+   "bytes": 19004
+  },
+  "70": {
+   "text": "seventy",
+   "spoken": "seventy",
+   "ms": 670,
+   "bytes": 16124
+  },
+  "71": {
+   "text": "seventy-one",
+   "spoken": "seventy-one",
+   "ms": 860,
+   "bytes": 20684
+  },
+  "72": {
+   "text": "seventy-two",
+   "spoken": "seventy-two",
+   "ms": 870,
+   "bytes": 20924
+  },
+  "73": {
+   "text": "seventy-three",
+   "spoken": "seventy-three",
+   "ms": 880,
+   "bytes": 21164
+  },
+  "74": {
+   "text": "seventy-four",
+   "spoken": "seventy-four",
+   "ms": 870,
+   "bytes": 20924
+  },
+  "75": {
+   "text": "seventy-five",
+   "spoken": "seventy-five",
+   "ms": 850,
+   "bytes": 20444
+  },
+  "76": {
+   "text": "seventy-six",
+   "spoken": "seventy-six",
+   "ms": 860,
+   "bytes": 20684
+  },
+  "77": {
+   "text": "seventy-seven",
+   "spoken": "seventy-seven",
+   "ms": 900,
+   "bytes": 21644
+  },
+  "78": {
+   "text": "seventy-eight",
+   "spoken": "seventy-eight",
+   "ms": 810,
+   "bytes": 19484
+  },
+  "79": {
+   "text": "seventy-nine",
+   "spoken": "seventy-nine",
+   "ms": 870,
+   "bytes": 20924
+  },
+  "80": {
+   "text": "eighty",
+   "spoken": "eighty",
+   "ms": 490,
+   "bytes": 11804
+  },
+  "81": {
+   "text": "eighty-one",
+   "spoken": "eighty-one",
+   "ms": 620,
+   "bytes": 14924
+  },
+  "82": {
+   "text": "eighty-two",
+   "spoken": "eighty-two",
+   "ms": 690,
+   "bytes": 16604
+  },
+  "83": {
+   "text": "eighty-three",
+   "spoken": "eighty-three",
+   "ms": 730,
+   "bytes": 17564
+  },
+  "84": {
+   "text": "eighty-four",
+   "spoken": "eighty-four",
+   "ms": 680,
+   "bytes": 16364
+  },
+  "85": {
+   "text": "eighty-five",
+   "spoken": "eighty-five",
+   "ms": 730,
+   "bytes": 17564
+  },
+  "86": {
+   "text": "eighty-six",
+   "spoken": "eighty-six",
+   "ms": 740,
+   "bytes": 17804
+  },
+  "87": {
+   "text": "eighty-seven",
+   "spoken": "eighty-seven",
+   "ms": 730,
+   "bytes": 17564
+  },
+  "88": {
+   "text": "eighty-eight",
+   "spoken": "eighty-eight",
+   "ms": 640,
+   "bytes": 15404
+  },
+  "89": {
+   "text": "eighty-nine",
+   "spoken": "eighty-nine",
+   "ms": 670,
+   "bytes": 16124
+  },
+  "90": {
+   "text": "ninety",
+   "spoken": "ninety",
+   "ms": 600,
+   "bytes": 14444
+  },
+  "91": {
+   "text": "ninety-one",
+   "spoken": "ninety-one",
+   "ms": 710,
+   "bytes": 17084
+  },
+  "92": {
+   "text": "ninety-two",
+   "spoken": "ninety-two",
+   "ms": 770,
+   "bytes": 18524
+  },
+  "93": {
+   "text": "ninety-three",
+   "spoken": "ninety-three",
+   "ms": 810,
+   "bytes": 19484
+  },
+  "94": {
+   "text": "ninety-four",
+   "spoken": "ninety-four",
+   "ms": 750,
+   "bytes": 18044
+  },
+  "95": {
+   "text": "ninety-five",
+   "spoken": "ninety-five",
+   "ms": 810,
+   "bytes": 19484
+  },
+  "96": {
+   "text": "ninety-six",
+   "spoken": "ninety-six",
+   "ms": 820,
+   "bytes": 19724
+  },
+  "97": {
+   "text": "ninety-seven",
+   "spoken": "ninety-seven",
+   "ms": 870,
+   "bytes": 20924
+  },
+  "98": {
+   "text": "ninety-eight",
+   "spoken": "ninety-eight",
+   "ms": 750,
+   "bytes": 18044
+  },
+  "99": {
+   "text": "ninety-nine",
+   "spoken": "ninety-nine",
+   "ms": 790,
+   "bytes": 19004
+  },
+  "hundred": {
+   "text": "hundred",
+   "spoken": "hundred",
+   "ms": 560,
+   "bytes": 13484
+  },
+  "thousand": {
+   "text": "thousand",
+   "spoken": "thousand",
+   "ms": 590,
+   "bytes": 14204
+  },
+  "lakh": {
+   "text": "lakh",
+   "spoken": "laak",
+   "ms": 480,
+   "bytes": 11564
+  },
+  "crore": {
+   "text": "crore",
+   "spoken": "crore",
+   "ms": 470,
+   "bytes": 11324
+  },
+  "rupees": {
+   "text": "rupees",
+   "spoken": "ru-pees",
+   "ms": 680,
+   "bytes": 16364
+  },
+  "rupee": {
+   "text": "rupee",
+   "spoken": "rupee",
+   "ms": 590,
+   "bytes": 14204
+  },
+  "and": {
+   "text": "and",
+   "spoken": "and",
+   "ms": 450,
+   "bytes": 10844
+  },
+  "paisa": {
+   "text": "paisa",
+   "spoken": "paisa",
+   "ms": 610,
+   "bytes": 14684
+  },
+  "your-balance-is": {
+   "text": "Your balance is",
+   "spoken": "Your balance is",
+   "ms": 910,
+   "bytes": 21884
+  },
+  "you-have": {
+   "text": "You have",
+   "spoken": "You have",
+   "ms": 610,
+   "bytes": 14684
+  },
+  "send": {
+   "text": "Send",
+   "spoken": "Send",
+   "ms": 500,
+   "bytes": 12044
+  },
+  "sent": {
+   "text": "sent",
+   "spoken": "sent",
+   "ms": 500,
+   "bytes": 12044
+  },
+  "pay": {
+   "text": "Pay",
+   "spoken": "Pay",
+   "ms": 440,
+   "bytes": 10604
+  },
+  "to": {
+   "text": "to",
+   "spoken": "to",
+   "ms": 470,
+   "bytes": 11324
+  },
+  "this-person": {
+   "text": "this person",
+   "spoken": "this person",
+   "ms": 740,
+   "bytes": 17804
+  },
+  "account-ending": {
+   "text": "account ending",
+   "spoken": "account ending",
+   "ms": 880,
+   "bytes": 21164
+  }
+ },
+ "totalBytes": 1927264
+}

@@ -10,6 +10,7 @@ const Prefs = z.object({
   rate: z.enum(["slow", "normal", "fast"]).catch("normal"),
   detail: z.enum(["short", "full"]).catch("short"),
   cameraTone: z.boolean().catch(true),
+  ear: z.boolean().catch(false), // hear private things at my ear: off until the real-phone test (#36) passes
 });
 export type Prefs = z.infer<typeof Prefs> & { onboarded: boolean };
 

@@ -84,6 +84,28 @@ describe("voice loop", () => {
     }
   });
 
+  it("ear mode: in Private mode the balance, the read-back and 'paid' carry their clips for the ear; nothing else does", () => {
+    const summary: DialogueEvent = { type: "summary", summary: { holderName: "N", accountTail: "1", balance: 84350, currency: "PKR" } };
+    const ear = initialState({ privacy: "private", ear: true });
+    expect(run(ear, intent({ type: "balance" }), summary).effects).toContainEqual({
+      type: "say", text: t.balance(words(84350)), sensitive: true,
+      ear: ["your-balance-is", "84", "thousand", "3", "hundred", "50", "rupees"],
+    });
+    const confirm = run(ear, ...send("Ali Khan", 5000), { type: "prepared", prepared: prepared("low") });
+    const firstClips = confirm.effects.flatMap((x) => (x.type === "say" ? [x.ear?.[0]] : []));
+    expect(firstClips).toEqual(["send", undefined]); // "hold the thumbprint to pay" stays normal speech
+    const paid = run(confirm.s, { type: "hold_complete" }, { type: "confirmed", result: { ok: true } });
+    expect(paid.effects).toContainEqual(expect.objectContaining({ ear: ["you-have", "sent", "5", "thousand", "rupees", "to", "this-person"] }));
+  });
+
+  it("ear mode does nothing outside Private mode, and nothing when off", () => {
+    for (const s of [initialState({ privacy: "open", ear: true }), initialState({ privacy: "quiet", ear: true }), PRIVATE]) {
+      const r = run(s, intent({ type: "balance" }), { type: "summary", summary: { holderName: "N", accountTail: "1", balance: 1, currency: "PKR" } });
+      expect(r.effects.some((x) => x.type === "say" && "ear" in x), String(s.privacy)).toBe(false);
+    }
+    expect(run(PRIVATE, { type: "set_ear", on: true }).s.ear).toBe(true);
+  });
+
   it("every cue but understood and tick vibrates, with a pattern from haptics.ts", () => {
     for (const name of CUES) {
       const vibrate = cue(name).filter((x) => x.type === "vibrate");

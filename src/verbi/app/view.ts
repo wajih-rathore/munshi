@@ -24,7 +24,7 @@ export function person(payeeId: string, name: string): Person {
 }
 
 /** Screen-only state the engine doesn't model: guard question answered (by intent id), settings values. */
-export type Local = { answered: string | null; rate: SpeechRate; detail: Detail; cameraTone: boolean };
+export type Local = { answered: string | null; rate: SpeechRate; detail: Detail; cameraTone: boolean; ear: boolean };
 
 /** The screen for this state, or null for the camera (`camera_*`, rendered by the camera screen). */
 export function toView(s: State, local: Local): VerbiView | null {
@@ -40,7 +40,7 @@ export function toView(s: State, local: Local): VerbiView | null {
     case "menu":
       return { screen: "menu" };
     case "settings":
-      return { screen: "settings", rate: local.rate, detail: local.detail, cameraTone: local.cameraTone };
+      return { screen: "settings", rate: local.rate, detail: local.detail, cameraTone: local.cameraTone, ear: local.ear };
     case "amount_picker": {
       const to = f.kind === "ask_amount" ? f.to : undefined;
       return { screen: "amount", payee: to?.kind === "transfer" ? person(to.payee.id, to.payee.nickname) : undefined };

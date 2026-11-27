@@ -41,8 +41,11 @@ export type ApiCall =
   | { call: "freeze" }
   | { call: "unfreeze" }; // signs with the passkey
 
-/** `sensitive` = contains private values and was allowed by the privacy mode (route it to the private channel). */
-export type Say = { type: "say"; text: string; sensitive: boolean };
+/**
+ * `sensitive` = contains private values and was allowed by the privacy mode (route it to the private channel).
+ * `ear` = ear mode: play these recorded clips (public/audio/en) at the ear instead of speaking `text`.
+ */
+export type Say = { type: "say"; text: string; sensitive: boolean; ear?: string[] };
 
 export type Effect =
   | Say
@@ -74,6 +77,7 @@ export type DialogueEvent =
   | { type: "dismiss" } // leave the current screen (closes camera, receipt)
   | { type: "set_on_call"; onCall: boolean }
   | { type: "set_privacy"; privacy: PrivacyMode }
+  | { type: "set_ear"; on: boolean } // Settings: hear private things at my ear
   | { type: "open"; screen: "menu" | "settings" } // swipe to the menu, or the menu's Settings tile
   // api results (dispatched by the runtime)
   | { type: "account"; frozen: boolean } // freeze / unfreeze answered
@@ -117,6 +121,7 @@ export type State = {
   lastSaid: Say[]; // for "repeat"
   onCall: boolean;
   privacy: PrivacyMode | null; // null until onboarding: nothing sensitive is spoken
+  ear: boolean; // ear mode: in Private mode, private lines play at the ear from recorded clips
   frozen: boolean;
 };
 
@@ -128,6 +133,7 @@ export const initialState = (over: Partial<State> = {}): State => ({
   lastSaid: [],
   onCall: false,
   privacy: null,
+  ear: false,
   frozen: false,
   ...over,
 });

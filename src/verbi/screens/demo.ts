@@ -72,8 +72,9 @@ const entries: [string, string, VerbiView, VerbiContext?][] = [
   ["b7-suspicious", "B7 Scam X-ray: suspicious", { screen: "scam", state: "verdict", verdict: "suspicious", quote: "Your account will be blocked today. Call this number now.", reasons: [enCoreLib.scamReasons.urgency] }],
   ["b7-ok", "B7 Scam X-ray: no scam signs", { screen: "scam", state: "verdict", verdict: "ok", quote: "Ammi, I will come home at 7. Hamza", reasons: [] }],
 
-  ["b8-settings-1", "B8 Settings: page 1", { screen: "settings", rate: "normal", detail: "short", cameraTone: true }],
-  ["b8-settings-2", "B8 Settings: page 2", { screen: "settings", rate: "normal", detail: "short", cameraTone: true, page: 1 }],
+  ["b8-settings-1", "B8 Settings: page 1", { screen: "settings", rate: "normal", detail: "short", cameraTone: true, ear: false }],
+  ["b8-settings-2", "B8 Settings: page 2", { screen: "settings", rate: "normal", detail: "short", cameraTone: true, ear: false, page: 1 }],
+  ["b8-settings-3", "B8 Settings: page 3", { screen: "settings", rate: "normal", detail: "short", cameraTone: true, ear: false, page: 2 }],
 
   ["b9-frozen", "B9 Frozen", { screen: "frozen", kind: "frozen" }, { ...DEMO_CTX, frozen: true }],
   ["b9-locked", "B9 Locked", { screen: "frozen", kind: "locked" }],

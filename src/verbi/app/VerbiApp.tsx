@@ -3,8 +3,11 @@
 // A screen's arrival line (screens/arrival.ts) is spoken only when the engine said nothing on that change, so nothing
 // is said twice.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { enScreens } from "@/lib/i18n/en-screens";
 import { Surface } from "@/ui";
 import { DEMO_FACES } from "@/ui/faces";
+import { calibrate, savedEarSide } from "@/verbi/audio/ear/calibration";
+import { useAtEar } from "@/verbi/audio/ear/detector";
 import { unlockAudio } from "@/verbi/audio/earcons";
 import { cancelSpeech, getSelfVoicing, setRate } from "@/verbi/audio/tts";
 import { createApi } from "@/verbi/client";
@@ -12,6 +15,7 @@ import type { CameraResult, ScanMode } from "@/verbi/dialogue";
 import { DevInjector } from "@/verbi/dialogue/dev";
 import { arrival } from "@/verbi/screens/arrival";
 import { CameraScreen } from "@/verbi/screens/camera/CameraScreen";
+import { EarCover } from "@/verbi/screens/EarCover";
 import { VerbiShell } from "@/verbi/screens/VerbiShell";
 import type { Person, VerbiAction } from "@/verbi/screens/view";
 import { withFreshChallenge } from "./api";
@@ -34,7 +38,9 @@ export function VerbiApp({ baseUrl = "/api" }: { baseUrl?: string }) {
 }
 
 function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
-  const [session] = useState<Session>(() => createSession(withFreshChallenge(createApi(baseUrl)), prefs.privacy));
+  const [session] = useState<Session>(() =>
+    createSession(withFreshChallenge(createApi(baseUrl)), prefs.privacy, prefs.ear && savedEarSide() !== null),
+  );
   const { dialogue } = session;
   const state = useSyncExternalStore(dialogue.subscribe, dialogue.getState, dialogue.getState);
   const [answered, setAnswered] = useState<string | null>(null); // guard question answered, by payment intent id
@@ -49,8 +55,13 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
   useEffect(() => () => dialogue.dispose(), [dialogue]);
   useEffect(() => setRate(RATE[prefs.rate]), [prefs.rate]);
 
+  // Ear mode (Settings, off by default): private lines wait for the phone to be at the ear.
+  const atEar = useAtEar(prefs.ear);
+  useEffect(() => session.setAtEar(atEar), [session, atEar]);
+  const ear = useSyncExternalStore(session.subscribeEar, session.earState, session.earState);
+
   const ctx = toContext(state, prefs.audio, GUARDIAN);
-  const view = toView(state, { answered, rate: prefs.rate, detail: prefs.detail, cameraTone: prefs.cameraTone });
+  const view = toView(state, { answered, rate: prefs.rate, detail: prefs.detail, cameraTone: prefs.cameraTone, ear: prefs.ear });
   const camera = state.screen.startsWith("camera_") ? (state.screen.slice("camera_".length) as ScanMode) : null;
   const shown = view ? arrival(view, ctx) : { key: `camera:${camera}`, title: "", say: null };
 
@@ -112,6 +123,18 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
         return send({ type: "set_privacy", privacy: a.privacy });
       case "set_camera_tone":
         return savePrefs({ cameraTone: a.on });
+      case "set_ear":
+        if (!a.on) {
+          savePrefs({ ear: false });
+          return send({ type: "set_ear", on: false });
+        }
+        // Turned on: the one-time check finds the earpiece channel, or says why this phone needs earphones.
+        return void calibrate(unlockAudio(), session.voice).then((side) => {
+          if (!side) return;
+          savePrefs({ ear: true });
+          send({ type: "set_ear", on: true });
+          void session.voice(enScreens.settings.ear.ready);
+        });
       case "next": // guard "allowed": the engine already moved on to the confirm screen
       case "guardian": // shortcut: one demo guardian, nothing to change
       case "skip":
@@ -144,6 +167,7 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
           onCancel={() => dialogue.dispatch({ type: "dismiss" })}
         />
       )}
+      {ear !== "off" && <EarCover playing={ear === "playing"} onCancel={() => onAction({ type: "cancel" })} />}
       <DevInjector dispatch={session.inject} onCall={state.onCall} />
     </div>
   );

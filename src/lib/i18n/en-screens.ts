@@ -150,11 +150,24 @@ export const enScreens = {
     privacy: { label: "Privacy" },
     guardian: { label: "Guardian", none: "Add a guardian" },
     cameraTone: { label: "Camera tone", on: "Camera tone on", off: "Camera tone off" },
+    ear: {
+      label: "Hear private things at my ear",
+      on: "At my ear: on",
+      off: "At my ear: off",
+      // the one-time check when it is turned on
+      check: "Put the phone flat. You'll hear two short beeps.",
+      ready: "Done. When something is private, I will ask you to hold the phone to your ear.",
+      mono: "This phone has one speaker, so it cannot speak only at your ear. On this phone, use earphones to hear private things.",
+      unclear: "I could not hear the beeps, so I cannot use your ear on this phone. Use earphones to hear private things. To try again, turn the volume up first.",
+    },
     language: { label: "Language", value: "English", soon: "Urdu coming soon" },
     /** Spoken on touch: the setting, its value, and what a second touch does. */
     spoken: (label: string, value: string) => `${label}: ${value}. Touch again to change.`,
     arrive: "Settings. Touch a setting to hear it. Touch it again to change it.",
   },
+
+  // Ear mode: the cover shown while a private line waits for the ear, or plays there.
+  ear: { hold: "Hold the phone to your ear", playing: "Speaking at your ear" },
 
   frozen: {
     frozen: "Transfers frozen",

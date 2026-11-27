@@ -1,5 +1,5 @@
 "use client";
-import { AudioLines, Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, UserPlus, type LucideIcon } from "lucide-react";
+import { AudioLines, Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, Smartphone, UserPlus, type LucideIcon } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { enScreens as t } from "@/lib/i18n/en-screens";
 import { Face, IconLabel, SpeakOnTouch } from "@/ui";
@@ -24,11 +24,12 @@ function Setting({ name, value, icon, onActivate }: { name: string; value: strin
   );
 }
 
-/** B8: speech rate, detail, privacy | guardian, camera tone, language. Three per view, like the menu. */
+/** B8: speech rate, detail, privacy | guardian, camera tone, language | ear mode. Three per view, like the menu. */
 export function Settings({
   rate,
   detail,
   cameraTone,
+  ear,
   ctx,
   onAction,
   page,
@@ -36,6 +37,7 @@ export function Settings({
   rate: SpeechRate;
   detail: Detail;
   cameraTone: boolean;
+  ear: boolean;
   ctx: VerbiContext;
   onAction: OnAction;
   page?: number;
@@ -79,6 +81,9 @@ export function Settings({
         <IconLabel icon={Languages} label={s.language.value} layout="row" size="lg" />
         <span className="pl-23 text-v-sm text-fg-2">{s.language.soon}</span>
       </li>
+    </ul>,
+    <ul key="ear" className="flex flex-col gap-3">
+      <Setting name={s.ear.label} value={ear ? s.ear.on : s.ear.off} icon={Smartphone} onActivate={() => onAction({ type: "set_ear", on: !ear })} />
     </ul>,
   ];
   return <PagedScreen title={s.title} ctx={ctx} onAction={onAction} pages={pages} page={page} />;

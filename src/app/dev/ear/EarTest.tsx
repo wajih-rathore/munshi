@@ -2,59 +2,22 @@
 // /dev/ear: can Chrome on Android play private speech through the earpiece only? A plain test tool for teammates.
 // Chrome cannot pick the output device, but stereo phones drive the earpiece as one channel, so we pan to that channel.
 import { type TouchEvent as ReactTouchEvent, useEffect, useRef, useState } from "react";
-import { NO_SENSORS, type Reading, type Side, channelVerdict, isAtEar, withReading } from "./verdict";
+import { channelVerdict, measureChannels } from "@/verbi/audio/ear/calibration";
+import { EAR, NO_SENSORS, type Side, isAtEar, readTouches, withReading } from "@/verbi/audio/ear/detector";
+import { playOnChannel } from "@/verbi/audio/ear/playback";
 
 // "Your balance is 25,000 rupees": Meta MMS TTS output, CC-BY-NC, fine for this dev test page only.
 const CLIP_URL = "/dev/ear/balance-en.wav";
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const pan = (side: Side) => (side === "left" ? -1 : 1);
 const db = (n: number) => `${n.toFixed(1)} dB`;
 const yesNo = (b: boolean | null) => (b === null ? "not answered" : b ? "yes" : "no");
 
 type Audio = { ctx: AudioContext; clip: AudioBuffer; clipGain: GainNode };
 type ChannelTest = { left: number; right: number; silence: number; maxChannels: number; orientation: string; outputLatency: number };
 
-/** Loudest third of ~20 ms mic frames over `ms`, in dBFS: a 400 ms tone in an 800 ms window survives up to ~500 ms output latency. */
-async function level(an: AnalyserNode, ms: number) {
-  const buf = new Float32Array(an.fftSize);
-  const powers: number[] = [];
-  const end = performance.now() + ms;
-  while (performance.now() < end) {
-    an.getFloatTimeDomainData(buf);
-    powers.push(buf.reduce((s, v) => s + v * v, 0) / buf.length);
-    await sleep(20);
-  }
-  const top = powers.sort((a, b) => b - a).slice(0, Math.max(1, Math.floor(powers.length / 3)));
-  return 10 * Math.log10(top.reduce((s, p) => s + p, 0) / top.length + 1e-12);
-}
-
-function tone(ctx: AudioContext, side: Side, ms: number) {
-  const osc = new OscillatorNode(ctx, { frequency: 1000 });
-  const gain = new GainNode(ctx, { gain: 0 });
-  const t = ctx.currentTime;
-  gain.gain.setTargetAtTime(0.5, t, 0.005); // soft edges, no clicks
-  gain.gain.setTargetAtTime(0, t + ms / 1000, 0.005);
-  osc.connect(gain).connect(new StereoPannerNode(ctx, { pan: pan(side) })).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + ms / 1000 + 0.05);
-}
-
 function playClip(a: Audio, side: Side, loop: boolean) {
-  const src = new AudioBufferSourceNode(a.ctx, { buffer: a.clip, loop });
-  src.connect(new StereoPannerNode(a.ctx, { pan: pan(side) })).connect(a.clipGain);
-  src.start();
+  const src = playOnChannel(a.ctx, a.clip, side, a.clipGain, { loop });
   return () => src.stop();
-}
-
-function readTouches(e: TouchEvent): Partial<Reading> {
-  const t = Array.from(e.touches);
-  return {
-    touches: t.length,
-    radiusX: Math.max(0, ...t.map((x) => x.radiusX)),
-    radiusY: Math.max(0, ...t.map((x) => x.radiusY)),
-    force: Math.max(0, ...t.map((x) => x.force)),
-  };
 }
 
 const btn = "min-h-16 rounded-xl px-4 text-lg font-bold disabled:opacity-40";
@@ -69,7 +32,7 @@ export function EarTest() {
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState<ChannelTest | null>(null);
   const [ear, setEar] = useState<{ side: Side; how: string } | null>(null);
-  const [volume, setVolume] = useState(30);
+  const [volume, setVolume] = useState(EAR.volume * 100);
   const [sensors, setSensors] = useState(NO_SENSORS);
   const [privateOn, setPrivateOn] = useState(false);
   const [answers, setAnswers] = useState<{ heard: boolean | null; friend: boolean | null }>({ heard: null, friend: null });
@@ -96,20 +59,8 @@ export function EarTest() {
     if (!a) return;
     setTesting(true);
     setError("");
-    let stream: MediaStream | undefined;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      });
-      const an = new AnalyserNode(a.ctx, { fftSize: 1024 });
-      // Band-pass at the tone so room noise does not swamp the quiet (earpiece) channel.
-      a.ctx.createMediaStreamSource(stream).connect(new BiquadFilterNode(a.ctx, { type: "bandpass", frequency: 1000, Q: 4 })).connect(an);
-      await sleep(300); // let the mic settle
-      tone(a.ctx, "left", 400);
-      const left = await level(an, 800);
-      tone(a.ctx, "right", 400);
-      const right = await level(an, 800);
-      const silence = await level(an, 800);
+      const { left, right, silence } = await measureChannels(a.ctx); // the mic is off again afterwards
       const verdict = channelVerdict(left, right, silence);
       if (verdict.ear) setEar({ side: verdict.ear, how: "from channel test" });
       setTest({
@@ -121,8 +72,6 @@ export function EarTest() {
     } catch (e) {
       setError(`Channel test: ${message(e)}`);
     } finally {
-      // Mic off between runs, so the clip tests play in normal media mode.
-      stream?.getTracks().forEach((t) => t.stop());
       setTesting(false);
     }
   }
@@ -275,7 +224,9 @@ export function EarTest() {
         >
           <p className="text-4xl font-bold">{atEar ? "AT EAR" : "not at ear"}</p>
           <p>{privatePlaying ? `Playing on ${earSide?.toUpperCase()}` : privateOn ? "Private play waiting" : "Private play off"}</p>
-          <p className="font-mono text-sm">AT EAR = (radius ≥ 25 px or ≥ 3 touches) and beta 50–130°</p>
+          <p className="font-mono text-sm">
+            AT EAR = (radius ≥ {EAR.touchRadius} px or ≥ {EAR.touches} touches) and beta {EAR.betaMin}–{EAR.betaMax}°
+          </p>
         </div>
       </section>
 
