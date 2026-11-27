@@ -154,7 +154,8 @@
 
 /* Semantic roles: components use these, Surface switches them (docs/DESIGN.md §2.1). */
 @theme inline {
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  /* Plain-zero digits in all text too (dates, phone numbers, quoted amounts): Lexend 0-9 only, then Atkinson */
+  --font-sans: var(--font-plain-digits), var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
   /* Money digits: plain zero (Atkinson's slashed zero reads as an unfamiliar "Ø" next to notes and keypads) */
   --font-digits: var(--font-lexend), var(--font-atkinson), ui-sans-serif, sans-serif;

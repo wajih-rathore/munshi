@@ -135,7 +135,7 @@ Tokens: `note-10` … `note-5000`. A note's red or green is the note's own colou
 
 **Atkinson Hyperlegible Next** (Braille Institute; built to separate look-alike characters; variable 200–800) for every word on every surface, via `next/font/google` as `--font-atkinson` → Tailwind `font-sans`.
 
-**Lexend** for money digits only → `font-digits` (`Amount`, `NoteChip`, the `CashCounter` total, countdowns). Atkinson draws a slashed zero (to tell 0 from O in codes); on money it reads as an unfamiliar "Ø" to people who know digits from notes and phone keypads, and amounts never mix letters with digits. Lexend's plain, open, wide digits match the notes. The same digits face on the bank, Munshi and the guardian phone matters for people who read only digits.
+**Lexend** for money digits only → `font-digits` (`Amount`, `NoteChip`, the `CashCounter` total, countdowns). Atkinson draws a slashed zero (to tell 0 from O in codes); on money it reads as an unfamiliar "Ø" to people who know digits from notes and phone keypads, and amounts never mix letters with digits. Lexend's plain, open, wide digits match the notes. The same digits face on the bank, Munshi and the guardian phone matters for people who read only digits. Digits inside words (dates, phone numbers, quoted amounts) get it too: `font-sans` starts with a ten-glyph Lexend subset (`src/app/fonts/lexend-digits.woff2`, `unicode-range: U+0030-0039`), so every 0–9 in Atkinson text is Lexend's and Atkinson stays the primary font for line metrics. `font-mono` keeps its own zero.
 
 **Atkinson Hyperlegible Mono** only for the console's "bank received" payload (data, not costume) → `font-mono`.
 
