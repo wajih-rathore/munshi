@@ -1,5 +1,5 @@
 import type { Denomination } from "@/lib/contracts";
-import { en } from "@/lib/i18n/en";
+import { strings } from "@/lib/i18n/live";
 
 export const DENOMINATIONS: readonly Denomination[] = [5000, 1000, 500, 100, 50, 20, 10];
 
@@ -22,7 +22,7 @@ const SIZE = { sm: "w-16 h-8 text-[0.5rem]", md: "w-28 h-14 text-[0.875rem]", lg
  * Never a banknote photo. Money is always this rectangle (docs/DESIGN.md §1).
  */
 export function NoteChip({ value, size = "md", count }: { value: Denomination; size?: keyof typeof SIZE; count?: number }) {
-  const label = count && count > 1 ? en.notes.count(value, count) : en.notes.name(value);
+  const label = count && count > 1 ? strings.notes.count(value, count) : strings.notes.name(value);
   return (
     <span role="img" aria-label={label} className={`relative inline-block shrink-0 rounded-note ${NOTE[value]} ${SIZE[size]}`}>
       <span aria-hidden className="absolute inset-[0.3em] rounded-[0.15em] border-[0.14em] border-inherit" />

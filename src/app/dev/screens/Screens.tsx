@@ -12,7 +12,11 @@ import type { VerbiAction, VerbiView } from "@/verbi/screens/view";
 
 // As app/view.ts does: the server's English reasons are shown in Urdu.
 const inUrdu = (v: VerbiView): VerbiView =>
-  v.screen === "guard" ? { ...v, reasons: v.reasons.map(urReason) } : v.screen === "confirm" && v.state === "failed" ? { ...v, reason: urReason(v.reason) } : v;
+  v.screen === "guard" || (v.screen === "scam" && v.state === "verdict")
+    ? { ...v, reasons: v.reasons.map(urReason) }
+    : v.screen === "confirm" && v.state === "failed"
+      ? { ...v, reason: urReason(v.reason) }
+      : v;
 
 export function Screens() {
   const [last, setLast] = useState<{ id: string; action: VerbiAction } | null>(null);

@@ -2,12 +2,12 @@
 // Voice only expresses intent: money moves after hold + passkey on the confirm screen, never on a spoken "yes".
 import type { Intent, Payee, Txn } from "@/lib/contracts";
 import { enDialogue } from "@/lib/i18n/en-dialogue";
-import { urReason } from "@/lib/i18n/ur-core-lib";
+import { urCoreLib, urReason } from "@/lib/i18n/ur-core-lib";
 import { urDialogue } from "@/lib/i18n/ur-dialogue";
 import { amountInWords, amountInWordsUr, parseAmount } from "@/lib/money";
 import { matchPayee, type PayeeCandidate } from "@/lib/names";
 import { earLines } from "@/verbi/audio/ear/clips";
-import type { PrepareBody, Prepared } from "@/verbi/client";
+import type { PrepareBody, Prepared, ScamVerdict } from "@/verbi/client";
 import { spokenDate, spokenMonth } from "@/verbi/screens/camera/readback";
 import type { ApiCall, CameraResult, DialogueEvent, Effect, Flow, Say, State, Target } from "./types";
 
@@ -54,6 +54,13 @@ const speakName = (x: string) => (x === x.toUpperCase() ? x.toLowerCase().replac
 const sentences = (reasons: string[]) => reasons.filter(Boolean).map((r) => r.trim().replace(/([^.!?۔؟])$/, "$1.")).join(" ");
 /** Server reasons arrive in English (the guardian's app matches on them). */
 const reasonsFor = (s: State, reasons: string[]) => (s.lang === "ur" ? reasons.map(urReason) : reasons);
+/** The server says the Scam X-ray verdict in English; in Urdu it is said from the same verdict and reasons. */
+const verdictLine = (s: State, v: ScamVerdict, quote: string) =>
+  s.lang === "ur"
+    ? [urCoreLib.verdict[v.verdict], sentences(reasonsFor(s, v.reasons)), v.verdict === "scam" ? urCoreLib.scamAdvice : "", urCoreLib.quote(quote.replace(/\s+/g, " ").trim().slice(0, 200))]
+        .filter(Boolean)
+        .join(" ")
+    : v.say;
 
 /** The flow's pending API call, so late or stale results are ignored. */
 function waitingFor(f: Flow): ApiCall["call"] | null {
@@ -135,7 +142,7 @@ function handle(s: State, e: DialogueEvent): Step {
     case "scam_verdict":
       if (f.kind !== "wait" || f.for !== "scam") return same(s);
       // Kept for the Scam X-ray verdict screen; like "none", the next request starts fresh.
-      return { state: { ...s, flow: { kind: "verdict", quote: f.text ?? "", verdict: e.verdict } }, effects: [...cue(e.verdict.verdict === "ok" ? "understood" : "warning"), say(s, e.verdict.say)] };
+      return { state: { ...s, flow: { kind: "verdict", quote: f.text ?? "", verdict: e.verdict } }, effects: [...cue(e.verdict.verdict === "ok" ? "understood" : "warning"), say(s, verdictLine(s, e.verdict, f.text ?? ""))] };
     case "guardian": {
       if (f.kind !== "guardian" || f.prepared.paymentIntent.id !== e.intentId) return same(s);
       if (e.decision === "block") return done(s, "blocked", f.prepared, [...cue("failure"), say(s, T(s).guardianBlocked)]);

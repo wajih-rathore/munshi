@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { screens as t } from "@/lib/i18n/live";
+import { screens as t, strings } from "@/lib/i18n/live";
 import { ACTIONS, Button, IconLabel, SpeakOnTouch, type ActionKey } from "@/ui";
 import { Strip } from "./Home";
 import { Pager } from "./Pager";
@@ -46,8 +46,8 @@ export function Menu({ ctx, onAction, page }: { ctx: VerbiContext; onAction: OnA
     <ul key={i} className="flex flex-col gap-3">
       {keys.map((a) => (
         <li key={a}>
-          <SpeakOnTouch label={ACTIONS[a].label} earcon={ACTIONS[a].earcon} onActivate={() => onAction({ type: "pick", action: a })} className={rowClass}>
-            <IconLabel action={a} layout="row" size="lg" />
+          <SpeakOnTouch label={strings.actions[a]} earcon={ACTIONS[a].earcon} onActivate={() => onAction({ type: "pick", action: a })} className={rowClass}>
+            <IconLabel {...ACTIONS[a]} label={strings.actions[a]} layout="row" size="lg" />
           </SpeakOnTouch>
         </li>
       ))}

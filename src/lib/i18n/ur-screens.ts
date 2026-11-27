@@ -1,4 +1,4 @@
-// Urdu for the Munshi screens (mirrors en-screens.ts). Demo path only: sections spread from English fall back to it.
+// Urdu for the Munshi screens (mirrors en-screens.ts). ur.test.ts fails if a string is left in English.
 // Spoken Pakistani Urdu, "aap", short. Wording awaits a native speaker's review (FEATURES.md).
 import { APP_NAME } from "@/config/app";
 import { enScreens } from "./en-screens";
@@ -130,8 +130,26 @@ export const urScreens: typeof enScreens = {
     },
   },
 
-  menu: enScreens.menu, // not on the demo path
-  scam: enScreens.scam, // not on the demo path
+  menu: {
+    title: "مینو",
+    arrive: "مینو۔ سننے کے لیے کسی چیز کو چھوئیں۔ چننے کے لیے دوبارہ چھوئیں۔ مزید کے لیے سوائپ کریں۔",
+  },
+
+  scam: {
+    title: "پیغام چیک کریں",
+    paste: "پیغام پیسٹ کریں",
+    voiceNote: "وائس نوٹ سنائیں",
+    listening: "اب وائس نوٹ چلائیں",
+    analysing: "جانچ رہا ہوں",
+    verdict: { scam: "دھوکا لگتا ہے", suspicious: "ہوشیار رہیں", ok: "دھوکے کی نشانی نہیں ملی" },
+    quote: "پیغام میں لکھا ہے",
+    another: "دوسرا پیغام چیک کریں",
+    emptyClipboard: "پیسٹ کرنے کو کچھ نہیں ہے۔ پہلے پیغام کاپی کریں، پھر پیسٹ دبائیں۔",
+    arrive: {
+      input: "کوئی پیغام کاپی کریں، پھر پیسٹ دبائیں۔ یا فون کے پاس وائس نوٹ چلائیں۔",
+      listening: "اب وائس نوٹ چلائیں۔ میں سن رہا ہوں۔",
+    },
+  },
 
   settings: {
     title: "سیٹنگز",
@@ -140,14 +158,32 @@ export const urScreens: typeof enScreens = {
     privacy: { label: "پرائیویسی" },
     guardian: { label: "سرپرست", none: "سرپرست شامل کریں" },
     cameraTone: { label: "کیمرے کی آواز", on: "کیمرے کی آواز چالو", off: "کیمرے کی آواز بند" },
-    ear: enScreens.settings.ear, // ear mode plays English recordings only, so it stays English
+    ear: {
+      ...enScreens.settings.ear, // the one-time check is spoken in English: ear mode plays English recordings only
+      label: "نجی باتیں کان پر سنیں",
+      on: "کان پر: چالو",
+      off: "کان پر: بند",
+    },
     language: { label: "زبان", value: "اردو" },
     screenReader: { label: "سکرین ریڈر", on: "سکرین ریڈر: چالو", off: "سکرین ریڈر: بند" },
     spoken: (label, value) => `${label}: ${value}۔ بدلنے کے لیے دوبارہ چھوئیں۔`,
     arrive: "سیٹنگز۔ سننے کے لیے کسی سیٹنگ کو چھوئیں۔ بدلنے کے لیے دوبارہ چھوئیں۔",
   },
 
-  ear: enScreens.ear, // ear mode plays English recordings only
-  frozen: enScreens.frozen, // not on the demo path
-  amount: enScreens.amount, // not on the demo path
+  ear: enScreens.ear, // ear mode plays English recordings only, so this cover never shows in Urdu
+
+  frozen: {
+    frozen: "رقم بھیجنا بند ہے",
+    locked: "لاک ہے",
+    unlock: "کھولنے کے لیے انگوٹھا رکھیں",
+    arrive: {
+      frozen: "رقم بھیجنا بند ہے۔ آپ کے اکاؤنٹ سے کچھ نہیں جا سکتا۔ کھولنے کے لیے کہیں بھی دبا کر بات کریں۔",
+      locked: "لاک ہے۔ کھولنے کے لیے سکرین پر انگوٹھا رکھیں۔",
+    },
+  },
+
+  amount: {
+    title: "کتنے پیسے؟",
+    arrive: "نقد کی طرح گننے کے لیے نوٹ چھوئیں۔ پھر ٹھیک ہے دبائیں۔",
+  },
 };
