@@ -47,12 +47,14 @@ const sleep = (ms: number, signal: AbortSignal) =>
 
 export function createApi(baseUrl = "/api", fetchImpl: typeof fetch = (...a) => fetch(...a)): VerbiApi {
   async function call<T>(schema: z.ZodType<T>, path: string, body?: unknown): Promise<T> {
-    const init: RequestInit | undefined =
+    // The header lets the bank log tell Verbi's requests from the host app's (the console shows only Verbi's).
+    const headers = { "x-verbi-client": "1" };
+    const init: RequestInit =
       body === undefined
-        ? undefined
+        ? { headers }
         : body instanceof Blob
-          ? { method: "POST", body, headers: { "content-type": body.type || "application/octet-stream" } }
-          : { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } };
+          ? { method: "POST", body, headers: { ...headers, "content-type": body.type || "application/octet-stream" } }
+          : { method: "POST", body: JSON.stringify(body), headers: { ...headers, "content-type": "application/json" } };
     const res = await fetchImpl(baseUrl + path, init);
     const data: unknown = await res.json().catch(() => undefined);
     if (!res.ok) {

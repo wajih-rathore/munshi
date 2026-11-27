@@ -20,6 +20,7 @@ import * as vision from "@/app/api/vision/route";
 import { seed } from "@/server/bank/seed";
 import { createSoftAuthenticator } from "@/server/passkey/soft-authenticator";
 import { getStore } from "@/server/store/store";
+import { createApi } from "@/verbi/client";
 import { call, get, ORIGIN, post } from "@/server/testing/http";
 import {
   BillInfoSchema,
@@ -58,7 +59,7 @@ beforeEach(async () => {
 
 describe("client contract", () => {
   it("bank, intent, bills, vision, QR, scam and red-team responses", async () => {
-    await ok(SummarySchema, summary.GET());
+    await ok(SummarySchema, summary.GET(get("/api/bank/summary")));
     await ok(z.array(TxnSchema), transactions.GET(get("/api/bank/transactions?count=3")));
     await ok(z.array(PayeeSchema), payees.GET());
     await ok(IntentResultSchema, intent.POST(post("/api/intent", { text: "send 5000 to ali", context: { onCall: false } })));
@@ -91,5 +92,20 @@ describe("client contract", () => {
     await call(decision.POST(post("/api/guard/decision", { intentId: high.paymentIntent.id, decision: "allow" })));
     const last = (await ok(z.array(EventSchema), events.GET(get("/api/events?channel=guardian")))).at(-1)!;
     expect(GuardianDecisionSchema.parse(last.payload)).toEqual({ intentId: high.paymentIntent.id, decision: "allow" });
+  });
+
+  it("the client's guardian wait resolves from the real event route, skipping other intents and the request event", async () => {
+    const prep = (payeeId: string) =>
+      ok(PreparedSchema, prepare.POST(post("/api/payments/prepare", { kind: "transfer", payeeId, amount: 50_000, onCall: true })));
+    const [other, mine] = [await prep("bilal-ahmed"), await prep("bilal-ahmed")];
+    const api = createApi("/api", async (input, init) => {
+      const url = new URL(String(input), ORIGIN);
+      if (url.pathname !== "/api/events") throw new Error(`unexpected ${url.pathname}`);
+      return events.GET(new Request(url, init));
+    });
+    const waiting = api.waitForGuardian(mine.paymentIntent.id, new AbortController().signal);
+    await call(decision.POST(post("/api/guard/decision", { intentId: other.paymentIntent.id, decision: "allow" })));
+    await call(decision.POST(post("/api/guard/decision", { intentId: mine.paymentIntent.id, decision: "block" })));
+    await expect(waiting).resolves.toBe("block");
   });
 });

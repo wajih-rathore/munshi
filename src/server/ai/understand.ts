@@ -48,10 +48,11 @@ async function answer(intent: Intent, offered: string[] = [], answered = false):
   switch (intent.type) {
     case "send_money":
       return sendMoney(intent, offered, answered);
+    // Quiet reads: the Verbi client fetches these itself, and that request is the one the console shows.
     case "balance":
-      return { intent, say: en.intent.balance(amountInWords((await getBank().getSummary()).balance)) };
+      return { intent, say: en.intent.balance(amountInWords((await getBank({ quiet: true }).getSummary()).balance)) };
     case "history": {
-      const txns = await getBank().listTransactions({ count: intent.count ?? (intent.day ? 10 : 3), day: intent.day, payee: intent.payee });
+      const txns = await getBank({ quiet: true }).listTransactions({ count: intent.count ?? (intent.day ? 10 : 3), day: intent.day, payee: intent.payee });
       return { intent, say: txns.length ? txns.map(sayTxn).join(" ") : en.intent.noHistory };
     }
     case "check_message":

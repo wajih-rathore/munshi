@@ -27,7 +27,7 @@ vi.mock("@/server/guard/scam-rules", () => import("@/server/testing/fakes").then
 const rp = { rpID: "localhost", origin: ORIGIN };
 let device: ReturnType<typeof createSoftAuthenticator>;
 
-const balance = async () => (await call(summary.GET())).body.balance as number;
+const balance = async () => (await call(summary.GET(get("/api/bank/summary")))).body.balance as number;
 const prepareTransfer = (payeeId: string, amount: number, onCall = false) =>
   call(prepare.POST(post("/api/payments/prepare", { kind: "transfer", payeeId, amount, onCall })));
 const confirmWith = (intentId: string, assertion: unknown) => call(confirm.POST(post("/api/payments/confirm", { intentId, assertion })));
