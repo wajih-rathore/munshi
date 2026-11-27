@@ -14,8 +14,8 @@ const face = (p: Person, size: "lg" | "xl" = "xl") => <Face name={p.name} photo=
 /** Open mode only: big digits plus the notes you would hand over (docs/08 principle 6). */
 function OpenAmount({ amount }: { amount: number }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <p className="font-digits text-v-lg tabular-nums">{strings.money.rs(amount)}</p>
+    <div className="flex w-full flex-col items-center gap-2">
+      <p className="font-digits text-v-lg leading-none tabular-nums">{strings.money.rs(amount)}</p>
       <div aria-hidden className="flex flex-wrap justify-center gap-4 pt-1 pr-3">
         {notesFor(amount).map(({ note, count }) => (
           <NoteChip key={note} value={note} size="md" count={count} />
@@ -46,7 +46,7 @@ function Signature({ view, open, onAction }: { view: ConfirmView; open: boolean;
       return (
         <>
           <ThumbprintHold
-            size={open ? "md" : "lg"}
+            size={open && view.state === "mismatch" ? "md" : "lg"} // two faces above leave no room in Open mode; it is disabled here
             disabled={view.state !== "ready"}
             onConfirm={() => onAction({ type: "hold_complete" })}
             className="flex-1"
@@ -76,7 +76,7 @@ function Signature({ view, open, onAction }: { view: ConfirmView; open: boolean;
     case "signing":
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-5 p-4">
-          <ThumbprintGlyph size={open ? "md" : "lg"} progress={1} />
+          <ThumbprintGlyph progress={1} />
           <p className="font-semibold text-(length:--control-text)">{t.confirm.signing}</p>
         </div>
       );
@@ -101,7 +101,7 @@ function Signature({ view, open, onAction }: { view: ConfirmView; open: boolean;
     case "cancelled":
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-5 p-4">
-          <ThumbprintGlyph size={open ? "md" : "lg"} progress={0} />
+          <ThumbprintGlyph progress={0} />
           <p className="text-center font-semibold text-balance text-(length:--control-text)">{t.common.nothingLeft}</p>
         </div>
       );
@@ -115,11 +115,13 @@ function Signature({ view, open, onAction }: { view: ConfirmView; open: boolean;
 export function Confirm({ view, ctx, onAction }: { view: ConfirmView; ctx: VerbiContext; onAction: OnAction }) {
   const open = ctx.privacy === "open";
   const showAmount = open && view.state !== "failed" && view.state !== "cancelled";
+  // Open mode: the face sits beside a smaller title, so amount and notes fit above a full-size thumbprint.
+  const row = showAmount && view.state !== "mismatch";
   return (
     <div className="flex flex-1 flex-col">
       <Strip ctx={ctx} />
       <div className="flex flex-1 flex-col gap-4 px-6 pt-2 pb-6">
-        <div className="flex flex-col items-center gap-4 text-center">
+        <div className={`flex items-center gap-4 text-center ${row ? "flex-wrap" : "flex-col"}`}>
           {view.state === "mismatch" ? (
             <div className="flex items-center gap-4">
               {face(view.said)}
@@ -129,7 +131,7 @@ export function Confirm({ view, ctx, onAction }: { view: ConfirmView; ctx: Verbi
           ) : (
             face(view.payee, showAmount ? "lg" : "xl") // Open mode makes room for the amount and its notes
           )}
-          <h1 className={`text-balance ${view.state === "mismatch" ? "text-v-md" : "text-v-lg"}`}>{confirmTitle(view.state)}</h1>
+          <h1 className={`text-balance ${row ? "flex-1 text-start text-v-md" : view.state === "mismatch" ? "text-v-md" : "text-v-lg"}`}>{confirmTitle(view.state)}</h1>
           {showAmount && <OpenAmount amount={view.amount} />}
         </div>
         <Signature key={view.state} view={view} open={open} onAction={onAction} />

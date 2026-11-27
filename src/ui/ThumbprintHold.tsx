@@ -141,6 +141,7 @@ export function ThumbprintHold({
           progress={phase === "holding" || phase === "done" ? 1 : 0}
           fillMs={phase === "holding" ? durationMs : undefined}
           dashed={disabled}
+          ready={!disabled && (phase === "idle" || phase === "armed")}
         />
         <span className="flex flex-col items-center gap-1 text-center">
           <span className="font-semibold text-(length:--control-text)">{disabled ? strings.thumbprint.disabled : phase === "idle" ? label : strings.thumbprint[phase]}</span>

@@ -27,36 +27,42 @@ function ridgePath([rx, ry, cy, gaps]: (typeof RIDGES)[number]): string {
 }
 
 const D = RIDGES.map(ridgePath).join("");
+// Cropped to the ridges (y 6–140) so the box holds no empty band: same print, 20 px less height at 200 px wide.
+const VIEW = "0 4 120 138";
 
 const TONE = { primary: "text-primary", good: "text-good", stop: "text-stop" } as const;
 
 /**
  * Presentational thumbprint: a `line` track with a `tone` fill rising from the bottom.
  * `fillMs` animates the rise linearly (the hold); without it, changes drain in 200 ms ease-out.
+ * `ready` draws the track in `fg` (17:1 on Munshi), so "you may hold now" differs from dashed `disabled`
+ * by brightness as well as shape. Yellow stays for the fill: it is the user's hand.
  */
 export function ThumbprintGlyph({
   progress = 0,
   tone = "primary",
   fillMs,
   dashed,
+  ready,
   size = "lg",
 }: {
   progress?: number;
   tone?: keyof typeof TONE;
   fillMs?: number;
   dashed?: boolean;
+  ready?: boolean;
   size?: "md" | "lg";
 }) {
   const ridges = (
     <path d={D} fill="none" stroke="currentColor" strokeWidth={4.2} strokeLinecap="round" strokeDasharray={dashed ? "1 8" : undefined} />
   );
   return (
-    <span aria-hidden className={`relative block aspect-[4/5] shrink-0 ${size === "lg" ? "w-50" : "w-28"}`}>
-      <svg viewBox="0 0 120 150" className="absolute inset-0 size-full text-line">
+    <span aria-hidden className={`relative block aspect-[20/23] shrink-0 ${size === "lg" ? "w-50" : "w-28"}`}>
+      <svg viewBox={VIEW} className={`absolute inset-0 size-full ${ready ? "text-fg" : "text-line"}`}>
         {ridges}
       </svg>
       <svg
-        viewBox="0 0 120 150"
+        viewBox={VIEW}
         className={`absolute inset-0 size-full ${TONE[tone]}`}
         style={{
           clipPath: `inset(${(1 - Math.min(1, Math.max(0, progress))) * 100}% 0 0 0)`,
