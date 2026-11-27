@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, CircleHelp, Hash, Headphones, Languages, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate, X } from "lucide-react";
-import type { Lang } from "@/lib/i18n/lang";
+import { Check, CircleHelp, Hash, Headphones, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate, X } from "lucide-react";
 import { onboarding as t, screens, strings } from "@/lib/i18n/live";
 import { Button, Face, IconLabel, SpeakOnTouch, ThumbprintGlyph, ThumbprintHold } from "@/ui";
 import { playEarcon, type EarconName } from "@/verbi/audio/earcons";
@@ -22,8 +21,8 @@ const Primary = ({ label, onClick }: { label: string; onClick: () => void }) => 
   </Button>
 );
 
-const Choice = ({ label, icon, lang, onActivate }: { label: string; icon: typeof Hash; lang?: Lang; onActivate: () => void }) => (
-  <li lang={lang} dir={lang && (lang === "ur" ? "rtl" : "ltr")}>
+const Choice = ({ label, icon, onActivate }: { label: string; icon: typeof Hash; onActivate: () => void }) => (
+  <li>
     <SpeakOnTouch label={label} onActivate={onActivate} className={rowClass}>
       <IconLabel icon={icon} label={label} layout="row" size="lg" />
     </SpeakOnTouch>
@@ -225,9 +224,15 @@ export function Onboarding({ view, ctx, onAction }: { view: OnboardingView; ctx:
       body = (
         <>
           <Title>{t.language.title}</Title>
+          {/* No shared icon: each name, in its own script, is what tells the two apart. One aligned list. */}
           <ul className="flex flex-1 flex-col justify-end gap-3">
-            <Choice label={t.language.urdu} icon={Languages} lang="ur" onActivate={() => onAction({ type: "set_lang", lang: "ur" })} />
-            <Choice label={t.language.english} icon={Languages} lang="en" onActivate={() => onAction({ type: "set_lang", lang: "en" })} />
+            {(["ur", "en"] as const).map((lang) => (
+              <li key={lang} lang={lang}>
+                <Button size="lg" variant="secondary" speakOnTouch onClick={() => onAction({ type: "set_lang", lang })} className="w-full">
+                  {lang === "ur" ? t.language.urdu : t.language.english}
+                </Button>
+              </li>
+            ))}
           </ul>
         </>
       );

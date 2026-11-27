@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ClipboardPaste, Mic, Quote, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ChevronDown, ClipboardPaste, Mic, Quote, ShieldAlert, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
 import { ACTIONS, Button, IconLabel, SpeakOnTouch } from "@/ui";
 import { getSelfVoicing, speak } from "@/verbi/audio/tts";
@@ -116,7 +116,7 @@ export function ScamXray({ view, ctx, onAction, level }: { view: ScamView; ctx: 
           <p className="text-v-md text-balance">{listening ? t.scam.listening : t.scam.analysing}</p>
         </div>
         {listening && (
-          <Button size="lg" variant="secondary" speakOnTouch onClick={() => onAction({ type: "cancel" })} className="w-full">
+          <Button size="lg" variant="secondary" icon={X} speakOnTouch onClick={() => onAction({ type: "cancel" })} className="w-full">
             {t.common.cancel}
           </Button>
         )}

@@ -11,6 +11,7 @@ export const enScreens = {
     back: "Back",
     skip: "Skip",
     next: "Next",
+    previous: "Previous",
     continue: "Continue",
     sayAgain: "Say again",
     menu: "Menu",

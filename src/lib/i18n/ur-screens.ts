@@ -12,6 +12,7 @@ export const urScreens: typeof enScreens = {
     back: "واپس",
     skip: "چھوڑیں",
     next: "اگلا",
+    previous: "پچھلا",
     continue: "آگے چلیں",
     sayAgain: "دوبارہ سنائیں",
     menu: "مینو",
