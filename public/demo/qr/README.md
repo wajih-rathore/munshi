@@ -12,29 +12,34 @@
 
 ## Exact payloads
 
-Merchant (dynamic, `01=12`):
+Both follow the two SBP formats in SBP DI&SD Circular Letter 1 of 2022 and its annex, as documented in `src/lib/qr/emv.ts`.
+
+Merchant (EMVCo, tag 00 = `01`, dynamic `01=12`, CRC in tag 63):
 
 ```
-00020101021226560012com.p2pqrpay0108SAHLPKKA0224PK69SAHL010023450000911752045411530358654071200.005802PK5915Al-Madina Store6006Lahore62120108INV-00426304CE50
+00020101021227420010A0000007360124PK69SAHL010023450000911752045411530358654071200.005802PK5915Al-Madina Store6006Lahore62120108INV-004263045CFA
 ```
 
-P2P (static, `01=11`):
+Fields: `00` format `01`; `01` initiation `12` (dynamic); `27` Raast account template = `00` GUID `A000000736`, `01` IBAN `PK69SAHL0100234500009117`; `52` MCC `5411`; `53` currency `586` (PKR); `54` amount `1200.00`; `58` `PK`; `59` `Al-Madina Store`; `60` `Lahore`; `62` additional data, `01` bill number `INV-0042`; `63` CRC16-CCITT (poly 0x1021, init 0xFFFF, over everything up to and including `6304`).
+
+P2P (SBP proprietary format, tag 00 = `02`, CRC in tag 10):
 
 ```
-00020101021126560012com.p2pqrpay0108SAHLPKKA0224PK98SAHL01002345000045215204000053035865802PK5908Ali Khan6006Lahore6304DB6C
+0002020102110202300312Sahulat Bank0424PK98SAHL01002345000045211004E4B0
 ```
 
-Fields: `00` format `01`; `01` initiation (`11` static, `12` dynamic); `26` Raast account info = `00` `com.p2pqrpay`, `01` BIC, `02` IBAN; `52` MCC (`5411` grocery, `0000` person); `53` currency `586` (PKR); `54` amount (merchant only); `58` `PK`; `59` name; `60` city; `62` additional data, `01` bill number (merchant only); `63` CRC16-CCITT (poly 0x1021, init 0xFFFF, over everything up to and including `6304`).
+Fields: `00` `02` (P2P); `01` `11` (static); `02` `30` (Raast); `03` FI name `Sahulat Bank` (fictional); `04` IBAN `PK98SAHL0100234500004521`; no `05` amount (the user speaks it); `10` CRC16-CCITT over everything up to and including `1004`. There is no payee name: the bank resolves the account title from the IBAN, so the app matches the IBAN to the seeded payee Ali Khan.
 
 ## How they were checked
 
 - The generator asserts the standard CRC test vector (`123456789` gives `29B1`), each payload's own CRC, and the IBAN mod-97 check digits.
-- The CRCs were re-computed independently with Python `binascii.crc_hqx(data, 0xFFFF)` (same values).
-- The PNGs were decoded back to the exact strings above with `jsqr`.
+- A throwaway script ran `parseEmvQr` from `src/lib/qr/emv.ts` on both payloads: the merchant code parses as `kind: merchant`, `valid: true`, payee `Al-Madina Store`, amount 1200, IBAN `PK69SAHL0100234500009117`; the P2P code as `kind: p2p`, `valid: true`, IBAN `PK98SAHL0100234500004521`.
+- The same script ran `buildEmvQr` with the same fields and got byte-identical payloads.
+- The PNGs were decoded back to the exact strings above with `jsqr` (pixels read with `pngjs`).
 
 ## Not checked
 
-The layout follows the EMVCo merchant-presented format and the `com.p2pqrpay` account-info convention as we understand the SBP Raast QR standard. It has **not** been tested against a QR issued by a real bank app (docs/04 lists that as untested), and it is not the simplified tag layout used by the unofficial `pakpay-qr` library.
+The layout follows the SBP annex as documented in `src/lib/qr/emv.ts`. It has **not** been tested against a QR issued by a real bank app (docs/04 lists that as untested). The annex leaves the Raast template tag and extra sub-tags to the scheme operator; we use tag 27 with sub-tags 00 and 01, as in the annex sample.
 
 ## Regenerate
 

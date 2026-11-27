@@ -1,4 +1,4 @@
-// Builds the two demo payment QR codes (EMVCo merchant-presented layout, hand-assembled) into public/demo/qr/.
+// Builds the two demo payment QR codes (SBP merchant and P2P layouts, hand-assembled) into public/demo/qr/.
 // Self-contained on purpose: it does not import the app's parser. Run from the repo root: node docs/pitch/tools/gen-qr.mjs
 // These are TEST codes: fictional bank code SAHL, fictional accounts. Not verified against a bank-issued QR.
 import QRCode from 'qrcode';
@@ -27,31 +27,38 @@ export function pkIban(bank, account) {
   return `PK${String(check).padStart(2, '0')}${bank}${account}`;
 }
 
-// 26 = Raast account info (globally unique id "com.p2pqrpay", BIC, IBAN).
-function build({ bic, iban, mcc, name, city, amount, bill }) {
+// Same bytes as buildEmvQr in src/lib/qr/emv.ts (SBP DI&SD CL1 of 2022 annex). Merchant: EMVCo tag 00=01, CRC in 63,
+// Raast account template in 27 (GUID A000000736, IBAN in sub-tag 01). P2P: SBP format, tag 00=02, 01 static,
+// 02 scheme (30 Raast), 03 FI name, 04 IBAN, no payee name, CRC in tag 10.
+function merchant({ iban, mcc, name, city, amount, bill }) {
   const body =
     tlv('00', '01') +
-    tlv('01', amount ? '12' : '11') + // 11 static, 12 dynamic (amount fixed by the merchant)
-    tlv('26', tlv('00', 'com.p2pqrpay') + tlv('01', bic) + tlv('02', iban)) +
+    tlv('01', '12') + // dynamic (amount fixed by the merchant)
+    tlv('27', tlv('00', 'A000000736') + tlv('01', iban)) +
     tlv('52', mcc) +
     tlv('53', '586') + // PKR
-    (amount ? tlv('54', amount) : '') +
+    tlv('54', amount) +
     tlv('58', 'PK') +
     tlv('59', name) +
     tlv('60', city) +
-    (bill ? tlv('62', tlv('01', bill)) : '') +
+    tlv('62', tlv('01', bill)) +
     '6304';
+  return body + crc16(body);
+}
+
+function p2p({ iban, fi }) {
+  const body = tlv('00', '02') + tlv('01', '11') + tlv('02', '30') + tlv('03', fi) + tlv('04', iban) + '1004';
   return body + crc16(body);
 }
 
 const codes = {
   'merchant-al-madina-store-rs1200': {
     title: 'Al-Madina Store, Lahore: Rs 1,200',
-    payload: build({ bic: 'SAHLPKKA', iban: pkIban('SAHL', '0100234500009117'), mcc: '5411', name: 'Al-Madina Store', city: 'Lahore', amount: '1200.00', bill: 'INV-0042' }),
+    payload: merchant({ iban: pkIban('SAHL', '0100234500009117'), mcc: '5411', name: 'Al-Madina Store', city: 'Lahore', amount: '1200.00', bill: 'INV-0042' }),
   },
   'p2p-ali-khan': {
     title: 'Person to person: Ali Khan (no amount)',
-    payload: build({ bic: 'SAHLPKKA', iban: pkIban('SAHL', '0100234500004521'), mcc: '0000', name: 'Ali Khan', city: 'Lahore' }),
+    payload: p2p({ iban: pkIban('SAHL', '0100234500004521'), fi: 'Sahulat Bank' }),
   },
 };
 
@@ -59,10 +66,10 @@ const codes = {
 assert.equal(crc16('123456789'), '29B1');
 for (const { payload } of Object.values(codes)) {
   assert.equal(crc16(payload.slice(0, -4)), payload.slice(-4));
-  assert.match(payload, /6304[0-9A-F]{4}$/);
+  assert.match(payload, /(6304|1004)[0-9A-F]{4}$/);
 }
 const ibanOk = (v) => BigInt((v.slice(4) + v.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55))) % 97n === 1n;
-for (const { payload } of Object.values(codes)) assert(ibanOk(payload.match(/0224(PK\d{2}[A-Z]{4}\d{16})/)[1]), 'IBAN check digits');
+for (const { payload } of Object.values(codes)) assert(ibanOk(payload.match(/(PK\d{2}[A-Z]{4}\d{16})/)[1]), 'IBAN check digits');
 
 const out = process.argv[2] ?? 'public/demo/qr';
 fs.mkdirSync(out, { recursive: true });
