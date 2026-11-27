@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
 import { Button, announceLabel } from "@/ui";
 import { getSelfVoicing, subscribeSelfVoicing } from "@/verbi/audio/tts";
@@ -8,7 +8,7 @@ import { SLOP_PX, releaseOf } from "./gestures";
 
 /**
  * At most three choices at a time (docs/08 principle 4): one page shows, a horizontal swipe turns it either
- * way, Next (the single-pointer alternative; it wraps round) turns it forward, and the new page is spoken.
+ * way, Previous and Next (the single-pointer alternative, DESIGN §3.3; both wrap round) turn it, and the new page is spoken.
  */
 export function Pager({ pages, initial = 0 }: { pages: ReactNode[]; initial?: number }) {
   const n = pages.length;
@@ -63,9 +63,14 @@ export function Pager({ pages, initial = 0 }: { pages: ReactNode[]; initial?: nu
       <p role="status" className="sr-only">
         {said}
       </p>
-      <Button variant="secondary" icon={ArrowRight} speakOnTouch onClick={() => turn(1)}>
-        {t.common.next}
-      </Button>
+      <div className="flex flex-col gap-3">
+        <Button variant="secondary" icon={ArrowLeft} speakOnTouch onClick={() => turn(-1)}>
+          {t.common.previous}
+        </Button>
+        <Button variant="secondary" icon={ArrowRight} speakOnTouch onClick={() => turn(1)}>
+          {t.common.next}
+        </Button>
+      </div>
     </div>
   );
 }

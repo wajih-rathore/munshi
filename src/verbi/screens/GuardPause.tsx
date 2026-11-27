@@ -1,5 +1,5 @@
 "use client";
-import { Clock, PhoneCall, ShieldCheck } from "lucide-react";
+import { Clock, PhoneCall, ShieldCheck, X } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
 import { Button, Face } from "@/ui";
 import { Strip } from "./Home";
@@ -54,7 +54,7 @@ export function GuardPause({ view, ctx, onAction }: { view: GuardView; ctx: Verb
               <p className="text-v-sm text-pretty text-fg-2">{t.guard.stillWaiting}</p>
             ),
           actions: (
-            <Button size="lg" variant="secondary" speakOnTouch onClick={() => onAction({ type: "cancel" })} className="w-full">
+            <Button size="lg" variant="secondary" icon={X} speakOnTouch onClick={() => onAction({ type: "cancel" })} className="w-full">
               {t.common.cancel}
             </Button>
           ),

@@ -303,8 +303,9 @@
   [lang="ur"] [lang="en"] {
     font-family: var(--font-sans);
   }
-  [dir="rtl"] .lucide-arrow-right {
-    transform: scaleX(-1); /* "Next" points the way the page reads */
+  [dir="rtl"] .lucide-arrow-right,
+  [dir="rtl"] .lucide-arrow-left {
+    transform: scaleX(-1); /* "Next" points the way the page reads, "Previous" back */
   }
   [data-surface] {
     background-color: var(--canvas);
