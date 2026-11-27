@@ -27,9 +27,6 @@ export function NoteChip({ value, size = "md", count }: { value: Denomination; s
     <span role="img" aria-label={label} className={`relative inline-block shrink-0 rounded-note ${NOTE[value]} ${SIZE[size]}`}>
       <span aria-hidden className="absolute inset-[0.3em] rounded-[0.15em] border-[0.14em] border-inherit" />
       <span aria-hidden className="absolute top-1/2 right-[9%] aspect-square h-[42%] -translate-y-1/2 rounded-full border-[0.14em] border-inherit" />
-      <span aria-hidden className="absolute top-[0.55em] left-[0.75em] text-[0.8em] leading-none font-semibold">
-        Rs
-      </span>
       <span aria-hidden className="absolute bottom-[0.5em] left-[0.7em] font-digits text-[1.55em] leading-none font-bold tabular-nums">
         {value}
       </span>
