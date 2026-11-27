@@ -1,0 +1,23 @@
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# env / secrets
+.env
+.env*.local
+.vercel
+
+# OS / editor
+.DS_Store
+*.log
+
+# internal planning notes (kept local, not published)
+docs/01-idea-log.md
+docs/05-next-steps.md
