@@ -1,6 +1,7 @@
 // Typed client for the docs/07 API routes. createApi() talks to the server; createFixtureApi() needs no server.
 import type { z } from "zod";
 import type { BillInfo, PaymentIntent, Payee, QrInfo, Txn, VerbiEvent } from "@/lib/contracts";
+import type { Lang } from "@/lib/i18n/lang";
 import type { IntentContext, IntentResult, VisionResult } from "@/server/ai/provider";
 import type { AccountSummary, TxnQuery } from "@/server/bank/adapter";
 import type { ScamVerdict } from "@/server/guard/scam-rules";
@@ -26,7 +27,7 @@ export interface VerbiApi {
   payees(): Promise<Payee[]>;
   intent(text: string, context?: IntentContext): Promise<IntentResult>;
   /** Whisper fallback when Web Speech is missing. Throws ApiError(501) without a Groq key. */
-  stt(audio: Blob): Promise<string>;
+  stt(audio: Blob, lang?: Lang): Promise<string>;
   prepare(body: PrepareBody): Promise<Prepared>;
   /** Signs with the device passkey (challenge bound to this payment), then asks the bank to execute. */
   confirm(prepared: Prepared): Promise<ConfirmResult>;

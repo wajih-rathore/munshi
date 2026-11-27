@@ -7,6 +7,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 ## Just say it
 - ✅ Hold anywhere on the screen and speak in plain words: "What's my balance?", "What did I spend yesterday?", "Send five thousand to Ali Khan."
 - ✅ It asks instead of guessing: "Did you mean Ali Khan or Ali Raza?", "How much should I send?"
+- 🧪 Speak Urdu or Roman Urdu: "mera balance kitna hai", "Ali Khan ko paanch hazaar bhej do", "ruk jao". Names said in Urdu ("علی خان") find the right person.
 - ✅ Before any money moves, it reads back exactly what will happen: amount, name, and the last four digits of the account.
 - ✅ Every screen speaks itself. Touch anything to hear what it is, and hold to use it. Nothing needs typing.
 - ✅ If speaking doesn't work, you build the amount by tapping rupee notes, the way you count cash.
@@ -37,7 +38,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - ✅ It helps banks meet State Bank of Pakistan rules on accessible banking for blind customers.
 
 ## Coming next
-- 🔜 Urdu: amounts, screens and speech ([#26](https://github.com/wajih-rathore/munshi/issues/26), [#27](https://github.com/wajih-rathore/munshi/issues/27), [#28](https://github.com/wajih-rathore/munshi/issues/28))
+- 🔜 Urdu: amounts and screens ([#26](https://github.com/wajih-rathore/munshi/issues/26), [#27](https://github.com/wajih-rathore/munshi/issues/27))
 - 🔜 Hold the phone to your ear to hear private answers without earphones ([#37](https://github.com/wajih-rathore/munshi/issues/37))
 - 🔜 Works smoothly with TalkBack ([#30](https://github.com/wajih-rathore/munshi/issues/30))
 - 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))

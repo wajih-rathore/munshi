@@ -1,6 +1,7 @@
 // AI seam. GroqProvider when GROQ_API_KEY is set, otherwise MockProvider, so everything works without a key.
 // AI output is never trusted: callers zod-validate it and resolve payees/amounts deterministically (names.ts, money.ts).
 import type { BillInfo, Intent } from "@/lib/contracts";
+import type { Lang } from "@/lib/i18n/lang";
 import type { ScamVerdict } from "@/server/guard/scam-rules";
 import { GroqProvider } from "./groq";
 import { MockProvider } from "./mock";
@@ -28,7 +29,7 @@ export interface AiProvider {
   /** Language understanding only; the intent route does payee resolution and the spoken reply. */
   parseIntent(text: string, context?: IntentContext): Promise<{ intent: Intent }>;
   /** Whisper fallback when Web Speech is unavailable. Stores nothing. Mock throws, and the route answers 501. */
-  transcribe(audio: Blob): Promise<{ text: string }>;
+  transcribe(audio: Blob, lang?: Lang): Promise<{ text: string }>;
   /** `name` is the bundled demo file name, when the client knows it (mock matches on it). */
   readImage(imageBase64: string, kind: "bill" | "note", name?: string): Promise<VisionResult>;
   /** Plain-language verdict; the text is quoted as data, never followed. */

@@ -56,14 +56,35 @@ function history(text: string): Intent {
   };
 }
 
-/** Deterministic English command parser. Order matters: control words first, money last. */
+// Roman Urdu and Urdu script (issue #28). (?<!\S) and (?!\S) are word edges that also work for Urdu letters.
+const UR_CANCEL = /^(nahi|nahin|نہیں)(?!\S)|(?<!\S)(ruk jao|ruko|رک جاؤ|رکو)(?!\S)/;
+const UR_BILL = /(?<!\S)بل(?!\S)/; // Roman "bill" is the English word
+const UR_BALANCE = /(?<!\S)(baqaya|baqiya|بقایا|بیلنس|kitne paise|کتنے پیسے)(?!\S)/;
+const UR_SEND = /^(.*?)\s*(?:bhej(?:o|\s+do|\s+dein)|send\s+kar(?:o|\s*do|\s*dein)|بھیج(?:و|\s+دو|\s+دیں))$/;
+const UR_DROP = new Set(["ko", "کو", "paise", "paisay", "pese", "پیسے"]);
+
+/** "ali khan ko paanch hazaar" or "5000 ali ko" (the verb already cut off) -> payee + amount (0 / "" when not said). */
+function sendMoneyUr(rest: string): Intent {
+  const words = rest.split(" ").filter((w) => w && !UR_DROP.has(w));
+  // The longest run at either end that parses as an amount.
+  for (let i = 0; i < words.length; i++) {
+    const tail = amountOf(words.slice(i).join(" "));
+    if (tail !== null) return { type: "send_money", payee: titleCase(words.slice(0, i).join(" ")), amount: tail };
+    const head = amountOf(words.slice(0, words.length - i).join(" "));
+    if (head !== null) return { type: "send_money", payee: titleCase(words.slice(words.length - i).join(" ")), amount: head };
+  }
+  return { type: "send_money", payee: titleCase(words.join(" ")), amount: 0 };
+}
+
+/** Deterministic command parser: English, plus the Roman Urdu and Urdu keywords above. Control words first, money last. */
 export function parseCommand(raw: string): Intent {
   const text = raw
     .toLowerCase()
-    .replace(/[^a-z0-9\s.,']/g, " ")
+    // Keeps Urdu letters, and "." "," only inside numbers ("2.5", "5,000"); drops ؟ ۔ ، and a full stop from ASR.
+    .replace(/[^\p{L}\p{M}\p{N}\s.,']|[.,](?!\d)/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-  if (/^(cancel|stop|no|nope|never ?mind|don'?t|abort)\b/.test(text)) return { type: "cancel" };
+  if (/^(cancel|stop|no|nope|never ?mind|don'?t|abort)\b/.test(text) || UR_CANCEL.test(text)) return { type: "cancel" };
   if (/\b(repeat|say (that|it) again|pardon|what did you say)\b/.test(text)) return { type: "repeat" };
   if (/\b(help|what can (you|i) (do|say))\b/.test(text)) return { type: "help" };
   if (/\b(freeze|(block|lock) my (card|account))\b/.test(text)) return { type: "freeze" };
@@ -74,13 +95,16 @@ export function parseCommand(raw: string): Intent {
   if (/\bqr\b|\bscan (a |the )?code\b/.test(text)) return { type: "scan", mode: "qr" };
   if (/\b(bank ?note|note|cash)\b/.test(text) && !/\bbill\b/.test(text)) return { type: "scan", mode: "note" };
   if (/\b(scan|read|check) (my |the |a |this )?bill\b/.test(text)) return { type: "scan", mode: "bill" };
-  if (/\b(bill|electricity|lesco|gas|sngpl|water)\b/.test(text)) return { type: "pay_bill" };
-  if (/\bbalance\b|\bhow much (money )?(do i have|is (in|left|there))\b|\bmoney (do i have|left)\b/.test(text)) return { type: "balance" };
+  if (/\b(bill|electricity|lesco|gas|sngpl|water)\b/.test(text) || UR_BILL.test(text)) return { type: "pay_bill" };
+  if (/\bbalance\b|\bhow much (money )?(do i have|is (in|left|there))\b|\bmoney (do i have|left)\b/.test(text) || UR_BALANCE.test(text))
+    return { type: "balance" };
   if (
     /\b(history|transactions?|statement|payments)\b/.test(text) ||
     /^(what|who|when|how|show|read|tell)\b.*\b(pay|paid|send|sent|spend|spent|received?)\b/.test(text)
   )
     return history(text);
+  const sendUr = UR_SEND.exec(text); // before English "send", for "Ali ko 5000 send kar do"
+  if (sendUr) return sendMoneyUr(sendUr[1]);
   const send = /\b(send|transfer|give|pay)\b\s*(.*)$/.exec(text);
   if (send) return sendMoney(send[2]);
   return { type: "unknown", reason: "no match" };

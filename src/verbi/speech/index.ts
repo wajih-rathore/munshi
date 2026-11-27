@@ -1,4 +1,5 @@
 // One push-to-talk interface for both recognisers, so the dialogue can swap them.
+import type { Lang } from "@/lib/i18n/lang";
 import { createRecorder } from "./recorder";
 import { createWebSpeech } from "./webspeech";
 
@@ -20,7 +21,7 @@ export interface Recogniser {
 }
 
 /** Web Speech when the browser has it, otherwise record and send to /api/stt. Null when neither is possible. */
-export function pickRecogniser(stt: (audio: Blob) => Promise<string>, lang?: string): Recogniser | null {
+export function pickRecogniser(stt: (audio: Blob, lang: Lang) => Promise<string>, lang?: string): Recogniser | null {
   return createWebSpeech(lang) ?? createRecorder(stt);
 }
 

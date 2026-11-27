@@ -23,15 +23,50 @@ const PARTIAL = 0.9; // "Ali" for "Ali Khan" is good, but an exact full name bea
 
 // Spoken honorifics and fillers that never identify a payee.
 const STOP = new Set(["mr", "mrs", "ms", "miss", "mister", "dr", "sahib", "sahab", "saab", "sb", "bhai", "ji", "jee",
-  "to", "the", "my", "please", "account"]);
+  "to", "the", "my", "please", "account", "ko"]); // ko (کو): Urdu "to"
 const ALIASES: Record<string, string> = { md: "muhammad", mohd: "muhammad", muhd: "muhammad" };
 // Words in an account title that mean a business, not the person the user named.
 const BUSINESS = new Set(["traders", "trader", "trading", "enterprises", "enterprise", "store", "stores", "shop",
   "mart", "company", "co", "pvt", "private", "ltd", "limited", "corporation", "corp", "industries", "services",
   "agency", "agencies", "brothers", "bros", "sons", "associates", "international", "electronics", "motors"]);
 
+// Urdu script -> Latin letters, so "علی خان" meets "Ali Khan" in the same fuzzy and phonetic match.
+const UR_CONSONANTS: Record<string, string> = {
+  "ب": "b", "پ": "p", "ت": "t", "ٹ": "t", "ث": "s", "ج": "j", "چ": "ch", "ح": "h", "خ": "kh", "د": "d", "ڈ": "d",
+  "ذ": "z", "ر": "r", "ڑ": "r", "ز": "z", "ژ": "zh", "س": "s", "ش": "sh", "ص": "s", "ض": "z", "ط": "t", "ظ": "z",
+  "غ": "gh", "ف": "f", "ق": "q", "ک": "k", "ك": "k", "گ": "g", "ل": "l", "م": "m", "ن": "n", "ں": "n",
+};
+const UR_VOWELS: Record<string, string> = { "ا": "a", "آ": "a", "ع": "a", "ے": "e", "ئ": "", "ء": "" };
+
+/** One Urdu letter -> [latin, isVowel]. و and ی are vowels after a consonant or at the end of a word (o, i), else
+ *  consonants (w, y); a final ہ after a consonant is "a" (مدینہ = madina). */
+function urduLetter(c: string, afterConsonant: boolean, end: boolean): [string, boolean] | undefined {
+  if (c in UR_VOWELS) return [UR_VOWELS[c], true];
+  if ("وؤ".includes(c)) return afterConsonant || end ? ["o", true] : ["w", false];
+  if ("یيى".includes(c)) return afterConsonant || end ? ["i", true] : ["y", false];
+  if ("ہه".includes(c)) return end && afterConsonant ? ["a", true] : ["h", false];
+  return c in UR_CONSONANTS ? [UR_CONSONANTS[c], false] : undefined;
+}
+
+/** Urdu drops short vowels, so an "a" goes between two consonants ("بلال" -> "balal"); the phonetic key ignores vowels. */
+function urduToLatin(text: string): string {
+  return text.normalize("NFC").replace(/[\u0600-\u06ff]+/g, (word) => {
+    const letters = [...word.replace(/[\u064b-\u065f\u0670]/g, "")]; // optional vowel marks
+    let out = "";
+    let consonant = false; // the previous letter was a consonant
+    letters.forEach((c, i) => {
+      if (c === "ھ") return void (out += "h"); // aspiration: بھ = bh
+      const letter = urduLetter(c, consonant, i === letters.length - 1);
+      if (!letter) return; // digits, punctuation
+      out += (!letter[1] && consonant ? "a" : "") + letter[0];
+      consonant = !letter[1];
+    });
+    return out;
+  });
+}
+
 export function normalizeName(s: string): string[] {
-  const tokens = s
+  const tokens = urduToLatin(s)
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Payee } from "@/lib/contracts";
+import { PAYEES as SEED } from "@/server/bank/seed";
 import { matchPayee, normalizeName, phoneticKey } from "./names";
 
 const payee = (id: string, nickname: string, accountTitle: string, isNew = false): Payee =>
@@ -115,5 +116,42 @@ describe("matchPayee", () => {
 
   it("works with no payees", () => {
     expect(matchPayee("Ali", []).status).toBe("none");
+  });
+});
+
+describe("Urdu-script names", () => {
+  it("transliterate to the Latin tokens, honorifics still dropped", () => {
+    expect(normalizeName("علی خان")).toEqual(["ali", "khan"]);
+    expect(normalizeName("علي خان صاحب")).toEqual(["ali", "khan"]); // Arabic-keyboard ي, and sahib
+    expect(normalizeName("بھائی")).toEqual(["bhai"]);
+    expect(normalizeName("علی خان کو")).toEqual(["ali", "khan"]); // a model that leaves the Urdu "to" on the name
+    expect(normalizeName("Ali Khan ko")).toEqual(["ali", "khan"]);
+  });
+
+  // Every payee in the demo seed, as Urdu speech recognition writes them.
+  const URDU: Record<string, string[]> = {
+    "ali-khan": ["علی خان", "ali khan"],
+    "ali-raza": ["علی رضا"],
+    bilal: ["بلال", "محمد بلال"],
+    "madina-store": ["مدینہ جنرل سٹور", "مدینہ"],
+    "bilal-ahmed": ["بلال احمد"],
+  };
+  it("cover every seeded payee", () => {
+    expect(Object.keys(URDU).sort()).toEqual(SEED.map((p) => p.id).sort());
+  });
+  it.each(Object.entries(URDU).flatMap(([id, spoken]) => spoken.map((s) => [s, id])))("%s -> %s", (spoken, id) => {
+    const m = matchPayee(spoken, SEED);
+    expect(m.status).toBe("match");
+    expect(m.candidates[0].payee.id).toBe(id);
+  });
+
+  it("علی alone still asks: Ali Khan or Ali Raza?", () => {
+    const m = matchPayee("علی", SEED);
+    expect(m.status).toBe("ambiguous");
+    expect(m.candidates.map((c) => c.payee.nickname).sort()).toEqual(["Ali Khan", "Ali Raza"]);
+  });
+
+  it.each(["حمزہ", "علی حسن", "زینب"])("%s matches nobody", (spoken) => {
+    expect(matchPayee(spoken, SEED).status).toBe("none");
   });
 });

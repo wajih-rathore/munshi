@@ -2,6 +2,7 @@
 // Request shapes per console.groq.com/docs (speech-to-text, tool-use, vision, structured outputs), read 2026-11-27.
 // Unverified: Prompt Guard's reply format (docs show only `print(message.content)`); we accept a 0..1 score or a label.
 import type { Intent } from "@/lib/contracts";
+import type { Lang } from "@/lib/i18n/lang";
 import { checkScamRules, looksLikeInstruction, type ScamVerdict } from "@/server/guard/scam-rules";
 import { z } from "zod";
 import { INTENT_TYPES, toIntent } from "./intent-schema";
@@ -29,8 +30,11 @@ export const INTENT_TOOL = {
       type: "object",
       properties: {
         type: { type: "string", enum: INTENT_TYPES },
-        payee: { type: "string", description: "send_money/history: the person's name exactly as spoken" },
-        amount: { type: "string", description: 'send_money: the amount exactly as spoken, e.g. "five thousand", "2.5 lakh", "5000"' },
+        payee: { type: "string", description: "send_money/history: the person's name exactly as spoken, in the script spoken" },
+        amount: {
+          type: "string",
+          description: 'send_money: the amount exactly as spoken, e.g. "five thousand", "2.5 lakh", "5000", "paanch hazaar", "پانچ ہزار"',
+        },
         count: { type: "integer", description: "history: how many transactions" },
         day: { type: "string", enum: ["today", "yesterday"] },
         mode: { type: "string", enum: ["bill", "note", "qr"], description: "scan: what to point the camera at" },
@@ -110,13 +114,15 @@ export class GroqProvider implements AiProvider {
     }
   }
 
-  async transcribe(audio: Blob): Promise<{ text: string }> {
+  async transcribe(audio: Blob, lang?: Lang): Promise<{ text: string }> {
     const ext = audio.type.split("/")[1]?.split(";")[0] || "webm";
     const form = new FormData();
     form.append("file", audio, `audio.${ext}`);
     form.append("model", GROQ_MODELS.stt);
     form.append("response_format", "json");
     form.append("temperature", "0");
+    // Urdu sounds like Hindi, so Whisper is told the language rather than guessing it. English stays auto-detected.
+    if (lang === "ur") form.append("language", "ur");
     const res = await this.post<unknown>("/audio/transcriptions", form);
     return { text: z.object({ text: z.string() }).parse(res).text };
   }
