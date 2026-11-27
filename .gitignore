@@ -2,6 +2,7 @@
 node_modules/
 .next/
 out/
+build/
 dist/
 coverage/
 playwright-report/
@@ -13,10 +14,14 @@ next-env.d.ts
 .env
 .env*.local
 .vercel
+*.pem
 
 # OS / editor
 .DS_Store
 *.log
+
+# tool checkpoints (written by a local plugin)
+.embers/
 
 # internal planning notes (kept local, not published)
 docs/01-idea-log.md
