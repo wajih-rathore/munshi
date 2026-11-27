@@ -94,7 +94,7 @@ Per-surface sizing variables (set by `Surface`): `--control-h` 56 px bank and gu
 | `signal` / `signal-press` | `#FFC629` / `#E6AD00` | **User only** | 12.7:1; `void` on it 12.7:1 |
 | `go` / `heed` / `halt` | `#5FD99A` / `#FF9E4A` / `#FF6B6B` | Done / careful / stopped | 11.3 / 9.8 / 7.2 |
 
-**D. Console (projector dark):** `stage #0A0B0D`, `stage-panel #121418`, `stage-rule #646A76` (2 px borders, 3.6:1), `stage-text #F4F3EE` (17.7:1), `stage-text-2 #BDC1C8` (10.2:1; nothing dimmer exists), `tally #D42B26` (LIVE chip, white text), `blocked #45D483`, `passed #FF7B7B`.
+**D. Console (projector dark):** `stage #0A0B0D`, `stage-panel #121418`, `stage-rule #646A76` (2 px borders, 3.6:1), `stage-text #F4F3EE` (17.7:1), `stage-text-2 #BDC1C8` (10.2:1; nothing dimmer exists), `tally #A51F1B` (LIVE chip; white text on it 7.5:1), `blocked #45D483`, `passed #FF7B7B`.
 
 ### 2.3 Action identity (icon + colour + sound)
 
@@ -116,7 +116,7 @@ The five money actions get hues; protection and system actions share the neutral
 
 ### 2.4 Rupee notes (money)
 
-Stylised note chips, never banknote photos. A note is a 2:1 rectangle (`rounded-note` 6 px) with an inner print margin (2 px line inset 4 px), a portrait-window circle at the right, `Rs` small at top left and the digits large at bottom left. Text colours give ≥ 4.4:1 (digits are ≥ 20 px bold, so 3:1 is the floor).
+Stylised note chips, never banknote photos. A note is a 2:1 rectangle (`rounded-note` 6 px) with an inner print margin (2 px line inset 4 px), a portrait-window circle at the right and the digits large at bottom left. No `Rs` label: it was too small to read at 7:1 on the blue, red and purple notes, and the chip is already named "1000 rupee note". Text colours give ≥ 4.4:1 (digits are ≥ 20 px bold, so 3:1 is the floor).
 
 | Note | Fill | Digits | Note | Fill | Digits |
 |---|---|---|---|---|---|
