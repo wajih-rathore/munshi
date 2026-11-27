@@ -46,6 +46,10 @@ All optional for local development. See [`.env.example`](.env.example); put real
 | [Zod](https://zod.dev) | Validating every API request and all AI output |
 | [SimpleWebAuthn](https://simplewebauthn.dev) (`@simplewebauthn/server`, `@simplewebauthn/browser`) | Passkeys that sign the exact payee and amount |
 | [Groq API](https://groq.com) (planned) | Speech-to-text fallback, intent understanding, bill and note reading, prompt-injection check |
+| [OpenCV.js](https://docs.opencv.org/4.12.0/) via [`@techstark/opencv-js`](https://github.com/TechStark/opencv-js) (Apache-2.0) | Finding the bill in the camera picture, sharpness check, flattening the photo |
+| [jscanify](https://github.com/puffinsoft/jscanify) (MIT), ported into `src/verbi/camera/guidance.ts` | The page-detection method (largest contour and its corners) |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) with `tesseract.js-core` and the `@tesseract.js-data/eng` model (Apache-2.0) | Reading English bills on the phone |
+| [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0) | Reading QR codes where the browser has no built-in QR reader |
 | [Vitest](https://vitest.dev) | Unit tests |
 | [Playwright](https://playwright.dev) | End-to-end tests |
 

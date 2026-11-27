@@ -44,27 +44,44 @@ describe("classify (spike rules)", () => {
   });
 });
 
+/** `count` copies of one recorded frame, starting at frame index `from` (30 fps). */
+const hold = (f: Frame, from: number, count: number): Frame[] => Array.from({ length: count }, (_, i) => [from + i, ...f.slice(1)]);
+const [left, far, framed] = [segment("S1")[0], segment("S2")[0], segment("S3")[0]];
+
 describe("createGuidance on the recorded walkthrough", () => {
   it("guides left, then closer, then captures once the page is framed", () => {
-    // "hold still" is not spoken here: the page was framed 0.8 s after "move closer" and captured 0.2 s later.
+    // "hold still" is not spoken here: the 1 s capture comes before the 1.5 s gap after "move closer" runs out.
     expect(play(spike.frames).map((p) => p.prompt)).toEqual(["move left", "move closer", "captured"]);
   });
 
-  it("never speaks two prompts within 1.2 s (capture excepted)", () => {
+  it("never speaks two prompts within 1.5 s (capture excepted)", () => {
     const times = play(spike.frames).filter((p) => p.prompt !== "captured").map((p) => p.t);
-    times.slice(1).forEach((t, i) => expect(t - times[i]).toBeGreaterThanOrEqual(1200));
+    times.slice(1).forEach((t, i) => expect(t - times[i]).toBeGreaterThanOrEqual(1500));
   });
 
-  it("says hold still while blurred, and captures only after the blur", () => {
-    const prompts = play([...segment("S4"), ...segment("S5")]);
+  it("says hold still while blurred, and captures after 1 s of a sharp, framed page", () => {
+    const s5 = segment("S5");
+    const prompts = play([...segment("S4"), ...s5, ...hold(s5.at(-1)!, +s5.at(-1)![0] + 1, 30)]);
     expect(prompts.map((p) => p.prompt)).toEqual(["hold still", "captured"]);
-    expect(prompts[1].t).toBeGreaterThan(+segment("S4").at(-1)![0] * MS_PER_FRAME);
+    expect(prompts[1].t - +s5[0][0] * MS_PER_FRAME).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("waits 600 ms of alignment before saying hold still", () => {
+    const prompts = play([...hold(far, 0, 60), ...hold(framed, 60, 60)]);
+    expect(prompts.map((p) => p.prompt)).toEqual(["move closer", "hold still", "captured"]);
+    expect(prompts[1].t - 60 * MS_PER_FRAME).toBeGreaterThanOrEqual(600);
+  });
+
+  it("never repeats a prompt within 3 s", () => {
+    const prompts = play([...hold(left, 0, 15), ...hold(far, 15, 45), ...hold(left, 60, 60)]);
+    expect(prompts.map((p) => p.prompt)).toEqual(["move left", "move closer", "move left"]);
+    expect(prompts[2].t - prompts[0].t).toBeGreaterThanOrEqual(3000);
   });
 
   it("ignores a one-frame glitch (hysteresis)", () => {
     // 2 s of one "too far" frame with a single blurred frame at 1.67 s, past the prompt gap.
-    const [, , lap, ...box] = segment("S2")[0];
-    const frames = Array.from({ length: 60 }, (_, i) => (i === 50 ? [i, "S2", 5] : [i, "S2", lap, ...box]));
+    const frames = hold(far, 0, 60);
+    frames[50] = [50, "S2", 5];
     expect(play(frames).map((p) => p.prompt)).toEqual(["move closer"]);
     frames[51] = [51, "S2", 5]; // three blurred frames in a row do switch
     frames[52] = [52, "S2", 5];

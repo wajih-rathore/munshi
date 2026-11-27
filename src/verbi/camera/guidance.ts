@@ -17,8 +17,8 @@ export type GuidanceState =
   | "move closer"
   | "hold still"
   | "captured";
-/** `prompt` is set when the screen should speak; `state` is for display. */
-export type GuidanceUpdate = { state: GuidanceState; prompt?: GuidanceState };
+/** `prompt` is set when the screen should speak; `state` is for display; `aligned` = framed and sharp right now. */
+export type GuidanceUpdate = { state: GuidanceState; prompt?: GuidanceState; aligned: boolean };
 
 export const DETECT_WIDTH = 360; // 24 ms/frame median in the spike; 720 px took 84 ms
 // Laplacian variance: sharp spike frames 540-5260, blurred 7-9.
@@ -27,9 +27,12 @@ const BLUR_MIN = 200;
 const EDGE = 0.02; // a corner this close to the frame edge means the page is cut off
 const MIN_AREA = 0.04; // smaller "pages" are noise
 const MIN_SPAN = 0.6; // the page must fill 60% of the frame's width or height
-const STABLE_FRAMES = 5; // consecutive framed, sharp frames before capture
 const SWITCH_FRAMES = 3; // hysteresis: a new state must persist this many frames before it is shown
-const PROMPT_GAP_MS = 1200; // at most one new spoken prompt per gap
+// Prompt timing from docs/DESIGN.md (B4 Camera).
+const PROMPT_GAP_MS = 1500; // at most one new spoken prompt per gap
+const REPEAT_GAP_MS = 3000; // never the same prompt twice within this
+const HOLD_STILL_MS = 600; // aligned this long before "hold still" is spoken
+const CAPTURE_MS = 1000; // aligned this long before auto-capture
 
 /** Per-frame verdict (the spike's rules). `ready` = framed and sharp, counts toward capture. */
 export function classify(quad: Quad | null, sharpness: number): { state: Exclude<GuidanceState, "captured">; ready: boolean } {
@@ -49,22 +52,31 @@ export function classify(quad: Quad | null, sharpness: number): { state: Exclude
 
 /** Stateful guidance: feed one sample per processed frame (t in ms). */
 export function createGuidance() {
-  let shown: GuidanceState | undefined, candidate: GuidanceState | undefined;
-  let streak = 0, stable = 0, spoken: GuidanceState | undefined, lastPromptAt = -Infinity;
+  let shown: GuidanceState | undefined, candidate: GuidanceState | undefined, spoken: GuidanceState | undefined;
+  let streak = 0, lastPromptAt = -Infinity, alignedSince: number | undefined;
+  const spokenAt = new Map<GuidanceState, number>();
   return ({ quad, sharpness, t }: { quad: Quad | null; sharpness: number; t: number }): GuidanceUpdate => {
     const { state, ready } = classify(quad, sharpness);
-    stable = ready ? stable + 1 : 0;
+    alignedSince = ready ? (alignedSince ?? t) : undefined;
+    const steady = alignedSince === undefined ? 0 : t - alignedSince;
     // Capture skips the prompt gap: it ends the scan, and the user should not keep holding.
-    if (stable >= STABLE_FRAMES) return { state: "captured", prompt: "captured" };
+    if (steady >= CAPTURE_MS) return { state: "captured", prompt: "captured", aligned: true };
     streak = state === candidate ? streak + 1 : 1;
     candidate = state;
     if (streak >= SWITCH_FRAMES) shown = state;
-    if (shown && shown !== spoken && t - lastPromptAt >= PROMPT_GAP_MS) {
+    if (
+      shown &&
+      shown !== spoken &&
+      t - lastPromptAt >= PROMPT_GAP_MS &&
+      t - (spokenAt.get(shown) ?? -Infinity) >= REPEAT_GAP_MS &&
+      !(ready && steady < HOLD_STILL_MS) // passing through alignment is not a reason to say "hold still"
+    ) {
       spoken = shown;
       lastPromptAt = t;
-      return { state: shown, prompt: shown };
+      spokenAt.set(shown, t);
+      return { state: shown, prompt: shown, aligned: ready };
     }
-    return { state: shown ?? state };
+    return { state: shown ?? state, aligned: ready };
   };
 }
 

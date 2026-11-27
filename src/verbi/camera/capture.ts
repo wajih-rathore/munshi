@@ -21,6 +21,13 @@ export async function openCamera(video: HTMLVideoElement): Promise<MediaStream> 
   return stream;
 }
 
+/** Switches the torch of the camera playing in `video`; null when it has none (desktops, most front cameras). */
+export function torchControl(video: HTMLVideoElement): ((on: boolean) => Promise<void>) | null {
+  const track = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+  const caps = track?.getCapabilities?.() as { torch?: boolean } | undefined;
+  return track && caps?.torch ? (on) => track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }) : null;
+}
+
 export function stopCamera(video: HTMLVideoElement) {
   (video.srcObject as MediaStream | null)?.getTracks().forEach((t) => t.stop());
   video.srcObject = null;

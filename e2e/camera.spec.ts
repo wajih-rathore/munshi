@@ -1,9 +1,13 @@
-// Camera engine end to end on /dev/camera, with Chromium's fake camera playing a video made from the demo bill
+// Camera engine (/dev/camera) and B4 screen (/dev/camera/screen) end to end, with Chromium's fake camera playing a video
+// made from the demo bill
 // (canvas -> MJPEG, as the camera-ocr spike did; Playwright's ffmpeg cannot write y4m).
 import { type Page, chromium, expect, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import truth from "../public/demo/bills/bills.json";
+
+const BILL = path.join(__dirname, "../public/demo/bills/A_english.png");
+const QR = path.join(__dirname, "../public/demo/qr/test-merchant-al-madina-store-rs1200.png");
 
 /** [frames, centreX, centreY, height, tiltDeg, blurPx] in a 720x960 frame, ~30 fps. */
 type Shot = [number, number, number, number, number, number];
@@ -56,28 +60,30 @@ async function makeVideo(page: Page, image: string, shots: Shot[], out: string) 
   fs.writeFileSync(out, Buffer.concat(frames.map((f) => Buffer.from(f, "base64"))));
 }
 
-/** Opens /dev/camera?mode=… in a Chromium whose camera plays `shots` of `image`. */
-async function openWithFakeCamera(baseURL: string, mode: string, image: string, shots: Shot[], video: string) {
+/** Opens `url` in a Chromium whose camera plays `shots` of `image`. */
+async function openWithFakeCamera(url: string, image: string, shots: Shot[], video: string, visionReply?: object) {
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM_PATH,
     args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${video}`],
   });
   await makeVideo(await browser.newPage(), image, shots, video); // Chromium opens the file on getUserMedia, not at launch
   const page = await (await browser.newContext({ permissions: ["camera"] })).newPage();
-  await page.goto(`${baseURL}/dev/camera?mode=${mode}`);
+  // /api/vision is another agent's route; screen tests stub it so OCR's occasional "look closer" stays deterministic.
+  if (visionReply) await page.route("**/api/vision", (r) => r.fulfill({ json: visionReply }));
+  await page.goto(url);
   return { browser, page };
 }
 
 test("bill mode guides the user, captures, and reads the bill on the phone", async ({ baseURL }, testInfo) => {
   test.setTimeout(120_000);
-  const image = path.join(__dirname, "../public/demo/bills/A_english.png");
+  const image = BILL;
   const shots: Shot[] = [
     [60, 140, 480, 840, 0, 0], // cut off on the left
     [60, 360, 480, 330, 0, 0], // too far
     [45, 360, 480, 840, 3, 9], // blurred
     [90, 360, 480, 840, -2, 0], // framed and sharp
   ];
-  const { browser, page } = await openWithFakeCamera(baseURL!, "bill", image, shots, testInfo.outputPath("bill.mjpeg"));
+  const { browser, page } = await openWithFakeCamera(`${baseURL}/dev/camera?mode=bill`, image, shots, testInfo.outputPath("bill.mjpeg"));
   try {
     const result = page.getByTestId("result");
     await expect(result).toContainText('"needsVision": false', { timeout: 90_000 });
@@ -90,12 +96,45 @@ test("bill mode guides the user, captures, and reads the bill on the phone", asy
 });
 
 test("qr mode reads the raw payload and hands it to the EMV parser", async ({ baseURL }, testInfo) => {
-  const image = path.join(__dirname, "../public/demo/qr/test-p2p-ali-khan.png");
-  const { browser, page } = await openWithFakeCamera(baseURL!, "qr", image, [[60, 360, 480, 420, 0, 0]], testInfo.outputPath("qr.mjpeg"));
+  const image = QR;
+  const { browser, page } = await openWithFakeCamera(`${baseURL}/dev/camera?mode=qr`, image, [[60, 360, 480, 420, 0, 0]], testInfo.outputPath("qr.mjpeg"));
   try {
     const result = page.getByTestId("result");
-    await expect(result).toContainText("raw: 00020101021126560012com.p2pqrpay", { timeout: 30_000 });
-    await expect(result).toContainText(/"payeeName":"Ali Khan".*"valid":true/);
+    await expect(result).toContainText("raw: 00020101021227420010A000000736", { timeout: 30_000 });
+    await expect(result).toContainText('"payeeName":"Al-Madina Store"');
+    await expect(result).toContainText('"amount":1200');
+  } finally {
+    await browser.close();
+  }
+});
+
+test("the camera screen reads a bill and hands it over on Pay", async ({ baseURL }, testInfo) => {
+  test.setTimeout(120_000);
+  // Too far, then framed for 10 s: a long framed stretch keeps the capture away from the video's loop point.
+  const shots: Shot[] = [[90, 360, 480, 330, 0, 0], [300, 360, 480, 840, -2, 0]];
+  const bill = truth.find((t) => t.file === "A_english.png")!.bill;
+  const { browser, page } = await openWithFakeCamera(`${baseURL}/dev/camera/screen?mode=bill`, BILL, shots, testInfo.outputPath("screen-bill.mjpeg"), bill);
+  const result = page.getByTestId("camera-result");
+  try {
+    await expect(page.getByText("Bill read")).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByRole("main")).not.toContainText(/12,?847/); // amounts are spoken, never shown
+    await expect(result).toBeEmpty(); // nothing is handed over until the user chooses to pay
+    await page.getByRole("button", { name: "Pay this bill" }).press("Enter"); // keyboard activation acts at once
+    expect(JSON.parse((await result.textContent())!)).toEqual({ mode: "bill", bill });
+  } finally {
+    await browser.close();
+  }
+});
+
+test("the camera screen reads a QR code, Pay hands it over, and Cancel leaves", async ({ baseURL }, testInfo) => {
+  const { browser, page } = await openWithFakeCamera(`${baseURL}/dev/camera/screen?mode=qr`, QR, [[60, 360, 480, 420, 0, 0]], testInfo.outputPath("screen-qr.mjpeg"));
+  const result = page.getByTestId("camera-result");
+  try {
+    await expect(page.getByText("Code read")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Pay", exact: true }).press("Enter");
+    expect(JSON.parse((await result.textContent())!).qr).toMatchObject({ payeeName: "Al-Madina Store", amount: 1200, valid: true });
+    await page.getByRole("button", { name: "Cancel" }).press("Enter");
+    await expect(result).toHaveText("cancelled");
   } finally {
     await browser.close();
   }
