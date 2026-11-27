@@ -6,7 +6,8 @@ export type LinePhase = "idle" | "listening" | "thinking" | "speaking" | "error"
 
 const FRAME_MS = 1000 / 30; // ≤ 30 fps
 const POINTS = 48;
-const STROKE = 6;
+const STROKE = 10;
+const SHORT = 240; // idle, thinking and error width: big enough to read as the centre of the screen
 
 /**
  * `level` returns 0..1: mic RMS while listening, the speech envelope while speaking (the engine supplies it
@@ -26,12 +27,12 @@ export function Line({ phase, level, className = "" }: { phase: LinePhase; level
     if (!el || !ctx) return;
     const css = getComputedStyle(el);
     const colour = (name: string) => css.getPropertyValue(name).trim();
-    const COLOUR = { idle: colour("--line"), listening: colour("--primary"), thinking: colour("--fg"), speaking: colour("--fg"), error: colour("--warn") };
+    const COLOUR = { idle: colour("--fg-2"), listening: colour("--primary"), thinking: colour("--fg"), speaking: colour("--fg"), error: colour("--warn") };
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0;
     let last = 0;
     let amp = 0; // smoothed amplitude, y = 0.8y + 0.2·level
-    let width = 120;
+    let width = SHORT;
 
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
@@ -47,12 +48,14 @@ export function Line({ phase, level, className = "" }: { phase: LinePhase; level
 
       const { phase: p, level: lv } = live.current;
       const calm = still.matches;
+      const t = calm ? 0 : now;
+      const breath = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 6000); // 0 → 1 → 0 over --dur-breathe
       const full = w - 48;
-      const target = p === "listening" || p === "speaking" ? full : 120;
+      // Idle breathes in length too (±8 px per end), so a still screen still reads as alive.
+      const target = p === "listening" || p === "speaking" ? full : p === "idle" && !calm ? SHORT - 16 + 32 * breath : SHORT;
       width = calm ? target : width + (target - width) * 0.3; // ≈ 200 ms to settle
       const x0 = (w - width) / 2;
       const mid = h / 2;
-      const t = calm ? 0 : now;
 
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -61,8 +64,8 @@ export function Line({ phase, level, className = "" }: { phase: LinePhase; level
       ctx.globalAlpha = 1;
 
       if (p === "idle" || p === "error") {
-        // Idle breathes 0.55 ↔ 0.9 over 6 s; reduced motion holds 0.8. Error is static.
-        ctx.globalAlpha = p === "error" ? 1 : calm ? 0.8 : 0.725 - 0.175 * Math.cos((2 * Math.PI * t) / 6000);
+        // Idle breathes 0.65 ↔ 1 over 6 s; reduced motion holds 0.8. Error is static.
+        ctx.globalAlpha = p === "error" ? 1 : calm ? 0.8 : 0.65 + 0.35 * breath;
         segment(ctx, x0, x0 + width, mid);
         return;
       }

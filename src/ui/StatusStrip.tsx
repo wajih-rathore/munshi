@@ -1,13 +1,17 @@
+"use client";
 import { Ear, Eye, EyeOff, Headphones, Lock, Smartphone, Vibrate, Volume2 } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { enScreens } from "@/lib/i18n/en-screens";
 import { Face } from "./Face";
+import { useSpeakOnTouch } from "./useSpeakOnTouch";
 
 const PRIVACY_ICON = { private: EyeOff, quiet: Ear, open: Eye } as const;
 const AUDIO_ICON = { earphones: Headphones, phone: Smartphone, speaker: Volume2, vibration: Vibrate } as const;
 
 /**
- * Verbi's dim status strip: privacy mode, where the sound goes, who is watching, frozen
- * (docs/DESIGN.md §5 B2). Visible words are for helpers and low vision; one sr-only sentence for screen readers.
+ * Verbi's quiet status row: privacy mode, where the sound goes, frozen, and the guardian's face
+ * (docs/DESIGN.md §5 B2). One word per item so it never competes with the screen; touching it speaks the
+ * full sentence, which is also the screen-reader text.
  */
 export function StatusStrip({
   privacy,
@@ -23,11 +27,16 @@ export function StatusStrip({
   const PrivacyIcon = PRIVACY_ICON[privacy];
   const AudioIcon = AUDIO_ICON[audio];
   const p = en.status.privacy[privacy];
-  const a = en.status.audio[audio];
+  const summary = en.status.summary(p, en.status.audio[audio], guardian?.name, frozen);
+  const { primed, handlers } = useSpeakOnTouch({ label: summary });
   return (
-    <header className="flex flex-col gap-3 px-6 pt-4 text-v-sm text-fg-2 [&_svg]:size-7 [&_svg]:shrink-0">
-      <p className="sr-only">{en.status.summary(p, a, guardian?.name, frozen)}</p>
-      <div aria-hidden className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <header
+      data-primed={primed || undefined}
+      className="mx-4 flex min-h-touch items-center gap-5 rounded-control px-2 text-title font-medium text-fg-2 select-none [&_svg]:size-6 [&_svg]:shrink-0 data-primed:outline-(length:--ring) data-primed:outline-offset-(--ring) data-primed:outline-focus data-primed:outline-solid"
+      {...handlers}
+    >
+      <p className="sr-only">{summary}</p>
+      <div aria-hidden className="flex flex-1 items-center gap-5">
         {frozen ? (
           <span className="flex items-center gap-2 text-stop">
             <Lock />
@@ -41,17 +50,12 @@ export function StatusStrip({
             </span>
             <span className="flex items-center gap-2">
               <AudioIcon />
-              {a}
+              {enScreens.strip.audio[audio]}
             </span>
           </>
         )}
       </div>
-      {guardian && (
-        <div aria-hidden className="flex items-center gap-3">
-          <Face name={guardian.name} photo={guardian.photo} size="sm" decorative />
-          {en.status.guardianOn(guardian.name)}
-        </div>
-      )}
+      {guardian && <Face name={guardian.name} photo={guardian.photo} size="sm" decorative />}
     </header>
   );
 }
