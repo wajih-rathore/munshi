@@ -29,7 +29,7 @@ export function SpeakOnTouch({
       type="button"
       aria-disabled={disabled || undefined}
       data-primed={primed || undefined}
-      className={`rounded-slab text-left transition-[background-color,transform] duration-(--dur-press) ease-out active:bg-raised motion-safe:active:scale-[0.98] aria-disabled:border-2 aria-disabled:border-line aria-disabled:text-fg-2 data-primed:outline-(length:--ring) data-primed:outline-offset-(--ring) data-primed:outline-focus data-primed:outline-solid ${className}`}
+      className={`rounded-slab text-start transition-[background-color,transform] duration-(--dur-press) ease-out active:bg-raised motion-safe:active:scale-[0.98] aria-disabled:border-2 aria-disabled:border-line aria-disabled:text-fg-2 data-primed:outline-(length:--ring) data-primed:outline-offset-(--ring) data-primed:outline-focus data-primed:outline-solid ${className}`}
       {...handlers}
     >
       {children}
