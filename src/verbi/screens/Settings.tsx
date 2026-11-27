@@ -1,0 +1,77 @@
+"use client";
+import { Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, UserPlus, type LucideIcon } from "lucide-react";
+import { en } from "@/lib/i18n/en";
+import { enScreens as t } from "@/lib/i18n/en-screens";
+import { Face, IconLabel, SpeakOnTouch } from "@/ui";
+import { PagedScreen, rowClass } from "./Menu";
+import type { Detail, OnAction, Privacy, SpeechRate, VerbiContext } from "./view";
+
+const RATES: SpeechRate[] = ["slow", "normal", "fast"];
+const DETAILS: Detail[] = ["short", "full"];
+const PRIVACY: Privacy[] = ["private", "quiet", "open"];
+const PRIVACY_ICON = { private: EyeOff, quiet: Ear, open: Eye } as const; // same icons as the status strip
+const after = <T,>(list: readonly T[], v: T) => list[(list.indexOf(v) + 1) % list.length];
+
+/** A setting shows its current value; touch to hear it, touch again to move to the next value. */
+function Setting({ name, value, icon, onActivate }: { name: string; value: string; icon: LucideIcon; onActivate: () => void }) {
+  return (
+    <li>
+      <SpeakOnTouch label={t.settings.spoken(name, value)} onActivate={onActivate} className={rowClass}>
+        <span className="sr-only">{name}: </span>
+        <IconLabel icon={icon} label={value} layout="row" size="lg" />
+      </SpeakOnTouch>
+    </li>
+  );
+}
+
+/** B8: speech rate, detail, privacy | guardian, language. Three per view, like the menu. */
+export function Settings({
+  rate,
+  detail,
+  ctx,
+  onAction,
+  page,
+}: {
+  rate: SpeechRate;
+  detail: Detail;
+  ctx: VerbiContext;
+  onAction: OnAction;
+  page?: number;
+}) {
+  const s = t.settings;
+  const g = ctx.guardian;
+  const guardianValue = g ? en.status.guardianOn(g.name) : s.guardian.none;
+  const pages = [
+    <ul key="speech" className="flex flex-col gap-3">
+      <Setting name={s.rate.label} value={s.rate[rate]} icon={Gauge} onActivate={() => onAction({ type: "set_rate", rate: after(RATES, rate) })} />
+      <Setting name={s.detail.label} value={s.detail[detail]} icon={ListCollapse} onActivate={() => onAction({ type: "set_detail", detail: after(DETAILS, detail) })} />
+      <Setting
+        name={s.privacy.label}
+        value={en.status.privacy[ctx.privacy]}
+        icon={PRIVACY_ICON[ctx.privacy]}
+        onActivate={() => onAction({ type: "set_privacy", privacy: after(PRIVACY, ctx.privacy) })}
+      />
+    </ul>,
+    <ul key="people" className="flex flex-col gap-3">
+      <li>
+        <SpeakOnTouch label={s.spoken(s.guardian.label, guardianValue)} onActivate={() => onAction({ type: "guardian" })} className={rowClass}>
+          <span className="sr-only">{s.guardian.label}: </span>
+          {g ? (
+            <span className="flex items-center gap-5">
+              <Face name={g.name} photo={g.photo} tone={g.tone} size="lg" decorative />
+              <span className="font-semibold text-balance text-(length:--control-text)">{guardianValue}</span>
+            </span>
+          ) : (
+            <IconLabel icon={UserPlus} label={guardianValue} layout="row" size="lg" />
+          )}
+        </SpeakOnTouch>
+      </li>
+      <li className={`${rowClass} flex-col items-start! justify-center gap-1`}>
+        <span className="sr-only">{s.language.label}: </span>
+        <IconLabel icon={Languages} label={s.language.value} layout="row" size="lg" />
+        <span className="pl-23 text-v-sm text-fg-2">{s.language.soon}</span>
+      </li>
+    </ul>,
+  ];
+  return <PagedScreen title={s.title} ctx={ctx} onAction={onAction} pages={pages} page={page} />;
+}
