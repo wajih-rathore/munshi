@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { hasPasskey, registerPasskey } from "@/bank/passkey";
+import { DEMO_FACES } from "@/ui/faces";
 import { savePrefs } from "@/verbi/app/prefs";
 import { VerbiShell } from "@/verbi/screens/VerbiShell";
 import type { AudioRoute, OnboardingView, Person, VerbiAction } from "@/verbi/screens/view";
 import { advance, hearingPrefs, START } from "./flow";
 
 // Hamza is the demo guardian (docs/07 seed data); the real pairing flow replaces the fixed code.
-const HAMZA: Person = { name: "Hamza", photo: "/demo/faces/hamza-akhtar.svg" };
+const HAMZA: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
 const CODE_SHOWN_MS = 10_000; // long enough to hear the spoken code once
 
 /**

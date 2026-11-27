@@ -1,6 +1,7 @@
 // Fallback demo data, mirroring the server seed (docs/07 "Seed data", src/server/bank/seed.ts).
 // Used only when an /api/bank route fails, so the host app always looks alive.
 import type { Payee, Txn } from "@/lib/contracts";
+import { DEMO_FACES } from "@/ui/faces";
 import type { BankData } from "./api";
 
 const MIN = 60_000;
@@ -9,14 +10,14 @@ const now = Date.now();
 
 /** Demo avatars (public/demo/faces), keyed by the name the bank shows. Others get initials. */
 export const FACES: Record<string, string> = {
-  "Nasreen Akhtar": "/demo/faces/nasreen-akhtar.svg",
-  "Hamza Akhtar": "/demo/faces/hamza-akhtar.svg",
-  "Ali Khan": "/demo/faces/ali-khan.svg",
-  "Ali Raza": "/demo/faces/ali-raza.svg",
-  Bilal: "/demo/faces/bilal-traders.svg",
-  "Bilal Ahmed": "/demo/faces/bilal-ahmed.svg",
-  "Madina General Store": "/demo/faces/grocery-store.svg",
-  LESCO: "/demo/faces/lesco.svg",
+  "Nasreen Akhtar": DEMO_FACES.nasreen,
+  "Hamza Akhtar": DEMO_FACES.hamza,
+  "Ali Khan": DEMO_FACES.aliKhan,
+  "Ali Raza": DEMO_FACES.aliRaza,
+  Bilal: DEMO_FACES.bilalTraders,
+  "Bilal Ahmed": DEMO_FACES.bilalAhmed,
+  "Madina General Store": DEMO_FACES.groceryStore,
+  LESCO: DEMO_FACES.lesco,
 };
 
 const PAYEES: Payee[] = [

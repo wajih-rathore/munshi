@@ -25,6 +25,7 @@ import {
   VerbiMark,
   type ActionKey,
 } from "@/ui";
+import { DEMO_FACES } from "@/ui/faces";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -100,14 +101,14 @@ export function Gallery() {
           <Section id="people" title="People">
             <ul className="flex gap-4">
               {[
-                { name: "Ali Khan", photo: "ali-khan" },
-                { name: "Ali Raza", photo: "ali-raza" },
-                { name: "Bilal", photo: "bilal-traders" },
-                { name: "Hamza Akhtar", photo: "hamza-akhtar" },
-                { name: "Grocery store", photo: "grocery-store" },
+                { name: "Ali Khan", photo: DEMO_FACES.aliKhan },
+                { name: "Ali Raza", photo: DEMO_FACES.aliRaza },
+                { name: "Bilal", photo: DEMO_FACES.bilalTraders },
+                { name: "Hamza Akhtar", photo: DEMO_FACES.hamza },
+                { name: "Grocery store", photo: DEMO_FACES.groceryStore },
               ].map((p) => (
                 <li key={p.name} className="flex w-14 flex-col items-center gap-2">
-                  <Face name={p.name} photo={`/demo/faces/${p.photo}.svg`} />
+                  <Face name={p.name} photo={p.photo} />
                   <span className="text-caption font-semibold">{p.name.split(" ")[0]}</span>
                 </li>
               ))}
@@ -130,7 +131,7 @@ export function Gallery() {
               <ListRow
                 title="Ali Khan"
                 detail="12 Nov · Sent"
-                leading={<Face name="Ali Khan" photo="/demo/faces/ali-khan.svg" size="sm" decorative />}
+                leading={<Face name="Ali Khan" photo={DEMO_FACES.aliKhan} size="sm" decorative />}
                 trailing={<Amount value={-2000} />}
                 onClick={did("Row: Ali Khan")}
               />
@@ -144,7 +145,7 @@ export function Gallery() {
               <ListRow
                 title="LESCO electricity"
                 detail="28 Oct · Bill paid"
-                leading={<Face name="LESCO" photo="/demo/faces/lesco.svg" size="sm" decorative />}
+                leading={<Face name="LESCO" photo={DEMO_FACES.lesco} size="sm" decorative />}
                 trailing={<Amount value={-4215} />}
               />
             </ul>
@@ -172,7 +173,7 @@ export function Gallery() {
       {/* ── Verbi (night) ────────────────────────────────── */}
       <Surface kind="verbi" className="mx-auto w-full max-w-[430px]">
         <div id="verbi" className="flex flex-col">
-          <StatusStrip privacy="private" audio="earphones" guardian={{ name: "Hamza", photo: "/demo/faces/hamza-akhtar.svg" }} />
+          <StatusStrip privacy="private" audio="earphones" guardian={{ name: "Hamza", photo: DEMO_FACES.hamza }} />
           <Section id="v-menu" title="Menu: three at a time">
             <ul className="flex flex-col gap-3">
               {(["balance", "recent", "send"] as ActionKey[]).map((a) => (
@@ -235,7 +236,7 @@ export function Gallery() {
           <div id="v-hold" className="flex flex-col gap-4 border-t-2 border-divider py-8">
             <h2 className="px-6 text-title">Hold to confirm (live)</h2>
             <div className="flex flex-col items-center gap-2">
-              <Face name="Ali Khan" photo="/demo/faces/ali-khan.svg" size="xl" decorative />
+              <Face name="Ali Khan" photo={DEMO_FACES.aliKhan} size="xl" decorative />
               <p className="text-v-lg text-balance text-center">Confirm payment?</p>
             </div>
             <ThumbprintHold className="h-[26rem]" onConfirm={did("Thumbprint confirmed")} onCancel={did("Thumbprint cancelled")} />
@@ -278,7 +279,7 @@ export function Gallery() {
           </div>
           <Card tone="alert" as="section" className="flex flex-col gap-4">
             <div className="flex items-center gap-4">
-              <Face name="Nasreen Akhtar" photo="/demo/faces/nasreen-akhtar.svg" size="lg" />
+              <Face name="Nasreen Akhtar" photo={DEMO_FACES.nasreen} size="lg" />
               <h2 className="text-headline text-alert-ink">Unusual transfer</h2>
             </div>
             <p className="text-body">Ammi is trying to send</p>

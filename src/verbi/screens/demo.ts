@@ -1,16 +1,17 @@
 // Demo views: every screen in every state, with the docs/07 seed people. Used by /verbi?dev=1, /dev/screens
 // and the privacy test. Not user-facing copy (names are seed data; reasons come from enCoreLib).
 import { enCoreLib } from "@/lib/i18n/en-core-lib";
+import { DEMO_FACES } from "@/ui/faces";
 import pairQr from "./demo-pair-qr.svg";
 import type { Person, VerbiContext, VerbiView } from "./view";
 
 export const DEMO_PEOPLE = {
-  ali: { name: "Ali Khan", photo: "/demo/faces/ali-khan.svg", tone: 0 },
+  ali: { name: "Ali Khan", photo: DEMO_FACES.aliKhan, tone: 0 },
   bilalSaid: { name: "Bilal" }, // what she said: no photo, an initials face
-  bilalTraders: { name: "MUHAMMAD BILAL TRADERS", photo: "/demo/faces/bilal-traders.svg" },
-  bilalAhmed: { name: "Bilal Ahmed", photo: "/demo/faces/bilal-ahmed.svg" },
-  lesco: { name: "LESCO", photo: "/demo/faces/lesco.svg" },
-  hamza: { name: "Hamza", photo: "/demo/faces/hamza-akhtar.svg" },
+  bilalTraders: { name: "MUHAMMAD BILAL TRADERS", photo: DEMO_FACES.bilalTraders },
+  bilalAhmed: { name: "Bilal Ahmed", photo: DEMO_FACES.bilalAhmed },
+  lesco: { name: "LESCO", photo: DEMO_FACES.lesco },
+  hamza: { name: "Hamza", photo: DEMO_FACES.hamza },
 } satisfies Record<string, Person>;
 
 const P = DEMO_PEOPLE;

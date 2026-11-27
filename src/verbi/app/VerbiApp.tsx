@@ -4,6 +4,7 @@
 // is said twice.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Surface } from "@/ui";
+import { DEMO_FACES } from "@/ui/faces";
 import { unlockAudio } from "@/verbi/audio/earcons";
 import { cancelSpeech, getSelfVoicing, setRate } from "@/verbi/audio/tts";
 import { createApi } from "@/verbi/client";
@@ -20,7 +21,7 @@ import { createSession, type Session } from "./session";
 import { mirrorScreen, pickEvent, toContext, toView } from "./view";
 
 // shortcut: one demo guardian (server seed.ts); pairing is onboarding's job
-const GUARDIAN: Person = { name: "Hamza", photo: "/demo/faces/hamza-akhtar.svg" };
+const GUARDIAN: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
 
 const finishOnboarding = () => savePrefs({ onboarded: true });
 

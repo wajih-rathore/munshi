@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { arrival } from "./arrival";
-import { DEMO, type DemoEntry } from "./demo";
+import { DEMO, DEMO_PEOPLE, type DemoEntry } from "./demo";
 import { VerbiScreen } from "./VerbiScreen";
 
 const render = ({ view, ctx }: DemoEntry) => renderToStaticMarkup(createElement(VerbiScreen, { view, ctx, onAction: () => {} }));
@@ -30,6 +30,15 @@ describe("Verbi screens keep names and amounts off screen", () => {
     for (const s of secrets(d)) {
       expect(html).not.toContain(s);
       expect(`${title} ${say}`).not.toContain(s);
+    }
+  });
+
+  it("no image or link address carries a person's name, in any mode", () => {
+    const words = Object.values(DEMO_PEOPLE).flatMap((p) => p.name.toLowerCase().split(/\s+/));
+    for (const d of DEMO) {
+      for (const [, url] of render(d).matchAll(/\b(?:src|href)="([^"]*)"/g)) {
+        for (const w of words) expect(url.toLowerCase(), `${d.id}: ${url}`).not.toContain(w);
+      }
     }
   });
 

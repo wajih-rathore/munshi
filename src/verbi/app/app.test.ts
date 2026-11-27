@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PaymentIntent } from "@/lib/contracts";
 import { createFixtureApi, type Prepared } from "@/verbi/client";
 import { initialState, type Flow, type State } from "@/verbi/dialogue";
+import { DEMO_FACES } from "@/ui/faces";
 import { withFreshChallenge } from "./api";
 import { mirrorScreen, pickEvent, toContext, toView, type Local } from "./view";
 
@@ -27,7 +28,7 @@ describe("engine state -> screen", () => {
 
   it("confirm: read-back while speaking, then ready; signing, receipt and the bank's reason", () => {
     const p = prepared();
-    const payee = { name: "Ali Khan", photo: "/demo/faces/ali-khan.svg" };
+    const payee = { name: "Ali Khan", photo: DEMO_FACES.aliKhan };
     expect(toView(at("confirm", { kind: "confirm", prepared: p }, { phase: "speaking" }), LOCAL)).toEqual({ screen: "confirm", payee, amount: 5000, state: "readback" });
     expect(toView(at("confirm", { kind: "confirm", prepared: p }), LOCAL)).toMatchObject({ state: "ready" });
     expect(toView(at("confirm", { kind: "cancel_window", prepared: p, left: 7 }), LOCAL)).toMatchObject({ state: "cooldown", secondsLeft: 7 });
@@ -42,7 +43,7 @@ describe("engine state -> screen", () => {
     expect(toView(at("guard_pause", { kind: "guardian", prepared: p }), { ...LOCAL, answered: "pi-1" })).toMatchObject({ state: "waiting" });
     expect(toView(at("guard_pause", { kind: "done", outcome: "blocked", prepared: p }), LOCAL)).toMatchObject({ screen: "guard", state: "blocked" });
     const bill = prepared({ payeeId: "bill:LESCO:04111153456789", payeeName: "LESCO" });
-    expect(toView(at("confirm", { kind: "confirm", prepared: bill }), LOCAL)).toMatchObject({ payee: { photo: "/demo/faces/lesco.svg" } });
+    expect(toView(at("confirm", { kind: "confirm", prepared: bill }), LOCAL)).toMatchObject({ payee: { photo: DEMO_FACES.lesco } });
   });
 
   it("scam x-ray: input, analysing, the quoted verdict; camera screens are not views", () => {

@@ -25,13 +25,14 @@ import { en } from "@/lib/i18n/en";
 import { enCoreLib } from "@/lib/i18n/en-core-lib";
 import { enGuardian as t } from "@/lib/i18n/en-guardian-console";
 import { Amount, BankMark, Button, Card, Face, ListRow, Surface, ThumbprintHold } from "@/ui";
+import { DEMO_FACES } from "@/ui/faces";
 import { playEarcon, unlockAudio } from "@/verbi/audio/earcons";
 import { haptic } from "@/verbi/audio/haptics";
 import { GUARD_IDLE, guardReducer, guardianReasons, isFinal, PendingResponse, type Alert, type Outcome, type Past, type PendingIntent, type ReasonKey } from "./alert";
 import { usePoll } from "./usePoll";
 
 // shortcut: one fixed pairing (the demo's Ammi, a placeholder number); real pairing belongs to Verbi onboarding (B1 step 4).
-const PARENT = { calledAs: "Ammi", fullName: "Nasreen Akhtar", photo: "/demo/faces/nasreen-akhtar.svg", tel: "tel:+920000000000" };
+const PARENT = { calledAs: "Ammi", fullName: "Nasreen Akhtar", photo: DEMO_FACES.nasreen, tel: "tel:+920000000000" };
 const DEMO_ID = "demo-";
 
 const REASON_ICON: Record<Exclude<ReasonKey, "newPayee">, LucideIcon> = {
