@@ -13,7 +13,7 @@ const VARIANT: Record<ButtonVariant, string> = {
 };
 
 const BASE =
-  "inline-flex items-center justify-center gap-3 rounded-(--control-radius) py-3 text-center font-semibold leading-tight text-balance text-(length:--control-text) transition-[transform,background-color] duration-(--dur-press) ease-out motion-safe:active:scale-[0.98] aria-disabled:opacity-45 aria-disabled:active:scale-100 data-primed:outline-(length:--ring) data-primed:outline-offset-(--ring) data-primed:outline-focus data-primed:outline-solid";
+  "inline-flex items-center justify-center gap-3 rounded-(--control-radius) py-3 text-center font-semibold leading-tight text-balance text-(length:--control-text) transition-[transform,background-color] duration-(--dur-press) ease-out motion-safe:active:scale-[0.98] aria-disabled:border-2 aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-fg-2 aria-disabled:active:scale-100 data-primed:outline-(length:--ring) data-primed:outline-offset-(--ring) data-primed:outline-focus data-primed:outline-solid";
 
 /**
  * The one button. The label is required text: there are no icon-only buttons (docs/DESIGN.md §4).
