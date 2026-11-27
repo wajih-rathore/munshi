@@ -1,0 +1,36 @@
+name: Bug report
+description: Something broke or was confusing
+labels: ["bug"]
+body:
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or link
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: "e.g. Samsung A54, Chrome 131"
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or screen recording
+      description: Optional. Drag files here.
