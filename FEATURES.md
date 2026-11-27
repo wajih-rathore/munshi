@@ -1,0 +1,48 @@
+✅ live on askmunshi.vercel.app · 🧪 built, being tested on real phones · 🔜 in progress
+
+# Munshi: what it does
+
+Munshi lives inside your bank's app. You talk to it, point your camera, and approve with your thumb. It's built for people who can't see well, can't read, or are new to smartphones, and for the families who look out for them.
+
+## Just say it
+- ✅ Hold anywhere on the screen and speak in plain words: "What's my balance?", "What did I spend yesterday?", "Send five thousand to Ali Khan."
+- ✅ It asks instead of guessing: "Did you mean Ali Khan or Ali Raza?", "How much should I send?"
+- ✅ Before any money moves, it reads back exactly what will happen: amount, name, and the last four digits of the account.
+- ✅ Every screen speaks itself. Touch anything to hear what it is, and hold to use it. Nothing needs typing.
+- ✅ If speaking doesn't work, you build the amount by tapping rupee notes, the way you count cash.
+
+## Point and pay
+- ✅ Point the camera at a paper electricity or gas bill. Munshi guides you ("move left… closer… hold still"), then reads out the company, amount and due date. One tap pays it.
+- ✅ It reads bills in English and Urdu.
+- ✅ It recognises rupee notes and tells you their value.
+- ✅ It scans Raast and shop QR codes, checks the account holder's name with the bank, and tells you who you're paying.
+
+## Protection built in
+- ✅ Your voice can't move money on its own. Every payment needs a thumbprint hold and your phone's fingerprint lock, signed for that exact person and amount.
+- ✅ Tamper-proof: if anyone changes the amount, swaps the person or reuses an old approval, the bank rejects it.
+- ✅ Scam pause: a large payment to someone new while you're on a phone call makes Munshi stop and ask, "Is someone on the phone asking you to do this?"
+- ✅ Family Guard: risky transfers wait for a trusted family member to approve on their own phone. They can block it with one tap, and nothing is ever approved automatically.
+- ✅ Scam X-ray: read out a suspicious message ("your account is blocked, share your OTP") and Munshi tells you it's a scam and why.
+- ✅ Booby-trapped notes don't work: payment notes that try to give orders are read out as quotes and never obeyed.
+- ✅ Freeze your account by voice. Unfreezing needs your fingerprint.
+
+## Private by design
+- ✅ In private mode, names and amounts are only spoken into your earphones and never shown on screen, so people nearby see nothing.
+- ✅ The bank receives the payment details only, never your voice or what you said.
+
+## For banks
+- ✅ It drops into any bank app as a "Talk to your bank" button, shown here inside a demo bank, Sahulat Bank.
+- ✅ It runs on any Android phone, with nothing to install.
+- ✅ It helps banks meet State Bank of Pakistan rules on accessible banking for blind customers.
+
+## Coming next
+- 🔜 Urdu: amounts, screens and speech ([#26](https://github.com/wajih-rathore/munshi/issues/26), [#27](https://github.com/wajih-rathore/munshi/issues/27), [#28](https://github.com/wajih-rathore/munshi/issues/28))
+- 🔜 Hold the phone to your ear to hear private answers without earphones ([#37](https://github.com/wajih-rathore/munshi/issues/37))
+- 🔜 Works smoothly with TalkBack ([#30](https://github.com/wajih-rathore/munshi/issues/30))
+- 🔜 A soft tone that guides the camera onto the bill ([#31](https://github.com/wajih-rathore/munshi/issues/31))
+- 🔜 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
+
+## Where the demo is simulated
+The bank, its balance and its payees are simulated (Sahulat Bank). Bill payments and Raast transfers use the shapes of real Pakistani payment APIs but go to the simulated bank.
+
+Found a bug or something confusing? [Open an issue](https://github.com/wajih-rathore/munshi/issues/new/choose).

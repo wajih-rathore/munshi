@@ -1,58 +1,100 @@
 # Munshi
 
+Banking for people that banking apps leave out.
+
 Live: https://askmunshi.vercel.app
 
-Munshi is a banking companion that listens, sees and protects. People who can't see well, can't read, or are elderly talk to it ("send five thousand to Ali"), point the phone camera at a paper bill, a rupee note or a Raast QR code, and approve payments with a hold and their phone's passkey instead of a PIN. It warns about scams and can pause a risky payment until a family member approves it. This repo is a hackathon prototype: Munshi runs embedded in **Sahulat Bank**, a fictional bank with a simulated ledger. Only the settlement is simulated; voice, camera, QR decoding and passkeys are real.
+Track 5: Urdu & Regional Tech (Capital Youth Expo 2026 hackathon)
 
-Design and architecture notes are in [`docs/`](docs/); start with [`docs/07-architecture.md`](docs/07-architecture.md).
+## What it is
 
-## Run locally
+Munshi is a voice and camera banking companion that lives inside a bank's app. It is for blind and low-vision people, people who can't read, and elderly parents. You talk to it and point your camera at a bill, a rupee note or a QR code. You approve a payment by holding your thumb on the screen, then using your phone's fingerprint. That approval is bound to the exact payee and amount. Family Guard lets a trusted relative approve or block risky transfers on their own phone. Munshi is private by design.
 
-Requires Node 24 and pnpm (version pinned in `package.json`).
+This is a hackathon prototype. Everything is real except the bank: passkeys, camera, QR decoding, AI and guardian alerts are real; the bank (Sahulat Bank) and its money are simulated.
+
+See everything it can do: [FEATURES.md](FEATURES.md)
+
+## Try it
+
+- https://askmunshi.vercel.app/bank : start here. Sign in with your phone's fingerprint.
+- https://askmunshi.vercel.app/verbi : Munshi itself. Add `?dev=1` to type instead of speaking.
+- https://askmunshi.vercel.app/guardian : the family member's phone.
+- https://askmunshi.vercel.app/console : presenter view. It shows what a bystander sees, what she hears, what the bank received, and live attacks.
+- https://askmunshi.vercel.app/dev/screens : every screen state.
+
+Reset the demo: the Reset button on /console.
+
+## Found a bug?
+
+Open an issue: https://github.com/wajih-rathore/munshi/issues/new/choose
+
+Say what you did, what you expected, what happened, and your phone and browser.
+
+## Run it locally
+
+Needs Node 24 and pnpm (the version is pinned in `package.json`).
 
 ```bash
 pnpm install
-cp .env.example .env.local   # optional: works without any keys (mock AI)
-pnpm dev                     # http://localhost:3000 -> /bank
+pnpm dev                 # http://localhost:3000 (/bank is the host bank app, /verbi is Munshi)
 ```
 
-| Script | What it does |
-|---|---|
-| `pnpm dev` / `build` / `start` | Next.js dev server, production build, production server |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | Generates Next route types, then `tsc --noEmit` |
-| `pnpm test` | Unit tests (Vitest) |
-| `pnpm e2e` | End-to-end tests (Playwright; starts the dev server, uses the Chromium already installed locally) |
+No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored). See `.env.example`.
 
-Surfaces: `/bank` (host bank app), `/verbi` (Verbi), `/guardian` (Family Guard, second phone), `/console` (presenter console).
+The product is called Munshi. The code paths still say `verbi` (folders, the `/verbi` route, storage keys).
 
-## Environment variables
+## Test it
 
-All optional for local development. See [`.env.example`](.env.example); put real values in `.env.local`, which is gitignored.
+```bash
+pnpm lint && pnpm typecheck && pnpm test   # what CI runs
+pnpm build && pnpm start -p 3000 &         # or let playwright.config.ts start it
+PW_CHROMIUM_PATH=/usr/bin/chromium pnpm e2e
+```
 
-| Variable | Purpose |
-|---|---|
-| `GROQ_API_KEY` | Groq API key. Unset = mock AI provider |
-| `GROQ_STT_MODEL`, `GROQ_INTENT_MODEL`, `GROQ_VISION_MODEL`, `GROQ_GUARD_MODEL` | Override the Groq model per task |
-| `STORE` | `memory` (default) or `upstash` |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis, when `STORE=upstash` |
-| `RP_ID`, `RP_ORIGIN` | WebAuthn relying party ID and origin |
+Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) first. Design and architecture notes are in [docs/](docs/).
 
-## Third-party APIs and libraries (disclosure)
+## Third-party APIs, libraries and assets (disclosure)
 
-| Name | Used for |
-|---|---|
-| [Next.js](https://nextjs.org) and React | App framework (pages and API routes) |
-| [Tailwind CSS](https://tailwindcss.com) | Styling |
-| [Motion](https://motion.dev) | Animation |
-| [Zod](https://zod.dev) | Validating every API request and all AI output |
-| [SimpleWebAuthn](https://simplewebauthn.dev) (`@simplewebauthn/server`, `@simplewebauthn/browser`) | Passkeys that sign the exact payee and amount |
-| [Groq API](https://groq.com) (planned) | Speech-to-text fallback, intent understanding, bill and note reading, prompt-injection check |
-| [OpenCV.js](https://docs.opencv.org/4.12.0/) via [`@techstark/opencv-js`](https://github.com/TechStark/opencv-js) (Apache-2.0) | Finding the bill in the camera picture, sharpness check, flattening the photo |
-| [jscanify](https://github.com/puffinsoft/jscanify) (MIT), ported into `src/verbi/camera/guidance.ts` | The page-detection method (largest contour and its corners) |
-| [Tesseract.js](https://github.com/naptha/tesseract.js) with `tesseract.js-core` and the `@tesseract.js-data/eng` model (Apache-2.0) | Reading English bills on the phone |
-| [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0) | Reading QR codes where the browser has no built-in QR reader |
-| [Vitest](https://vitest.dev) | Unit tests |
-| [Playwright](https://playwright.dev) | End-to-end tests |
+| Name | Used for | Licence/terms |
+|---|---|---|
+| [Groq API](https://groq.com): `whisper-large-v3-turbo` | Speech to text | Service, terms at https://groq.com/terms-of-use |
+| Groq API: `openai/gpt-oss-20b` | Understanding requests and scam explanations | Service, terms at https://groq.com/terms-of-use |
+| Groq API: `qwen/qwen3.8-27b` | Reading bills and notes | Service, terms at https://groq.com/terms-of-use |
+| Groq API: `meta-llama/llama-prompt-guard-2-86m` | Prompt-injection checks | Service, terms at https://groq.com/terms-of-use |
+| [Upstash Redis](https://upstash.com) (via the Vercel Marketplace) | State storage | Service, terms at https://upstash.com/trust/terms.pdf |
+| [Vercel](https://vercel.com) | Hosting | Service, terms at https://vercel.com/legal/terms |
+| [Next.js](https://nextjs.org) (`next`) | App framework | MIT |
+| [React](https://react.dev) (`react`, `react-dom`) | UI | MIT |
+| [Tailwind CSS](https://tailwindcss.com) (`tailwindcss`, `@tailwindcss/turbopack`) | Styling | MIT |
+| [Motion](https://motion.dev) (`motion`) | Animation | MIT |
+| [Zod](https://zod.dev) (`zod`) | Validating API requests and all AI output | MIT |
+| [SimpleWebAuthn](https://simplewebauthn.dev) (`@simplewebauthn/server`, `@simplewebauthn/browser`) | Passkeys that sign the exact payee and amount | MIT |
+| [Lucide](https://lucide.dev) (`lucide-react`) | Icons | ISC |
+| [OpenCV.js](https://docs.opencv.org/4.12.0/) via `@techstark/opencv-js` | Document detection, sharpness check, flattening the photo. Not in `public/`: the bundler copies `opencv.js` from `node_modules` and serves it from our own origin | Apache-2.0 |
+| [jscanify](https://github.com/puffinsoft/jscanify) (ported into `src/verbi/camera/guidance.ts`) | Finding the document's corners | MIT |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) (`tesseract.js`, `tesseract.js-core`) | On-device OCR | Apache-2.0 |
+| `@tesseract.js-data/eng` (English `eng.traineddata`, self-hosted) | OCR language model | MIT (package); model from Tesseract tessdata_best, Apache-2.0 |
+| [jsQR](https://github.com/cozmo/jsQR) (`jsqr`) | QR fallback where the browser has no QR reader | Apache-2.0 |
+| [qrcode](https://github.com/soldair/node-qrcode) (dev dependency) | Generating the demo QR codes | MIT |
+| [DiceBear](https://www.dicebear.com) Lorelei avatars by Lisa Wischofsky (`public/demo/faces`) | Faces of the demo people | CC0 1.0 |
+| Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (Google Fonts via `next/font`) | Text | SIL OFL 1.1 |
+| Lexend (Google Fonts via `next/font`) | Headings | SIL OFL 1.1 |
+| [Vitest](https://vitest.dev) (dev) | Unit tests | MIT |
+| [Playwright](https://playwright.dev) (`@playwright/test`, dev) | End-to-end tests | Apache-2.0 |
+| TypeScript, ESLint, `eslint-config-next`, `@types/*` (dev) | Type checking and linting | Apache-2.0 (TypeScript), MIT (ESLint) |
+| Web Speech API (browser) | Speech recognition | Browser API |
+| `speechSynthesis` (browser) | Speech output | Browser API |
+| WebAuthn (browser) | Passkeys | Browser API |
+| `BarcodeDetector` (browser) | Reading QR codes | Browser API |
+| `getUserMedia` (browser) | Camera and microphone | Browser API |
+| Web Audio (browser) | Sounds | Browser API |
+| Vibration API (browser) | Vibration | Browser API |
+
+## Privacy and security notes
+
+- No audio or transcripts are stored.
+- The bank receives structured payment fields only.
+- In Private mode, names and amounts are never shown on Munshi screens.
+- The guardian-decision and demo-reset routes are unauthenticated because this is a demo.
 
 Built with AI coding assistance (Claude Code).
