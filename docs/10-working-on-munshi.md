@@ -37,7 +37,7 @@ pnpm lint && pnpm typecheck && pnpm test   # what CI runs; all three must pass
   ```bash
   pnpm build && pnpm start -p 3000 &      # or let playwright.config.ts start it
   PW_CHROMIUM_PATH=/usr/bin/chromium pnpm e2e
-  E2E_BASE_URL=https://askmunshi.vercel.app pnpm e2e   # against the live site (some specs)
+  E2E_BASE_URL=https://askmunshi.vercel.app pnpm e2e   # against the live site (no local server started)
   ```
   Never download browsers in CI-less environments; point `PW_CHROMIUM_PATH` at an installed Chromium.
 - Android: Chrome on a real phone (or an emulator with `adb reverse tcp:3000 tcp:3000`) gives a secure `localhost`, so mic, camera and passkeys work.
