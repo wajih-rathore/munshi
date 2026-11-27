@@ -74,7 +74,7 @@ test.beforeEach(async ({ context, request, page }) => {
   await stubSpeech(context);
   await request.post("/api/demo/reset");
   await enrolPhone(page);
-  await expect(page.getByRole("button", { name: /talk to verbi/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /talk to munshi/i })).toBeVisible();
 });
 
 test("(b) send five thousand to Ali Khan: read-back, thumbprint, passkey, paid", async ({ page }) => {
