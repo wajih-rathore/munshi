@@ -26,7 +26,7 @@ export function VerbiShell({ announce = true, ...props }: VerbiScreenProps & { a
 
   return (
     // Fixed to the viewport; a screen that outgrows it (large text) scrolls inside main.
-    <Surface kind="verbi" safe className="flex h-dvh flex-col">
+    <Surface kind="verbi" safe className="flex h-[calc(100dvh-var(--dev-bar,0px))] flex-col">
       <main ref={main} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain outline-none">
         <VerbiScreen {...props} />
       </main>
