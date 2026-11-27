@@ -1,8 +1,14 @@
 // The walkthrough's step order. The passkey step is driven by the component (it is async), everything else is here.
 import { enOnboarding } from "@/lib/i18n/en-onboarding";
-import type { OnboardingView, VerbiAction } from "@/verbi/screens/view";
+import type { Prefs } from "@/verbi/app/prefs";
+import type { AudioRoute, OnboardingView, Privacy, VerbiAction } from "@/verbi/screens/view";
 
 export const START: OnboardingView = { screen: "onboarding", step: "welcome" };
+
+const PRIVACY: Record<AudioRoute, Privacy> = { earphones: "private", phone: "private", vibration: "quiet", speaker: "open" };
+
+/** The "how should I tell you private things" answer as the prefs Settings and the status row use. */
+export const hearingPrefs = (audio: AudioRoute): Pick<Prefs, "privacy" | "audio"> => ({ privacy: PRIVACY[audio], audio });
 const PASSKEY: OnboardingView = { screen: "onboarding", step: "passkey", status: "idle" };
 const CODE: OnboardingView = { screen: "onboarding", step: "guardian", pairing: "code", code: enOnboarding.demoPairingCode };
 
