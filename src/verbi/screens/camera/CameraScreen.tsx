@@ -13,7 +13,7 @@ import { type EarconName, playEarcon } from "@/verbi/audio/earcons";
 import { haptic } from "@/verbi/audio/haptics";
 import { cancelSpeech, speak } from "@/verbi/audio/tts";
 import { captureDocument, openCamera, stopCamera, torchControl } from "@/verbi/camera/capture";
-import { alignment, type GuidanceState, type Quad, startGuidance } from "@/verbi/camera/guidance";
+import { alignment, createQrSteadyWatch, type GuidanceState, type Quad, smoothAlignment, startGuidance } from "@/verbi/camera/guidance";
 import { ocrBill, releaseOcr } from "@/verbi/camera/ocr";
 import { scanQr } from "@/verbi/camera/qr";
 import { readBillWithVision, readNote } from "@/verbi/camera/vision";
@@ -156,10 +156,18 @@ export function CameraScreen({
     if (mode === "note") return;
     // Bill: guidance captures, speaks and drives the tone. QR: scanQr reads the code; guidance only drives the tone.
     const beep = tone ? startCameraTone() : null;
-    let aligned = false;
+    let aligned = false, said = false;
+    const smooth = smoothAlignment(), qrStuck = createQrSteadyWatch();
     const guided = mode === "bill" || beep ? startGuidance(v, (u) => {
       if (!r.live) return;
-      beep?.set(alignment(u.quad, u.sharpness));
+      const score = smooth(alignment(u.quad, u.sharpness));
+      // QR: a steady tone that never decodes is following the card, not the code. Back to pulses, and say so once.
+      const stuck = mode === "qr" && qrStuck(score, performance.now());
+      if (stuck && !said) {
+        said = true;
+        void speak(t.qrCloser, { interrupt: true });
+      }
+      beep?.set(stuck ? Math.min(score, 0.9) : score);
       if (mode !== "bill") return;
       if (u.state === "captured" && u.quad) return void readBill(r, u.quad);
       setPhase({ kind: "aiming", guidance: u.state, quad: u.quad, aligned: u.aligned });
