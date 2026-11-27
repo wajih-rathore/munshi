@@ -287,18 +287,40 @@
     color: var(--fg);
     font-family: var(--font-sans);
   }
-  /* Urdu on Munshi screens: Nastaliq for Urdu words, with the tall lines it needs. Atkinson comes first and has
-     no Arabic glyphs, so Latin names stay in Atkinson (Nastaliq's own Latin is a serif) and Urdu falls to Nastaliq. */
+  /* Urdu on Munshi screens: Nastaliq for Urdu words, with the tall lines it needs. Plain digits first (0-9 only),
+     then Atkinson, which has no Arabic glyphs, so Latin names stay in Atkinson (Nastaliq's own Latin is a serif)
+     and Urdu falls to Nastaliq.
+     Nastaliq is wider than Atkinson and its letters reach about 2x the size above the baseline, so in Urdu the
+     big sizes are one step smaller (56 -> 40, 40 -> 32 px) with 2x line height, and no tracking (it would pull
+     joined letters apart). */
   [lang="ur"] {
-    font-family: var(--font-atkinson), var(--font-nastaliq), sans-serif;
+    font-family: var(--font-plain-digits), var(--font-atkinson), var(--font-nastaliq), sans-serif;
     --text-caption--line-height: 2rem;
     --text-body--line-height: 2.25rem;
     --text-label--line-height: 2.25rem;
     --text-title--line-height: 2.5rem;
     --text-headline--line-height: 3rem;
-    --text-v-sm--line-height: 3rem;
+    --text-v-sm--line-height: 3.25rem;
+    --text-v-md: 2rem;
     --text-v-md--line-height: 4rem;
-    --text-v-lg--line-height: 5.25rem;
+    --text-v-lg: 2.5rem;
+    --text-v-lg--line-height: 5rem;
+    --text-v-lg--letter-spacing: 0;
+  }
+  [lang="ur"] .text-balance {
+    line-height: 2; /* labels that wrap (IconLabel); the text-v-* utilities still set their own */
+  }
+  [lang="ur"] p {
+    text-wrap: pretty; /* no word left alone on the last line */
+  }
+  [lang="ur"] .font-digits {
+    --text-v-lg: 3.5rem; /* amounts are digits, not Nastaliq: they keep their size */
+    --text-v-lg--line-height: 3.875rem;
+  }
+  /* The line box takes Atkinson's metrics (it is first), so tall Nastaliq letters rise above it: room above
+     headlines and state words keeps them clear of the face, icon or progress row over them. */
+  [lang="ur"] :is(.text-v-lg, .text-v-md):not(.font-digits) {
+    padding-top: 0.6em;
   }
   [lang="ur"] [lang="en"] {
     font-family: var(--font-sans);

@@ -139,7 +139,7 @@ Tokens: `note-10` … `note-5000`. A note's red or green is the note's own colou
 
 **Atkinson Hyperlegible Mono** only for the console's "bank received" payload (data, not costume) → `font-mono`.
 
-**Noto Nastaliq Urdu** for Urdu words when a Munshi screen is in Urdu (`lang="ur" dir="rtl"` on the surface, `globals.css`). Atkinson stays first in the stack, so Latin names keep Atkinson; Nastaliq gets taller line heights (about 1.5× the size) so its marks are never clipped. Digits keep `font-digits`.
+**Noto Nastaliq Urdu** for Urdu words when a Munshi screen is in Urdu (`lang="ur" dir="rtl"` on the surface, `globals.css`). Atkinson stays first in the stack (after the digits-only face), so Latin names keep Atkinson. Nastaliq is wider than Atkinson and its tall letters reach about twice the size above the baseline, so in Urdu `text-v-lg` and `text-v-md` are one step smaller (40 and 32 px), the Munshi sizes get about 2× line height, headlines and state words get 0.6em of room above (the line box uses Atkinson's metrics), wrapping labels get 2× line height, and paragraphs wrap `pretty` (no word alone on the last line). Amounts keep `font-digits` at their usual size.
 
 Amounts, counters and tables always use `tabular-nums`. Headings `text-balance`, paragraphs `text-pretty`. Sizes are in `rem`, so the system font size scales everything.
 
