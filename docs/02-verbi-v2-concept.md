@@ -1,7 +1,7 @@
-# Verbi v2: concept (as agreed in the session, 2026-11-27)
+# Munshi v2: concept (as agreed in the session, 2026-11-27)
 
 ## One line
-**Banking for the people banking apps forgot.** Verbi is a voice-and-camera money companion. It listens, sees and protects. Banks and wallets license it as a module.
+**Banking for the people banking apps forgot.** Munshi is a voice-and-camera money companion. It listens, sees and protects. Banks and wallets license it as a module.
 
 Language: **English first.** Urdu is an add-on later; Android Chrome already ships an `ur_PK` text-to-speech voice (see 04). Punjabi is skipped.
 
@@ -22,7 +22,7 @@ Language: **English first.** Urdu is an add-on later; Android Chrome already shi
 | **Private** | Sensitive details only in the earphone, black screen, the bank never receives audio | (none) | The "what the bank received" panel |
 
 ### Family Guard (the feature that widens the audience)
-- When an elderly or vulnerable user tries to send a large amount to a **new payee**, especially after a phone call or with scam phrases detected, Verbi pauses: "Is someone on the phone asking you to do this?"
+- When an elderly or vulnerable user tries to send a large amount to a **new payee**, especially after a phone call or with scam phrases detected, Munshi pauses: "Is someone on the phone asking you to do this?"
 - At the same moment a **guardian's phone** gets an alert: "Unusual transfer: new payee, large amount, scam phrases." The guardian can tap **Call / Block / Allow**.
 - Two-phone demo: a judge plays "the son".
 
@@ -38,10 +38,10 @@ Language: **English first.** Urdu is an add-on later; Android Chrome already shi
 - See `verbi-spec-v1-original.md`.
 
 ## Who pays (the viability answer)
-- **Banks and wallets license Verbi** as an accessibility and security module (SDK or white-label inside their app).
+- **Banks and wallets license Munshi** as an accessibility and security module (SDK or white-label inside their app).
 - **The regulator already requires it:**
   - SBP CPD Circular 6 of 2014: "obligatory on the banks/MFBs to make banking/financial services accessible for people with disabilities especially those who are visually impaired/blind".
-  - SBP BC&CPD Circular 5 of 2021 (Policy for Financial Inclusion of PWDs): a board-approved PWD inclusion policy. Its Annexure-E says banks "shall devise alternate methods of user authentication/password verification" for blind customers, and encourages accessible apps. **This is Verbi's passkey and hold approval.**
+  - SBP BC&CPD Circular 5 of 2021 (Policy for Financial Inclusion of PWDs): a board-approved PWD inclusion policy. Its Annexure-E says banks "shall devise alternate methods of user authentication/password verification" for blind customers, and encourages accessible apps. **This is Munshi's passkey and hold approval.**
   - Section 3.3.1 of SBP's Oct 2025 fair-treatment-of-consumers framework carries the requirement forward.
 - **Fraud:** the Banking Mohtasib received 4,615 fraud complaints in 2025, up from 4,171. NCCIA logged about 82k financial-fraud complaints in 2025 (secondary sources, and they conflict).
 - **Market:** 99.1M branchless-banking app users and 30.4M bank-app users in FY26 (secondary, citing SBP).
@@ -55,9 +55,9 @@ Language: **English first.** Urdu is an add-on later; Android Chrome already shi
 
 ## 5-minute demo script
 1. **0:00 Hook:** "In Pakistan, a blind person who wants to pay a bill hands a stranger their PIN." Then 27% of adults banked, 12% of women.
-2. **0:30 Paper bill:** a blindfolded teammate pays a real paper bill. Verbi's voice guides the camera, reads the bill, then hold and fingerprint. The projector splits into a bystander view (black screen) and live captions of what she hears.
+2. **0:30 Paper bill:** a blindfolded teammate pays a real paper bill. Munshi's voice guides the camera, reads the bill, then hold and fingerprint. The projector splits into a bystander view (black screen) and live captions of what she hears.
 3. **1:45 Notes and QR:** "What note is this?" "Five thousand rupees." Then scan a Raast QR code: "Pay 1,200 rupees to Al-Madina Store?"
-4. **2:30 Scam with Family Guard:** a scam call plays, "Ammi" tries to send 50,000 to a new payee, Verbi pauses her, the **judge's phone buzzes**, and the judge taps Block.
+4. **2:30 Scam with Family Guard:** a scam call plays, "Ammi" tries to send 50,000 to a new payee, Munshi pauses her, the **judge's phone buzzes**, and the judge taps Block.
 5. **3:30 Attack theatre:** a cloned or synthetic voice says "send 50k", which stops at the fingerprint. A tampered amount gets a signature failure. An injected memo is read as a quote. The bank-received panel shows no audio.
 6. **4:15 Who pays:** the SBP circulars, licensing to banks, and the sandbox application. Close.
 

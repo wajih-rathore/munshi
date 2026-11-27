@@ -1,25 +1,25 @@
 # App structure and screens (plan, 2026-11-27)
 
-## Decision: a dummy bank app with Verbi embedded inside it
-Build a fictional bank, **"Sahulat Bank"**. It's a demo name, not a real bank, with no real logos. Its normal-looking app has **Verbi embedded as a drop-in module**.
+## Decision: a dummy bank app with Munshi embedded inside it
+Build a fictional bank, **"Sahulat Bank"**. It's a demo name, not a real bank, with no real logos. Its normal-looking app has **Munshi embedded as a drop-in module**.
 
-**Why not a standalone Verbi app**
-- **The business model is "banks license Verbi".** Judges should *see* Verbi living inside a bank's app, not a separate app. The deck can show "embed Verbi in 3 lines" next to it.
-- **Sighted judges get the context in a second.** A familiar bank screen comes first, then Verbi takes over with a black screen and a voice.
-- **The cost is small.** The host app is only 2-3 simple, mostly static screens. All the real work is in Verbi.
+**Why not a standalone Munshi app**
+- **The business model is "banks license Munshi".** Judges should *see* Munshi living inside a bank's app, not a separate app. The deck can show "embed Munshi in 3 lines" next to it.
+- **Sighted judges get the context in a second.** A familiar bank screen comes first, then Munshi takes over with a black screen and a voice.
+- **The cost is small.** The host app is only 2-3 simple, mostly static screens. All the real work is in Munshi.
 
 **Code layout:** one PWA codebase, one deploy, four surfaces.
 
 | Surface | Where it runs | Who uses it |
 |---|---|---|
 | **Sahulat Bank** (host app) | Phone 1 | Sighted view of a normal bank app |
-| **Verbi** (embedded module, audio-first) | Phone 1, launched from the bank app | Blind, low-literacy and elderly users |
+| **Munshi** (embedded module, audio-first) | Phone 1, launched from the bank app | Blind, low-literacy and elderly users |
 | **Guardian** (Family Guard) | Phone 2 | The son or daughter who gets alerts |
 | **Presenter console** | Laptop on the projector | The audience and judges |
 
 - **Backend:** a mock bank API (accounts, payees, transfers, Kuickpay-shaped bills, passkeys) plus WebSocket for the live mirror and guardian alerts.
 - **Gemini calls** go through the backend, so the key never reaches the phone.
-- **Verbi lives in its own folder/package** (for example `packages/verbi`) with a small API (`<Verbi bank={client} />`). That keeps the "drop-in SDK" claim honest.
+- **Munshi lives in its own folder/package** (for example `packages/verbi`) with a small API (`<Verbi bank={client} />`). That keeps the "drop-in SDK" claim honest.
 
 ## Screen inventory (14 screens; 8 are needed for the demo)
 Priority:
@@ -30,11 +30,11 @@ Priority:
 ### A. Sahulat Bank host app (sighted UI)
 | # | Screen | Shows | Priority |
 |---|---|---|---|
-| A1 | **Bank home** | Balance card, recent activity, quick actions, and a large **"Verbi: talk to your bank"** button. Verbi auto-opens if the user enabled it in onboarding | P0 |
-| A2 | Transactions | A normal list, so judges see the same data Verbi reads aloud | P1 |
+| A1 | **Bank home** | Balance card, recent activity, quick actions, and a large **"Munshi: talk to your bank"** button. Munshi auto-opens if the user enabled it in onboarding | P0 |
+| A2 | Transactions | A normal list, so judges see the same data Munshi reads aloud | P1 |
 | A3 | Sign-in | A passkey sign-in button. It can merge into A1 with a sheet | P1 |
 
-### B. Verbi (embedded; audio and touch first; a black screen by default)
+### B. Munshi (embedded; audio and touch first; a black screen by default)
 | # | Screen | Shows and does | States | Priority |
 |---|---|---|---|---|
 | B1 | **Onboarding** (one screen, steps) | 1. Welcome. 2. How should we speak private info (earphones / phone at ear / vibration only). 3. **Create passkey** (screen lock). 4. Add a guardian (phone number or QR pairing). 5. 20-second sound legend. Every step is spoken and skippable | step 1-5 | P0 (steps 1, 3, 4); P1 for the rest |
@@ -63,7 +63,7 @@ Priority:
 | D4 Scenario control | Reset the demo, seed accounts, toggle "new payee", show the ledger | P1 |
 
 ## How the screens connect (demo path)
-1. **Bill:** A1 Bank home → (Verbi button) → B2 Home → "pay my electricity bill" → B4 Camera (bill) → B3 Confirm → success receipt. D1 mirrors it the whole time.
+1. **Bill:** A1 Bank home → (Munshi button) → B2 Home → "pay my electricity bill" → B4 Camera (bill) → B3 Confirm → success receipt. D1 mirrors it the whole time.
 2. **Note and QR:** B2 → "what note is this?" → B4 (note). Then "scan to pay" → B4 (QR) → B3.
 3. **Scam:** B2 → "send fifty thousand to Bilal" → B5 Guard pause → **C1 Alert on phone 2** → guardian taps Block → B5 says "Blocked. Your guardian stopped this."
 4. **Attacks:** D3 buttons → results on D3 and D2. The voice attack stops at B3 because there's no hold and no passkey.
@@ -71,7 +71,7 @@ Priority:
 ## Count
 - **Build for the demo (P0): 8.** A1, B1, B2, B3, B4, B5, C1, and the D console (D1-D3).
 - **Full plan: 14 screens** plus the console.
-- Most Verbi "screens" are states of the same black surface, so visual design effort concentrates on **A1, B2, B3, B4, C1 and D**.
+- Most Munshi "screens" are states of the same black surface, so visual design effort concentrates on **A1, B2, B3, B4, C1 and D**.
 
 ## Real vs simulated (decided 2026-11-27)
 
@@ -99,4 +99,4 @@ Priority:
 | Scam detection on real SMS and voice notes | |
 
 - **Architecture:** a `BankAdapter` interface (getBalance, listTransactions, lookupBill, payBill, resolveQR, transfer). `MockBankAdapter` is used now. A partner bank or wallet adapter replaces it later.
-- **Pitch line:** "Sahulat Bank is our reference bank. Verbi is the product, a module any bank drops into its app. We simulate the ledger because, by law, only licensed institutions can move money. Everything else you just saw is real."
+- **Pitch line:** "Sahulat Bank is our reference bank. Munshi is the product, a module any bank drops into its app. We simulate the ledger because, by law, only licensed institutions can move money. Everything else you just saw is real."

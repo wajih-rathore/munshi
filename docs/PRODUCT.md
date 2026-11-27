@@ -18,7 +18,7 @@ Installed PWA on **Android Chrome**, portrait phone (390×844 baseline), plus a 
 
 ## Product Purpose
 
-"Verbi" (working name; rename in `src/config/app.ts`) is a voice-and-camera banking companion that **listens, sees and protects**. It lives inside a bank's app as a drop-in module; the demo bank is the fictional **Sahulat Bank**. Success: a blind or non-reading person checks a balance, pays a paper bill, identifies a note, pays a QR and survives a scam call without reading a word or handing anyone their PIN.
+"Munshi" (formerly the working name "Verbi"; set in `src/config/app.ts`) is a voice-and-camera banking companion that **listens, sees and protects**. It lives inside a bank's app as a drop-in module; the demo bank is the fictional **Sahulat Bank**. Success: a blind or non-reading person checks a balance, pays a paper bill, identifies a note, pays a QR and survives a scam call without reading a word or handing anyone their PIN.
 
 ## Positioning
 
@@ -28,8 +28,8 @@ Voice expresses intent and never authorises. Money moves only after a **hold on 
 
 | Surface | Where | Mode | Constraint |
 |---|---|---|---|
-| **Sahulat Bank** host app (A1 home, A2 transactions, A3 sign-in) | Phone 1 | Operate | Must read as an ordinary bank app in one second; Verbi is launched from it |
-| **Verbi** module (B1 onboarding … B10 helper) | Phone 1, full screen | Operate, **audio-first** | Every screen speaks itself; one primary action; no typing; names and amounts are speech only |
+| **Sahulat Bank** host app (A1 home, A2 transactions, A3 sign-in) | Phone 1 | Operate | Must read as an ordinary bank app in one second; Munshi is launched from it |
+| **Munshi** module (B1 onboarding … B10 helper) | Phone 1, full screen | Operate, **audio-first** | Every screen speaks itself; one primary action; no typing; names and amounts are speech only |
 | **Family Guard** guardian (C1 alert, C2 home) | Phone 2 | Operate | One decision under time pressure: Block is the easiest action |
 | **Presenter console** (D1–D4) | Laptop on a projector | Operate, **at projector scale** | Read from the back row; shows what a bystander sees, what she hears, what the bank received |
 
@@ -51,8 +51,8 @@ Voice expresses intent and never authorises. Money moves only after a **hold on 
 ## Brand Commitments
 
 - **Sahulat Bank** is a fictional demo bank: no real bank names, logos or banknote photos.
-- **Verbi is near-black**, with big touch targets and no flashing (architecture rule).
-- **Never icon-only**, never colour alone, never typing in Verbi.
+- **Munshi is near-black**, with big touch targets and no flashing (architecture rule).
+- **Never icon-only**, never colour alone, never typing in Munshi.
 - Team lead's taste (binding): clean, minimal, modern, beautiful; not cluttered; not the generic AI look; extremely accessible and usable by people who can't read.
 
 ## Anti-references
@@ -79,8 +79,8 @@ Voice expresses intent and never authorises. Money moves only after a **hold on 
 
 ## Accessibility & Inclusion
 
-- WCAG 2.2 AA everywhere; Verbi and console text 7:1 (AAA) or better.
-- Verbi: text 28 px minimum, targets 64 px minimum, the whole screen is the talk target.
+- WCAG 2.2 AA everywhere; Munshi and console text 7:1 (AAA) or better.
+- Munshi: text 28 px minimum, targets 64 px minimum, the whole screen is the talk target.
 - Zoom is never disabled; layouts reflow at 200% text.
 - `prefers-reduced-motion`, `prefers-contrast: more` and screen readers (TalkBack) are first-class.
 - Sounds and vibrations carry every state that colour or motion carries.
