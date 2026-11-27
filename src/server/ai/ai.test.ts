@@ -117,8 +117,19 @@ describe("GroqProvider (mocked fetch)", () => {
     stub(chat({ tool_calls: [{ function: { name: "set_intent", arguments: '{"type":"wire_all_money"}' } }] }));
     expect((await groq.parseIntent("x")).intent).toEqual({ type: "unknown", reason: "unclear" });
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    stub(500);
+    stub(500, 500);
     expect((await groq.parseIntent("what's my balance")).intent).toEqual({ type: "balance" });
+  });
+
+  it("retries once after a rate limit or server error, then gives up", async () => {
+    const ok = chat({ tool_calls: [{ function: { name: "set_intent", arguments: '{"type":"balance"}' } }] });
+    const fn = stub(429, ok);
+    expect((await groq.parseIntent("balance")).intent).toEqual({ type: "balance" });
+    expect(fn).toHaveBeenCalledTimes(2);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const twice = stub(503, 503, ok);
+    await groq.parseIntent("balance");
+    expect(twice).toHaveBeenCalledTimes(2);
   });
 
   it("transcribes with whisper via multipart form-data", async () => {

@@ -67,7 +67,7 @@ export class GroqProvider implements AiProvider {
 
   constructor(private readonly apiKey: string) {}
 
-  private async post<T>(path: string, body: FormData | object): Promise<T> {
+  private async post<T>(path: string, body: FormData | object, retry = true): Promise<T> {
     const isForm = body instanceof FormData;
     const res = await fetch(`${GROQ_BASE_URL}${path}`, {
       method: "POST",
@@ -75,6 +75,12 @@ export class GroqProvider implements AiProvider {
       body: isForm ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
     });
+    // The free plan rate-limits per minute and has brief 5xx blips: wait (Retry-After, capped at 3 s) and try once more.
+    if (retry && (res.status === 429 || res.status >= 500)) {
+      const wait = Math.min(Number(res.headers.get("retry-after")) || 1, 3);
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      return this.post<T>(path, body, false);
+    }
     if (!res.ok) throw new Error(`Groq ${path} answered ${res.status}`);
     return (await res.json()) as T;
   }
