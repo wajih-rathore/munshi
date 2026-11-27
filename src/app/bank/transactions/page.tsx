@@ -1,11 +1,11 @@
 // A2: transactions list, the same data Verbi reads aloud.
-import { en } from "@/lib/i18n/en";
+import type { Metadata } from "next";
+import { BANK_NAME } from "@/config/app";
+import { Transactions } from "@/bank/Transactions";
+import { enBank } from "@/lib/i18n/en-bank";
 
-export default function Transactions() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">{en.bank.transactions}</h1>
-      <p>{en.placeholder}</p>
-    </main>
-  );
+export const metadata: Metadata = { title: `${enBank.transactions} · ${BANK_NAME}` };
+
+export default function TransactionsPage() {
+  return <Transactions />;
 }
