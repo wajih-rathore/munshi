@@ -37,6 +37,7 @@ export class ApiError extends Error {
 
 const POLL_MS = 700; // docs/07: clients poll events every 700 ms
 const Verified = z.object({ verified: z.boolean() });
+const Frozen = z.object({ frozen: z.boolean() });
 
 const sleep = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -120,6 +121,12 @@ export function createApi(baseUrl = "/api", fetchImpl: typeof fetch = (...a) => 
       const options = await call(z.looseObject({ challenge: z.string() }), "/passkey/login/options", {});
       const response = await startAuthentication({ optionsJSON: options as unknown as PublicKeyCredentialRequestOptionsJSON });
       return (await call(Verified, "/passkey/login/verify", response)).verified;
+    },
+    freeze: async () => (await call(Frozen, "/account/freeze", {})).frozen,
+    async unfreeze() {
+      const { authOptions } = await call(z.object({ authOptions: z.looseObject({ challenge: z.string() }) }), "/account/unfreeze", {});
+      const assertion = await startAuthentication({ optionsJSON: authOptions as unknown as PublicKeyCredentialRequestOptionsJSON });
+      return (await call(Frozen, "/account/unfreeze", { assertion })).frozen;
     },
     resetDemo: async () => void (await call(z.unknown(), "/demo/reset", {})),
     redteam: (attack) => call(RedteamResultSchema, `/redteam/${attack}`, {}),

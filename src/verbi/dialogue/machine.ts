@@ -5,6 +5,7 @@ import { enDialogue as t } from "@/lib/i18n/en-dialogue";
 import { amountInWords, parseAmount } from "@/lib/money";
 import { matchPayee, type PayeeCandidate } from "@/lib/names";
 import type { PrepareBody, Prepared } from "@/verbi/client";
+import { spokenDate, spokenMonth } from "@/verbi/screens/camera/readback";
 import type { ApiCall, CameraResult, DialogueEvent, Effect, Flow, Say, State, Target } from "./types";
 
 type Step = { state: State; effects: Effect[] };
@@ -112,8 +113,9 @@ function handle(s: State, e: DialogueEvent): Step {
     case "prepared":
       return f.kind === "prepare" ? onPrepared(s, e.prepared) : same(s);
     case "scam_verdict":
-      if (waitingFor(f) !== "scam") return same(s);
-      return { state: { ...s, flow: NONE }, effects: [...cue(e.verdict.verdict === "ok" ? "understood" : "warning"), say(s, e.verdict.say)] };
+      if (f.kind !== "wait" || f.for !== "scam") return same(s);
+      // Kept for the Scam X-ray verdict screen; like "none", the next request starts fresh.
+      return { state: { ...s, flow: { kind: "verdict", quote: f.text ?? "", verdict: e.verdict } }, effects: [...cue(e.verdict.verdict === "ok" ? "understood" : "warning"), say(s, e.verdict.say)] };
     case "guardian": {
       if (f.kind !== "guardian" || f.prepared.paymentIntent.id !== e.intentId) return same(s);
       if (e.decision === "block") return done(s, "blocked", f.prepared, [...cue("failure"), say(s, t.guardianBlocked)]);
@@ -128,12 +130,17 @@ function handle(s: State, e: DialogueEvent): Step {
       return { state: { ...s, flow: { kind: "confirm", prepared: f.prepared } }, effects: [{ type: "timer_stop" }, say(s, t.holdToPay)] };
     }
     case "hold_complete":
+      if (f.kind === "unlock") return { state: { ...s, flow: { kind: "wait", for: "unfreeze" } }, effects: [api({ call: "unfreeze" })] };
       if (f.kind !== "confirm") return same(s);
       return { state: { ...s, flow: { kind: "signing", prepared: f.prepared } }, effects: [api({ call: "confirm", prepared: f.prepared })] };
+    case "account":
+      if (f.kind !== "wait" || (f.for !== "freeze" && f.for !== "unfreeze")) return same(s);
+      if (e.frozen) return { state: { ...s, frozen: true, flow: NONE }, effects: [...cue("locked"), say(s, t.frozenNow)] };
+      return { state: { ...s, frozen: false, flow: NONE, screen: "home" }, effects: [...cue("success"), say(s, t.unfrozen)] };
     case "confirmed": {
       if (f.kind !== "signing") return same(s);
       const { amount, payeeName } = f.prepared.paymentIntent;
-      if (!e.result.ok) return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.failed(e.result.reason ?? ""))]);
+      if (!e.result.ok) return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.failed(e.result.reason ?? ""))], e.result.reason);
       const receipt = e.result.txn ? [say(s, t.receipt(e.result.txn.id.replace(/[^a-z0-9]/gi, "").slice(-4)), true)] : [];
       return done(s, "paid", f.prepared, [...cue("success"), say(s, t.paid(amountInWords(amount), payeeName), true), ...receipt]);
     }
@@ -143,6 +150,8 @@ function handle(s: State, e: DialogueEvent): Step {
       if (f.kind === "signing") return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.confirmUnknown)]);
       if (f.kind === "guardian") return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.paymentError)]);
       if (f.kind === "parse") return { state: { ...s, flow: f.back }, effects: [...cue("failure"), say(s, t.error)] };
+      // Fingerprint cancelled or refused: stay on the thumbprint so she can try again (or say cancel).
+      if (f.kind === "wait" && f.for === "unfreeze") return { state: { ...s, flow: { kind: "unlock" } }, effects: [...cue("failure"), say(s, t.unfreezeFailed)] };
       return { state: { ...s, flow: NONE }, effects: [...cue("failure"), say(s, MONEY_FLOWS.has(f.kind) ? t.paymentError : t.error)] };
     case "camera_result":
       return f.kind === "camera" ? cameraResult(s, e.result) : same(s);
@@ -163,6 +172,8 @@ function handle(s: State, e: DialogueEvent): Step {
       return same({ ...s, onCall: e.onCall });
     case "set_privacy":
       return same({ ...s, privacy: e.privacy });
+    case "open":
+      return same({ ...s, screen: e.screen });
   }
 }
 
@@ -181,6 +192,10 @@ function heard(s: State, text: string): Step {
   const quick = quickIntent(text);
   if (quick === "next") return f.kind === "history" ? historyNext(s, f) : toServer(s, text);
   if (quick) return intent(s, quick);
+  // There is no "unfreeze" intent (docs/07): asking for it while frozen opens the thumbprint (B9 locked).
+  if (s.frozen && /\bun(freeze|lock)\b/i.test(text)) return { state: { ...s, screen: "unlock", flow: { kind: "unlock" } }, effects: cue("understood") };
+  // On Scam X-ray, what is heard is the message to check (a voice note played aloud): outside text, never a request.
+  if (s.screen === "scam_xray") return intent(s, { type: "check_message", text });
   switch (f.kind) {
     case "ask_amount": {
       const amount = parseAmount(text);
@@ -239,9 +254,9 @@ function intent(s0: State, i: Intent): Step {
     }
     case "check_message":
       if (!i.text) return { state: { ...s, screen: "scam_xray", flow: NONE }, effects: [say(s, t.pasteMessage)] };
-      return { state: { ...s, flow: { kind: "wait", for: "scam" } }, effects: [...cue("understood"), api({ call: "scam", text: i.text })] };
-    case "freeze":
-      return { state: { ...home, frozen: true, flow: NONE }, effects: [...cue("locked"), say(s, t.frozenNow)] };
+      return { state: { ...s, flow: { kind: "wait", for: "scam", text: i.text } }, effects: [...cue("understood"), api({ call: "scam", text: i.text })] };
+    case "freeze": // frozen only once the bank says so
+      return { state: { ...home, flow: { kind: "wait", for: "freeze" } }, effects: [...cue("understood"), api({ call: "freeze" })] };
   }
 }
 
@@ -255,8 +270,8 @@ function cancel(s: State): Step {
   return { state: { ...s, flow: NONE, screen: "home" }, effects: [...effects, say(s, line)] };
 }
 
-const done = (s: State, outcome: "paid" | "failed" | "cancelled" | "blocked", prepared: Prepared, effects: Effect[]): Step => ({
-  state: { ...s, flow: { kind: "done", outcome, prepared } },
+const done = (s: State, outcome: "paid" | "failed" | "cancelled" | "blocked", prepared: Prepared, effects: Effect[], reason?: string): Step => ({
+  state: { ...s, flow: { kind: "done", outcome, prepared, reason } },
   effects,
 });
 
@@ -372,7 +387,7 @@ function cameraResult(s: State, r: CameraResult): Step {
       return { state: s, effects: [...cue("success"), say(s, t.note(amountInWords(r.note)))] }; // stay: the next note can be scanned
     case "bill": {
       const { bill } = r;
-      const line = say(s, t.bill(bill.biller, bill.month, amountInWords(bill.amountDue), bill.dueDate), true);
+      const line = say(s, t.bill(bill.biller, spokenMonth(bill.month), amountInWords(bill.amountDue), spokenDate(bill.dueDate)), true);
       const next = prepare(s, { kind: "bill", bill: { biller: bill.biller, consumerNumber: bill.consumerNumber }, amount: bill.amountDue, onCall: s.onCall });
       return { state: next.state, effects: [line, ...next.effects] };
     }
@@ -384,7 +399,8 @@ function cameraResult(s: State, r: CameraResult): Step {
         const next = withAmount(s, { kind: "qr", qr }, qr.amount);
         return { state: next.state, effects: [line, ...next.effects] };
       }
-      return { state: { ...s, flow: { kind: "ask_amount", to: { kind: "qr", qr } } }, effects: [line, say(s, t.howMuchShop)] };
+      // The amount is asked by voice, so back to the talk surface (the camera has no talk target).
+      return { state: { ...s, screen: "home", flow: { kind: "ask_amount", to: { kind: "qr", qr } } }, effects: [line, say(s, t.howMuchShop)] };
     }
   }
 }

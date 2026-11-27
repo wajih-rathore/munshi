@@ -1,19 +1,12 @@
 "use client";
-// Placeholder for the audio-first surface (screens/, audio/, speech/, camera/, dialogue/ come next).
-import { en } from "@/lib/i18n/en";
+// The drop-in module: the bank mounts <Verbi /> full-screen and Verbi does the rest (src/verbi/app).
+import { VerbiApp } from "./app/VerbiApp";
 
 /** How Verbi reaches the host bank's API: the seam a partner bank replaces. */
 export type BankClient = { baseUrl: string };
 
 export type VerbiProps = { bankClient?: BankClient }; // default { baseUrl: "/api" }
 
-export function Verbi(props: VerbiProps) {
-  return (
-    <main
-      aria-label={en.verbi.surfaceLabel}
-      className="flex min-h-dvh flex-1 items-center justify-center bg-void text-chalk-dim"
-    >
-      <p>{en.verbi.holdToTalk}</p>
-    </main>
-  );
+export function Verbi({ bankClient }: VerbiProps) {
+  return <VerbiApp baseUrl={bankClient?.baseUrl} />;
 }

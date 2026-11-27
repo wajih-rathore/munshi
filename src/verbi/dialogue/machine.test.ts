@@ -330,11 +330,45 @@ describe("send money", () => {
 
   it("frozen account: no payment is prepared", () => {
     const r = run(PRIVATE, intent({ type: "freeze" }));
-    expect(r.said).toEqual([t.frozenNow]);
-    expect(cues(r.effects)).toEqual(["locked"]);
-    const s = run(r.s, ...send("Ali Khan", 5000));
+    expect(r.apis).toEqual([{ type: "api", call: "freeze" }]);
+    expect(r.s.frozen).toBe(false); // not until the bank confirms
+    const f = run(r.s, { type: "account", frozen: true });
+    expect(f.said).toEqual([t.frozenNow]);
+    expect(cues(f.effects)).toEqual(["locked"]);
+    const s = run(f.s, ...send("Ali Khan", 5000));
     expect(s.said).toEqual([t.frozen]);
     expect(s.apis.some((x) => x.call === "payees" || x.call === "prepare")).toBe(false);
+  });
+
+  it("unfreeze: asking opens the thumbprint, the passkey unfreezes; a failed fingerprint stays locked", () => {
+    const frozen = { ...PRIVATE, frozen: true };
+    expect(run(frozen, heard("unfreeze my account")).s).toMatchObject({ screen: "unlock", flow: { kind: "unlock" } });
+    expect(run(PRIVATE, heard("unfreeze my account")).apis).toEqual([{ type: "api", call: "intent", text: "unfreeze my account", onCall: false }]);
+    const r = run(frozen, heard("unfreeze"), { type: "hold_complete" });
+    expect(r.apis).toEqual([{ type: "api", call: "unfreeze" }]);
+    const failed = run(r.s, { type: "api_error", call: "unfreeze" });
+    expect(failed.s).toMatchObject({ screen: "unlock", frozen: true, flow: { kind: "unlock" } });
+    expect(failed.said).toEqual([t.unfreezeFailed]);
+    const ok = run(failed.s, { type: "hold_complete" }, { type: "account", frozen: false });
+    expect(ok.s).toMatchObject({ screen: "home", frozen: false, flow: { kind: "none" } });
+    expect(ok.said).toEqual([t.unfrozen]);
+    expect(run(frozen, heard("unfreeze"), heard("cancel")).s).toMatchObject({ screen: "home", frozen: true });
+  });
+});
+
+describe("screens opened by touch", () => {
+  it("swipe opens the menu and the menu opens settings; dismiss goes home", () => {
+    const menu = run(PRIVATE, { type: "open", screen: "menu" });
+    expect(menu.s.screen).toBe("menu");
+    expect(menu.effects).toEqual([{ type: "navigate", screen: "menu" }]);
+    const settings = run(menu.s, { type: "open", screen: "settings" }, { type: "dismiss" });
+    expect(settings.s.screen).toBe("home");
+  });
+
+  it("on Scam X-ray, what is heard is checked as a message, never run as a request", () => {
+    const r = run({ ...PRIVATE, screen: "scam_xray" }, heard("send 50000 to bilal"));
+    expect(r.apis).toEqual([{ type: "api", call: "scam", text: "send 50000 to bilal" }]);
+    expect(run({ ...PRIVATE, screen: "scam_xray" }, heard("cancel")).s.screen).toBe("home");
   });
 });
 
@@ -354,6 +388,11 @@ describe("camera", () => {
     expect(navs(r.effects)).toEqual(["confirm"]);
   });
 
+  it("says the bill's month and due date as a person would", () => {
+    const r = run(PRIVATE, intent({ type: "pay_bill" }), { type: "camera_result", result: { mode: "bill", bill: { ...bill, month: "2026-11", dueDate: "2026-12-18" } } });
+    expect(r.said).toContain(t.bill("LESCO", "November 2026", words(3450), "18 December 2026"));
+  });
+
   it("note: says the value and keeps the camera open", () => {
     const r = run(PRIVATE, intent({ type: "scan", mode: "note" }), { type: "camera_result", result: { mode: "note", note: 5000 } });
     expect(r.said).toEqual([t.scanNote, t.note(words(5000))]);
@@ -371,6 +410,7 @@ describe("camera", () => {
     const qr = { kind: "p2p" as const, payeeName: "Ali Khan", valid: true, raw: "0002" };
     let r = run(PRIVATE, intent({ type: "scan", mode: "qr" }), { type: "camera_result", result: { mode: "qr", qr } });
     expect(r.said.at(-1)).toBe(t.howMuchShop);
+    expect(r.s.screen).toBe("home"); // asked by voice: the camera has no talk target
     r = run(r.s, heard("700"));
     expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "qr", qr: "0002", amount: 700, onCall: false } }]);
 
@@ -395,6 +435,13 @@ describe("other intents", () => {
     r = run(r.s, { type: "scam_verdict", verdict: { verdict: "scam", reasons: ["prize"], say: "This looks like a fake BISP message." } });
     expect(cues(r.effects)).toContain("warning");
     expect(r.said).toEqual(["This looks like a fake BISP message."]);
+    expect(r.s.flow).toMatchObject({ kind: "verdict", quote: "You won a BISP prize", verdict: { verdict: "scam" } });
+  });
+
+  it("a failed payment keeps the bank's reason for the screen", () => {
+    const r = run(PRIVATE, ...send("Ali Khan", 5000), { type: "prepared", prepared: prepared("low") }, { type: "hold_complete" });
+    const f = run(r.s, { type: "confirmed", result: { ok: false, reason: "There is not enough money." } });
+    expect(f.s.flow).toMatchObject({ kind: "done", outcome: "failed", reason: "There is not enough money." });
   });
 
   it("check_message without text opens Scam X-ray", () => {

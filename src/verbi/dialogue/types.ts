@@ -17,7 +17,17 @@ export type Phase = "idle" | "listening" | "thinking" | "speaking";
 /** private = earphones or phone at ear; quiet = tones only; open = speaker by choice. null = not chosen yet. */
 export type PrivacyMode = "private" | "quiet" | "open";
 export type ScanMode = "bill" | "note" | "qr";
-export type Screen = "home" | "menu" | "confirm" | "guard_pause" | "scam_xray" | "amount_picker" | `camera_${ScanMode}`;
+/** unlock = frozen account, thumbprint to unfreeze (B9 "locked"). */
+export type Screen =
+  | "home"
+  | "menu"
+  | "settings"
+  | "confirm"
+  | "guard_pause"
+  | "scam_xray"
+  | "amount_picker"
+  | "unlock"
+  | `camera_${ScanMode}`;
 
 export type ApiCall =
   | { call: "intent"; text: string; onCall: boolean }
@@ -27,7 +37,9 @@ export type ApiCall =
   | { call: "prepare"; body: PrepareBody }
   | { call: "confirm"; prepared: Prepared }
   | { call: "scam"; text: string }
-  | { call: "guardian"; intentId: string };
+  | { call: "guardian"; intentId: string }
+  | { call: "freeze" }
+  | { call: "unfreeze" }; // signs with the passkey
 
 /** `sensitive` = contains private values and was allowed by the privacy mode (route it to the private channel). */
 export type Say = { type: "say"; text: string; sensitive: boolean };
@@ -62,7 +74,9 @@ export type DialogueEvent =
   | { type: "dismiss" } // leave the current screen (closes camera, receipt)
   | { type: "set_on_call"; onCall: boolean }
   | { type: "set_privacy"; privacy: PrivacyMode }
+  | { type: "open"; screen: "menu" | "settings" } // swipe to the menu, or the menu's Settings tile
   // api results (dispatched by the runtime)
+  | { type: "account"; frozen: boolean } // freeze / unfreeze answered
   | { type: "understood"; result: IntentResult }
   | { type: "summary"; summary: AccountSummary }
   | { type: "history"; txns: Txn[]; now: number }
@@ -80,7 +94,9 @@ export type Target = { kind: "transfer"; payee: Payee } | { kind: "qr"; qr: QrIn
 export type Flow =
   | { kind: "none" }
   | { kind: "parse"; back: Flow } // utterance is with the intent parser; `back` = what it interrupted
-  | { kind: "wait"; for: "summary" | "history" | "scam" }
+  | { kind: "wait"; for: "summary" | "history" | "scam" | "freeze" | "unfreeze"; text?: string } // text: the message being checked
+  | { kind: "verdict"; quote: string; verdict: ScamVerdict } // Scam X-ray answered
+  | { kind: "unlock" } // frozen: waiting for the thumbprint that unfreezes
   | { kind: "resolve"; name: string; amount: number } // waiting for payees
   | { kind: "ask_payee"; amount: number; pool: Payee[] } // pool = everyone (open question) or the close matches
   | { kind: "ask_amount"; to: Target }
@@ -90,7 +106,7 @@ export type Flow =
   | { kind: "guardian"; prepared: Prepared }
   | { kind: "confirm"; prepared: Prepared }
   | { kind: "signing"; prepared: Prepared }
-  | { kind: "done"; outcome: "paid" | "failed" | "cancelled" | "blocked"; prepared?: Prepared }
+  | { kind: "done"; outcome: "paid" | "failed" | "cancelled" | "blocked"; prepared?: Prepared; reason?: string } // reason: the bank's, when failed
   | { kind: "history"; items: Txn[]; index: number; now: number };
 
 export type State = {

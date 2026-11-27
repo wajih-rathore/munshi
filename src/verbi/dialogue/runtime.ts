@@ -84,6 +84,10 @@ export function createDialogue(api: VerbiApi, onEffect: (e: Effect) => void, opt
         guardian?.abort();
         guardian = new AbortController();
         return { type: "guardian", intentId: fx.intentId, decision: await api.waitForGuardian(fx.intentId, guardian.signal) };
+      case "freeze":
+        return { type: "account", frozen: await api.freeze() };
+      case "unfreeze":
+        return { type: "account", frozen: await api.unfreeze() };
     }
   }
 

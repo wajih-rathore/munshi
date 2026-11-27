@@ -43,6 +43,10 @@ export interface VerbiApi {
   waitForGuardian(intentId: string, signal: AbortSignal): Promise<GuardianDecision>;
   enrolPasskey(): Promise<boolean>;
   signIn(): Promise<boolean>;
+  /** Stops every payment now (no passkey needed: freezing is always safe). Resolves with the new frozen flag. */
+  freeze(): Promise<boolean>;
+  /** Needs the passkey; rejects when the fingerprint is cancelled or not accepted. Resolves with the new frozen flag. */
+  unfreeze(): Promise<boolean>;
   resetDemo(): Promise<void>;
   redteam(attack: RedteamAttack): Promise<{ blocked: boolean; reason: string }>;
 }
