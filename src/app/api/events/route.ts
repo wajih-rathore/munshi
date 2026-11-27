@@ -1,6 +1,7 @@
 // GET /api/events?since=<id>&channel=<c>: polled every 700 ms. POST: the Verbi client posts mirror captions.
 import { z } from "zod";
-import { notImplemented, readJson, readQuery } from "@/server/http";
+import { appendEvent, listEvents } from "@/server/events";
+import { readJson, readQuery } from "@/server/http";
 
 const Channel = z.enum(["mirror", "guardian", "bank", "redteam"]);
 
@@ -13,17 +14,17 @@ const Query = z.object({
 const Body = z.object({
   channel: z.literal("mirror"),
   type: z.string().min(1).max(64),
-  payload: z.unknown(),
+  payload: z.unknown().refine((p) => (JSON.stringify(p) ?? "").length <= 4000, "payload too large"),
 });
 
 export async function GET(req: Request) {
   const query = readQuery(req, Query);
   if (query instanceof Response) return query;
-  return notImplemented();
+  return Response.json(await listEvents(query.since, query.channel));
 }
 
 export async function POST(req: Request) {
   const body = await readJson(req, Body);
   if (body instanceof Response) return body;
-  return notImplemented();
+  return Response.json({ event: await appendEvent("mirror", body.type, body.payload) }, { status: 201 });
 }

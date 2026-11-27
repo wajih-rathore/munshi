@@ -1,0 +1,94 @@
+// POST /api/intent core: provider parse -> zod -> deterministic resolution (names.ts, money.ts) -> spoken reply or a question.
+// Ambiguity produces a question ("Did you mean Ali Khan or Ali Raza?"), never a guess.
+import type { Intent, Txn } from "@/lib/contracts";
+import { en } from "@/lib/i18n/en-server";
+import { amountInWords, parseAmount } from "@/lib/money";
+import { getBank } from "@/server/bank/adapter";
+import { pkDay } from "@/server/bank/mock-bank";
+import { findScamPhrases } from "@/server/guard/scam-rules";
+import { resolveName, SCAM_PHRASES_KEY } from "@/server/payments";
+import { getStore } from "@/server/store/store";
+import { toIntent } from "./intent-schema";
+import { getAi, type IntentContext, type IntentResult } from "./provider";
+
+type SendMoney = Extract<Intent, { type: "send_money" }>;
+
+const YES = /^(yes|yeah|yep|haan|ji|correct|right|that one)\b/i;
+const SCAM_MEMORY_SECONDS = 600;
+
+export async function understand(text: string, context: IntentContext = {}): Promise<IntentResult> {
+  const parsed = toIntent((await getAi().parseIntent(text, context)).intent); // provider output is untrusted
+  const pending = context.pending?.type === "send_money" ? context.pending : undefined;
+  // Anything the parser recognises (cancel, a new command...) replaces the question; otherwise it is the answer to it.
+  const answered = Boolean(pending && parsed.type === "unknown");
+  const intent = answered ? fill(pending!, text, context.candidates) : parsed;
+  if (intent.type === "send_money") await rememberScamPhrases(text);
+  return answer(intent, context.candidates, answered);
+}
+
+/**
+ * Scam phrases in her own payment request ("the bank officer said send it urgently") are a risk input for prepare.
+ * Only the matched phrases are kept, never the words; a message she asks us to check is someone else's text.
+ */
+async function rememberScamPhrases(text: string) {
+  const phrases = findScamPhrases(text);
+  if (phrases.length) await getStore().set(SCAM_PHRASES_KEY, phrases, { ttlSeconds: SCAM_MEMORY_SECONDS });
+}
+
+/** The user answered our question: a name (from the offered candidates) or an amount. */
+function fill(pending: SendMoney, text: string, candidates?: string[]): SendMoney {
+  if (candidates?.length || !pending.payee) {
+    return { ...pending, payee: candidates?.length === 1 && YES.test(text.trim()) ? candidates[0] : text.trim() };
+  }
+  return { ...pending, amount: parseAmount(text.replace(/\b(rupees?|rs\.?|pkr)\b/gi, " ").trim()) ?? 0 };
+}
+
+/** `offered`: names from our last question; `answered`: the text was the answer to it (only those names are in play). */
+async function answer(intent: Intent, offered: string[] = [], answered = false): Promise<IntentResult> {
+  switch (intent.type) {
+    case "send_money":
+      return sendMoney(intent, offered, answered);
+    case "balance":
+      return { intent, say: en.intent.balance(amountInWords((await getBank().getSummary()).balance)) };
+    case "history": {
+      const txns = await getBank().listTransactions({ count: intent.count ?? (intent.day ? 10 : 3), day: intent.day, payee: intent.payee });
+      return { intent, say: txns.length ? txns.map(sayTxn).join(" ") : en.intent.noHistory };
+    }
+    case "check_message":
+      return intent.text ? { intent, say: (await getAi().checkScam(intent.text)).say } : { intent };
+    case "help":
+      return { intent, say: en.intent.help };
+    case "unknown":
+      return { intent, clarify: en.intent.didntCatch };
+    default:
+      return { intent };
+  }
+}
+
+async function sendMoney(intent: SendMoney, offered: string[], answered: boolean): Promise<IntentResult> {
+  const said = intent.payee.trim();
+  if (!said) return { intent, clarify: en.intent.whoTo };
+  const payees = await getBank().listPayees();
+  const offeredPayees = payees.filter((p) => offered.includes(p.nickname));
+  // Answering "Bilal or Bilal Ahmed?" with exactly "Bilal" must pick Bilal, even though the names stay close.
+  const exact = offeredPayees.find((p) => p.nickname.toLowerCase() === said.toLowerCase());
+  const found = exact ? { payee: exact } : resolveName(said, answered && offeredPayees.length ? offeredPayees : payees);
+  if ("candidates" in found) {
+    if (!found.candidates.length) return { intent: { ...intent, payee: "" }, clarify: `${en.payment.noPayee(said)} ${en.intent.whoTo}` };
+    const names = found.candidates.map((p) => p.nickname);
+    return { intent, clarify: en.payment.which(names), candidates: names };
+  }
+  const resolved = { ...intent, payee: found.payee.nickname };
+  if (!intent.amount) return { intent: resolved, payeeId: found.payee.id, clarify: en.intent.howMuch(found.payee.nickname) };
+  return { intent: resolved, payeeId: found.payee.id };
+}
+
+function sayTxn(t: Txn): string {
+  const days = Math.round((Date.parse(pkDay(Date.now())) - Date.parse(pkDay(Date.parse(t.ts)))) / 86_400_000);
+  const when = days === 0 ? en.intent.today : days === 1 ? en.intent.yesterday : en.intent.daysAgo(days);
+  const amount = amountInWords(t.amount);
+  const line = t.direction === "out" ? en.intent.sent(amount, t.counterparty, when) : en.intent.received(amount, t.counterparty, when);
+  // Outside text is data: memos are quoted, and instruction-like ones get a warning.
+  const memo = t.memo ? ` ${en.intent.memo(t.memo)}${t.flaggedMemo ? ` ${en.intent.memoWarning}` : ""}` : "";
+  return line + memo;
+}

@@ -1,6 +1,6 @@
 // GET /api/bank/payees: saved payees (BankAdapter.listPayees).
-import { notImplemented } from "@/server/http";
+import { getBank } from "@/server/bank/adapter";
 
 export async function GET() {
-  return notImplemented();
+  return Response.json(await getBank().listPayees());
 }

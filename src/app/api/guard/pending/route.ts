@@ -1,6 +1,6 @@
 // GET /api/guard/pending: payment intents awaiting the guardian (Family Guard, C1).
-import { notImplemented } from "@/server/http";
+import { pendingForGuardian } from "@/server/payments";
 
 export async function GET() {
-  return notImplemented();
+  return Response.json(await pendingForGuardian());
 }
