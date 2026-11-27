@@ -48,7 +48,7 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode) {
   }
 
   const user = (text: string) => mirror("caption", { speaker: "user", text: clip(text) });
-  const rec = pickRecogniser((audio) => api.stt(audio));
+  const rec = pickRecogniser((audio, lang) => api.stt(audio, lang));
   const recogniser: Recogniser | undefined = rec
     ? {
         ...rec,

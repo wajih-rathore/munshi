@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { currentLang } from "@/lib/i18n/lang";
 import { createWebSpeech, isWebSpeechSupported } from "./webspeech";
+
+vi.mock("@/lib/i18n/lang", () => ({ currentLang: vi.fn(() => "en") })); // the language without FLAGS.urdu
 
 class FakeRecognition {
   static last: FakeRecognition;
@@ -46,6 +49,18 @@ describe("webspeech", () => {
     expect(h.onInterim).toHaveBeenLastCalledWith("send five thousand to Ali");
     rec.stop();
     expect(h.onFinal).toHaveBeenCalledExactlyOnceWith("send five thousand to Ali");
+  });
+
+  it("listens in ur-PK when the app is in Urdu, checked at each press", () => {
+    vi.stubGlobal("SpeechRecognition", FakeRecognition);
+    const rec = createWebSpeech()!;
+    vi.mocked(currentLang).mockReturnValueOnce("ur");
+    rec.start(handlers());
+    expect(FakeRecognition.last.lang).toBe("ur-PK");
+    rec.start(handlers());
+    expect(FakeRecognition.last.lang).toBe("en-IN");
+    createWebSpeech("en-US")!.start(handlers()); // an explicit language wins
+    expect(FakeRecognition.last.lang).toBe("en-US");
   });
 
   it("no speech is reported once", () => {

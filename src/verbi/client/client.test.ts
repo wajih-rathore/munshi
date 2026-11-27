@@ -29,6 +29,12 @@ describe("http client", () => {
     for (const [, init] of f.mock.calls) expect(init?.headers).toMatchObject({ "x-verbi-client": "1" });
   });
 
+  it("stt posts the audio with the language, for Whisper", async () => {
+    const f = fetchOnce(json({ text: "علی کو پانچ ہزار بھیج دو" }));
+    expect(await createApi("/api", f).stt(new Blob(["x"], { type: "audio/webm" }), "ur")).toBe("علی کو پانچ ہزار بھیج دو");
+    expect(f.mock.calls[0][0]).toBe("/api/stt?lang=ur");
+  });
+
   it("rejects a response that does not match the contract", async () => {
     await expect(createApi("/api", fetchOnce(json({ balance: "lots" }))).summary()).rejects.toThrow();
   });

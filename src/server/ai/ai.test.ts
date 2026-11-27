@@ -142,6 +142,23 @@ describe("GroqProvider (mocked fetch)", () => {
     const form = body as FormData;
     expect(form.get("model")).toBe("whisper-large-v3-turbo");
     expect((form.get("file") as File).name).toBe("audio.webm");
+    expect(form.get("language")).toBeNull(); // English: Whisper detects it
+  });
+
+  it("tells Whisper the language when the app is in Urdu", async () => {
+    const fn = stub({ text: "علی خان کو پانچ ہزار بھیج دو" });
+    expect((await groq.transcribe(new Blob([new Uint8Array([1])], { type: "audio/webm" }), "ur")).text).toBe("علی خان کو پانچ ہزار بھیج دو");
+    expect((call(fn).body as FormData).get("language")).toBe("ur");
+  });
+
+  it("the intent prompt takes Urdu and Roman Urdu, and keeps names and amounts as spoken", async () => {
+    const fn = stub(chat({ tool_calls: [{ function: { name: "set_intent", arguments: '{"type":"balance"}' } }] }));
+    await groq.parseIntent("mera balance kitna hai");
+    const { body } = call(fn);
+    expect(body.messages[0].content).toMatch(/Urdu script.*Roman Urdu/);
+    expect(body.messages[0].content).toContain("Copy names and amounts exactly as spoken, in the script they were spoken in");
+    expect(body.tools[0].function.parameters.properties.amount.description).toContain("paanch hazaar");
+    expect(body.messages[1].content).toContain("<<<mera balance kitna hai>>>");
   });
 
   it("reads a bill with the vision model in JSON mode and validates it", async () => {

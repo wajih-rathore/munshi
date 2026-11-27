@@ -1,5 +1,6 @@
 // Web Speech API recogniser (Chrome/Android: webkitSpeechRecognition). Audio goes to the browser's own service,
 // never to our server. TS's DOM lib has no SpeechRecognition constructor type, so the small shape we use is declared here.
+import { currentLang } from "@/lib/i18n/lang";
 import type { Recogniser, SpeechError } from "./index";
 
 type ResultList = ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
@@ -36,8 +37,11 @@ const ERRORS: Record<string, SpeechError | "no_speech"> = {
   "language-not-supported": "unsupported",
 };
 
-/** Null when the browser has no Web Speech recogniser. Default language en-IN (closest to Pakistani English). */
-export function createWebSpeech(lang = "en-IN"): Recogniser | null {
+/**
+ * Null when the browser has no Web Speech recogniser. Without `lang`: ur-PK when the app is in Urdu, else en-IN
+ * (closest to Pakistani English), read at each press so a language switch applies at once.
+ */
+export function createWebSpeech(lang?: string): Recogniser | null {
   const Ctor = nativeCtor();
   if (!Ctor) return null;
   let current: { rec: NativeRecognition; settled: boolean } | null = null;
@@ -60,7 +64,7 @@ export function createWebSpeech(lang = "en-IN"): Recogniser | null {
         fn();
       };
       let heard = "";
-      rec.lang = lang;
+      rec.lang = lang ?? (currentLang() === "ur" ? "ur-PK" : "en-IN");
       rec.continuous = true; // keep listening while the finger is down
       rec.interimResults = true;
       rec.maxAlternatives = 1;
