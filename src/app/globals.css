@@ -318,6 +318,11 @@
     outline: var(--ring) solid var(--focus);
     outline-offset: var(--ring);
   }
+  /* Screens move focus to their heading in code; Chrome counts that as :focus-visible and boxes the whole heading.
+     tabindex -1 is never reached by keyboard, so it never needs the ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
   button:disabled,
   [aria-disabled="true"] {
     cursor: not-allowed;

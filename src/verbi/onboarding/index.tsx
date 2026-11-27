@@ -23,7 +23,7 @@ export function VerbiOnboarding({ onDone }: { onDone: () => void }) {
   }, []);
 
   const apply = (action: VerbiAction) => {
-    const next = advance(view, action);
+    const next = advance(view, action, hasPasskey());
     if (next === "done") onDone();
     else setView(next);
   };

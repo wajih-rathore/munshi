@@ -31,6 +31,13 @@ describe("onboarding flow", () => {
     expect(advance(START, { type: "skip" })).toBe("done");
   });
 
+  it("skip goes to the passkey step when no passkey is registered, to done when one is", () => {
+    expect(advance(START, { type: "skip" }, false)).toMatchObject({ step: "passkey", status: "idle" });
+    expect(advance({ screen: "onboarding", step: "listen" }, { type: "skip" }, false)).toMatchObject({ step: "passkey" });
+    expect(advance(START, { type: "skip" }, true)).toBe("done");
+    expect(advance({ screen: "onboarding", step: "passkey", status: "idle" }, { type: "skip" }, false)).toBe("done");
+  });
+
   it("ignores actions that mean nothing on a step", () => {
     expect(advance(START, { type: "repeat" })).toBe(START);
   });

@@ -53,7 +53,7 @@ describe("payment flow", () => {
     const { status, body } = await prepareTransfer("ali-khan", 5000);
     expect(status).toBe(200);
     expect(body.paymentIntent).toMatchObject({ payeeName: "Ali Khan", amount: 5000, currency: "PKR", status: "pending" });
-    expect(body.paymentIntent.readBack).toBe("Send 5000 rupees to Ali Khan. Account name ALI KHAN, ending 4 5 2 1.");
+    expect(body.paymentIntent.readBack).toBe("Send 5000 rupees to Ali Khan. Account name Ali Khan, ending 4 5 2 1.");
     expect(body.authOptions.allowCredentials.map((c: { id: string }) => c.id)).toEqual([device.credential.id]);
 
     const done = await confirmWith(body.paymentIntent.id, device.sign(body.authOptions.challenge, rp));
@@ -75,7 +75,7 @@ describe("payment flow", () => {
 
   it("warns when the account title doesn't match the name she said", async () => {
     const { body } = await prepareTransfer("bilal", 1000);
-    expect(body.paymentIntent.readBack).toContain("Careful: the name on this account is MUHAMMAD BILAL TRADERS, not Bilal.");
+    expect(body.paymentIntent.readBack).toContain("Careful: the name on this account is Muhammad Bilal Traders, not Bilal.");
   });
 
   it("tamper: an approval signed for Rs 5,000 can't execute a Rs 50,000 intent", async () => {
