@@ -3,7 +3,7 @@ import { enOnboarding } from "@/lib/i18n/en-onboarding";
 import type { Prefs } from "@/verbi/app/prefs";
 import type { AudioRoute, OnboardingView, Privacy, VerbiAction } from "@/verbi/screens/view";
 
-export const START: OnboardingView = { screen: "onboarding", step: "welcome" };
+export const START: OnboardingView = { screen: "onboarding", step: "language" };
 
 const PRIVACY: Record<AudioRoute, Privacy> = { earphones: "private", phone: "private", vibration: "quiet", speaker: "open" };
 
@@ -15,8 +15,10 @@ const CODE: OnboardingView = { screen: "onboarding", step: "guardian", pairing: 
 /** The next view for an action, "done" when the walkthrough ends, or the same view when the action means nothing here. */
 export function advance(view: OnboardingView, action: VerbiAction, passkeyRegistered = true): OnboardingView | "done" {
   // Skipping before the passkey step must not leave the device without one: payments fail with "No passkeys available".
-  if (action.type === "skip") return !passkeyRegistered && (view.step === "welcome" || view.step === "listen") ? PASSKEY : "done";
+  if (action.type === "skip") return !passkeyRegistered && (view.step === "language" || view.step === "welcome" || view.step === "listen") ? PASSKEY : "done";
   switch (view.step) {
+    case "language":
+      return action.type === "set_lang" ? { screen: "onboarding", step: "welcome" } : view;
     case "welcome":
       return action.type === "next" ? { screen: "onboarding", step: "listen" } : view;
     case "listen":

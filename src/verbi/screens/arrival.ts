@@ -1,20 +1,20 @@
 // What a screen says when it opens, and its title (for focus and document.title). Never a payee name or
 // amount: titles reach the DOM, and the engine speaks private details itself through the private channel.
 import { APP_NAME } from "@/config/app";
-import { en } from "@/lib/i18n/en";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t, strings } from "@/lib/i18n/live";
 import type { ConfirmView, VerbiContext, VerbiView } from "./view";
 
-export const CONFIRM_TITLE: Record<ConfirmView["state"], string> = {
-  readback: t.confirm.title,
-  ready: t.confirm.title,
-  signing: t.confirm.title,
-  mismatch: t.confirm.mismatch,
-  cooldown: t.confirm.cooldown,
-  success: t.confirm.sent,
-  failed: t.confirm.notSent,
-  cancelled: t.confirm.cancelled,
-};
+export const confirmTitle = (state: ConfirmView["state"]): string =>
+  ({
+    readback: t.confirm.title,
+    ready: t.confirm.title,
+    signing: t.confirm.title,
+    mismatch: t.confirm.mismatch,
+    cooldown: t.confirm.cooldown,
+    success: t.confirm.sent,
+    failed: t.confirm.notSent,
+    cancelled: t.confirm.cancelled,
+  })[state];
 
 /** `key` changes when the screen (or its stage) changes: that is when to move focus and speak `say`. */
 export type Arrival = { key: string; title: string; say: string | null };
@@ -40,7 +40,7 @@ export function arrival(view: VerbiView, ctx: VerbiContext): Arrival {
     case "confirm": {
       // read-back, receipt and failure reason are the engine's to speak (they carry the private details)
       const say: Partial<Record<ConfirmView["state"], string>> = t.confirm.arrive;
-      return { key: `confirm:${view.state}`, title: CONFIRM_TITLE[view.state], say: say[view.state] ?? null };
+      return { key: `confirm:${view.state}`, title: confirmTitle(view.state), say: say[view.state] ?? null };
     }
     case "guard": {
       const g = t.guard;
@@ -57,7 +57,7 @@ export function arrival(view: VerbiView, ctx: VerbiContext): Arrival {
     case "settings":
       return { key: "settings", title: t.settings.title, say: t.settings.arrive };
     case "frozen":
-      return { key: `frozen:${view.kind}`, title: view.kind === "locked" ? t.frozen.locked : en.status.frozen, say: t.frozen.arrive[view.kind] };
+      return { key: `frozen:${view.kind}`, title: view.kind === "locked" ? t.frozen.locked : strings.status.frozen, say: t.frozen.arrive[view.kind] };
     case "amount":
       return { key: "amount", title: t.amount.title, say: t.amount.arrive };
   }

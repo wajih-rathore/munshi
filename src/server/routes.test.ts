@@ -12,6 +12,8 @@ import * as redteam from "@/app/api/redteam/[attack]/route";
 import * as scam from "@/app/api/scam/check/route";
 import * as stt from "@/app/api/stt/route";
 import * as vision from "@/app/api/vision/route";
+import { urServer } from "@/lib/i18n/ur-server";
+import { amountInWordsUr } from "@/lib/money";
 import { SCAM_PHRASES_KEY } from "@/server/payments";
 import { getStore } from "@/server/store/store";
 import { call, get, post } from "@/server/testing/http";
@@ -33,6 +35,12 @@ const say = (text: string, context?: object) => call(intent.POST(post("/api/inte
 describe("POST /api/intent", () => {
   it("speaks the balance", async () => {
     expect((await say("what's my balance")).body).toEqual({ intent: { type: "balance" }, say: "Your balance is 84350 rupees." });
+  });
+
+  it("answers in Urdu when asked to, with Urdu amount words", async () => {
+    const ur = (text: string) => call(intent.POST(post("/api/intent", { text, lang: "ur" })));
+    expect((await ur("what's my balance")).body).toEqual({ intent: { type: "balance" }, say: urServer.intent.balance(amountInWordsUr(84350)) });
+    expect((await ur("send 5000 to ali")).body).toMatchObject({ clarify: urServer.payment.which(["Ali Khan", "Ali Raza"]) });
   });
 
   it("asks instead of guessing between similar names, then resolves the answer", async () => {
@@ -101,6 +109,12 @@ describe("POST /api/payments/prepare (refusals)", () => {
     expect(await prep({ kind: "transfer", payeeId: "Ali Khan", amount: 500 })).toMatchObject({ status: 200, body: { paymentIntent: { payeeId: "ali-khan" } } });
     expect(await prep({ kind: "transfer", payeeId: "Zainab", amount: 500 })).toMatchObject({ status: 404 });
     expect((await prep({ kind: "transfer", payeeId: "ali-khan", amount: -5 })).status).toBe(400);
+  });
+
+  it("reads the payment back in Urdu when asked to", async () => {
+    const { body } = await prep({ kind: "transfer", payeeId: "ali-khan", amount: 5000, lang: "ur" });
+    expect(body.paymentIntent.readBack).toMatch(new RegExp(`^Ali Khan کو ${amountInWordsUr(5000)} بھیجیں۔ اکاؤنٹ کا نام .*، آخری نمبر( \\d){4}۔$`));
+    expect((await prep({ kind: "transfer", payeeId: "ali-khan", amount: 5000, lang: "fr" })).status).toBe(400);
   });
 
   it("QR: refuses invalid codes, uses a fixed amount, asks when there is none", async () => {

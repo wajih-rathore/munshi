@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ClipboardPaste, Mic, Quote, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { ACTIONS, Button, IconLabel, SpeakOnTouch } from "@/ui";
 import { speak } from "@/verbi/audio/tts";
 import { Strip } from "./Home";

@@ -1,16 +1,10 @@
 "use client";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
-import { en } from "@/lib/i18n/en";
+import { strings } from "@/lib/i18n/live";
 import { playEarcon, startHoldTone } from "@/verbi/audio/earcons";
 import { haptic, stopHaptics } from "@/verbi/audio/haptics";
-import { HOLD_IDLE, HOLD_MS, holdReducer, type HoldEvent, type HoldPhase, type HoldState } from "./hold";
+import { HOLD_IDLE, HOLD_MS, holdReducer, type HoldEvent, type HoldState } from "./hold";
 import { ThumbprintGlyph } from "./ThumbprintGlyph";
-
-const LABEL: Record<Exclude<HoldPhase, "idle">, string> = {
-  holding: en.thumbprint.holding,
-  armed: en.thumbprint.armed,
-  done: en.thumbprint.done,
-};
 
 /**
  * Hold-to-confirm on a thumbprint (docs/DESIGN.md §3.2). Pointer: hold for `durationMs`; the fill is
@@ -23,7 +17,7 @@ export function ThumbprintHold({
   disabled,
   durationMs = HOLD_MS,
   size = "lg",
-  label = en.thumbprint.idle,
+  label = strings.thumbprint.idle,
   className = "",
 }: {
   onConfirm: () => void;
@@ -59,15 +53,15 @@ export function ThumbprintHold({
       clear();
       stopHaptics();
       playEarcon("cancelled");
-      setSaid(en.thumbprint.cancelled);
+      setSaid(strings.thumbprint.cancelled);
       onCancel?.();
     } else if (next.phase === "done") {
       clear();
       playEarcon("understood");
-      setSaid(en.thumbprint.done);
+      setSaid(strings.thumbprint.done);
       onConfirm();
     } else if (next.phase === "armed") {
-      setSaid(en.thumbprint.armed);
+      setSaid(strings.thumbprint.armed);
     }
   }
 
@@ -83,7 +77,7 @@ export function ThumbprintHold({
   /** Pressed while not yet allowed (read-back still playing): a short buzz, nothing else. */
   const refuse = () => {
     haptic("early");
-    setSaid(en.thumbprint.disabled);
+    setSaid(strings.thumbprint.disabled);
   };
 
   const handlers = {
@@ -136,13 +130,13 @@ export function ThumbprintHold({
           dashed={disabled}
         />
         <span className="flex flex-col items-center gap-1 text-center">
-          <span className="font-semibold text-(length:--control-text)">{disabled ? en.thumbprint.disabled : phase === "idle" ? label : LABEL[phase]}</span>
+          <span className="font-semibold text-(length:--control-text)">{disabled ? strings.thumbprint.disabled : phase === "idle" ? label : strings.thumbprint[phase]}</span>
           <span aria-hidden className={`text-(length:--control-text) text-fg-2 ${phase === "holding" ? "" : "invisible"}`}>
-            {en.thumbprint.letGo}
+            {strings.thumbprint.letGo}
           </span>
         </span>
         <span id={hintId} className="sr-only">
-          {en.thumbprint.instructions}
+          {strings.thumbprint.instructions}
         </span>
       </button>
       <p role="status" className="sr-only">

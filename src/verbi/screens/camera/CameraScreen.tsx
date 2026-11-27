@@ -4,7 +4,7 @@
 import { Banknote, Flashlight, FlashlightOff, QrCode, ReceiptText, Repeat, RotateCcw, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { BillInfo, Denomination } from "@/lib/contracts";
-import { enCamera as t } from "@/lib/i18n/en-camera";
+import { camera as t, langProps } from "@/lib/i18n/live";
 import { parseEmvQr } from "@/lib/qr/emv";
 import { ACTIONS, Button, Face, NoteChip, Surface, announceLabel, useSpeakOnTouch } from "@/ui";
 import { TILE } from "@/ui/actions";
@@ -254,7 +254,7 @@ export function CameraScreen({
     : phase.said;
 
   return (
-    <Surface kind="verbi" safe className="flex min-h-[calc(100dvh-var(--dev-bar,0px))] flex-col">
+    <Surface kind="verbi" safe {...langProps()} className="flex min-h-[calc(100dvh-var(--dev-bar,0px))] flex-col">
       <main
         aria-labelledby={titleId}
         onKeyDown={(e) => e.key === "Escape" && cancel()}

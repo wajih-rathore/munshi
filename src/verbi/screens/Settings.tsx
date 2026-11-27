@@ -1,7 +1,7 @@
 "use client";
 import { AudioLines, Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, Smartphone, UserPlus, type LucideIcon } from "lucide-react";
-import { en } from "@/lib/i18n/en";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { currentLang } from "@/lib/i18n/lang";
+import { screens as t, strings } from "@/lib/i18n/live";
 import { Face, IconLabel, SpeakOnTouch } from "@/ui";
 import { PagedScreen, rowClass } from "./Menu";
 import type { Detail, OnAction, Privacy, SpeechRate, VerbiContext } from "./view";
@@ -44,14 +44,14 @@ export function Settings({
 }) {
   const s = t.settings;
   const g = ctx.guardian;
-  const guardianValue = g ? en.status.guardianOn(g.name) : s.guardian.none;
+  const guardianValue = g ? strings.status.guardianOn(g.name) : s.guardian.none;
   const pages = [
     <ul key="speech" className="flex flex-col gap-3">
       <Setting name={s.rate.label} value={s.rate[rate]} icon={Gauge} onActivate={() => onAction({ type: "set_rate", rate: after(RATES, rate) })} />
       <Setting name={s.detail.label} value={s.detail[detail]} icon={ListCollapse} onActivate={() => onAction({ type: "set_detail", detail: after(DETAILS, detail) })} />
       <Setting
         name={s.privacy.label}
-        value={en.status.privacy[ctx.privacy]}
+        value={strings.status.privacy[ctx.privacy]}
         icon={PRIVACY_ICON[ctx.privacy]}
         onActivate={() => onAction({ type: "set_privacy", privacy: after(PRIVACY, ctx.privacy) })}
       />
@@ -76,11 +76,12 @@ export function Settings({
         icon={AudioLines}
         onActivate={() => onAction({ type: "set_camera_tone", on: !cameraTone })}
       />
-      <li className={`${rowClass} flex-col items-start! justify-center gap-1`}>
-        <span className="sr-only">{s.language.label}: </span>
-        <IconLabel icon={Languages} label={s.language.value} layout="row" size="lg" />
-        <span className="pl-23 text-v-sm text-fg-2">{s.language.soon}</span>
-      </li>
+      <Setting
+        name={s.language.label}
+        value={s.language.value}
+        icon={Languages}
+        onActivate={() => onAction({ type: "set_lang", lang: currentLang() === "ur" ? "en" : "ur" })}
+      />
     </ul>,
     <ul key="ear" className="flex flex-col gap-3">
       <Setting name={s.ear.label} value={ear ? s.ear.on : s.ear.off} icon={Smartphone} onActivate={() => onAction({ type: "set_ear", on: !ear })} />

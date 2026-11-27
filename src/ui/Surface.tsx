@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export type SurfaceKind = "bank" | "verbi" | "guardian" | "console";
 
@@ -11,7 +11,8 @@ export function Surface({
   safe,
   className = "",
   children,
-}: {
+  ...lang
+}: Pick<HTMLAttributes<HTMLDivElement>, "lang" | "dir"> & {
   kind: SurfaceKind;
   safe?: boolean;
   className?: string;
@@ -21,7 +22,7 @@ export function Surface({
     ? "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
     : "";
   return (
-    <div data-surface={kind} className={`bg-canvas text-fg ${insets} ${className}`}>
+    <div data-surface={kind} {...lang} className={`bg-canvas text-fg ${insets} ${className}`}>
       {children}
     </div>
   );

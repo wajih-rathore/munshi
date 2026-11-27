@@ -1,5 +1,5 @@
 "use client";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { CashCounter, Face } from "@/ui";
 import { Strip } from "./Home";
 import type { OnAction, Person, VerbiContext } from "./view";

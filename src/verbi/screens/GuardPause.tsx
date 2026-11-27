@@ -1,6 +1,6 @@
 "use client";
 import { PhoneCall, ShieldCheck } from "lucide-react";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { Button, Face } from "@/ui";
 import { Strip } from "./Home";
 import type { GuardView, OnAction, VerbiContext } from "./view";

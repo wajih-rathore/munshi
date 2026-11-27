@@ -1,9 +1,9 @@
 // User-facing strings produced by the server (spoken replies, read-backs, plain-language errors).
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : (names[0] ?? ""));
-const digits = (tail: string) => tail.split("").join(" "); // "4521" -> "4 5 2 1" so it is read digit by digit
+export const digits = (tail: string) => tail.split("").join(" "); // "4521" -> "4 5 2 1" so it is read digit by digit
 
 // Bank titles are stored in capitals, which some TTS voices spell letter by letter: speak them in title case.
-const titleCase = (title: string) => title.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+export const titleCase = (title: string) => title.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 export const en = {
   error: {

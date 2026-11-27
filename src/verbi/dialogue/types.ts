@@ -12,6 +12,7 @@ import type {
 import type { EarconName } from "@/verbi/audio/earcons";
 import type { HapticName } from "@/verbi/audio/haptics";
 import type { SpeechError } from "@/verbi/speech";
+import type { Lang } from "@/lib/i18n/lang";
 
 export type Phase = "idle" | "listening" | "thinking" | "speaking";
 /** private = earphones or phone at ear; quiet = tones only; open = speaker by choice. null = not chosen yet. */
@@ -30,7 +31,7 @@ export type Screen =
   | `camera_${ScanMode}`;
 
 export type ApiCall =
-  | { call: "intent"; text: string; onCall: boolean }
+  | { call: "intent"; text: string; onCall: boolean; lang: Lang }
   | { call: "summary" }
   | { call: "transactions"; query: TxnQuery }
   | { call: "payees" }
@@ -78,6 +79,7 @@ export type DialogueEvent =
   | { type: "set_on_call"; onCall: boolean }
   | { type: "set_privacy"; privacy: PrivacyMode }
   | { type: "set_ear"; on: boolean } // Settings: hear private things at my ear
+  | { type: "set_lang"; lang: Lang } // Settings changed the language
   | { type: "open"; screen: "menu" | "settings" } // swipe to the menu, or the menu's Settings tile
   // api results (dispatched by the runtime)
   | { type: "account"; frozen: boolean } // freeze / unfreeze answered
@@ -123,6 +125,7 @@ export type State = {
   privacy: PrivacyMode | null; // null until onboarding: nothing sensitive is spoken
   ear: boolean; // ear mode: in Private mode, private lines play at the ear from recorded clips
   frozen: boolean;
+  lang: Lang; // what Munshi speaks; the session starts it from currentLang()
 };
 
 export const initialState = (over: Partial<State> = {}): State => ({
@@ -135,5 +138,6 @@ export const initialState = (over: Partial<State> = {}): State => ({
   privacy: null,
   ear: false,
   frozen: false,
+  lang: "en",
   ...over,
 });

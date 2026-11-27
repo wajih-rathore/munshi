@@ -4,7 +4,9 @@ import { randomBytes, randomUUID } from "node:crypto";
 import type { AuthenticationResponseJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/server";
 import type { Payee, PaymentIntent, RiskAssessment } from "@/lib/contracts";
 import { en } from "@/lib/i18n/en-server";
-import { amountInWords } from "@/lib/money";
+import type { Lang } from "@/lib/i18n/lang";
+import { urServer } from "@/lib/i18n/ur-server";
+import { amountInWords, amountInWordsUr } from "@/lib/money";
 import { matchPayee } from "@/lib/names";
 import { assessRisk } from "@/server/guard/risk";
 import { getBank, logBank, type BankResult } from "@/server/bank/adapter";
@@ -50,15 +52,16 @@ export type Draft = { kind: PaymentIntent["kind"]; payee: Payee; amount: number 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** What the payment is, spoken before the hold. The client adds the risk warnings and "hold to pay" itself. */
-function readBack(i: Omit<PaymentIntent, "readBack">): string {
-  const amount = amountInWords(i.amount);
+function readBack(i: Omit<PaymentIntent, "readBack">, lang: Lang): string {
+  const t = lang === "ur" ? urServer : en;
+  const amount = (lang === "ur" ? amountInWordsUr : amountInWords)(i.amount);
   const what =
     i.kind === "bill"
-      ? en.payment.bill(amount, i.payeeName, i.accountTail)
+      ? t.payment.bill(amount, i.payeeName, i.accountTail)
       : i.kind === "qr"
-        ? en.payment.qr(amount, i.payeeName, i.accountTail)
-        : en.payment.transfer(amount, i.payeeName, i.accountTitle, i.accountTail);
-  const mismatch = i.kind === "transfer" && norm(i.accountTitle) !== norm(i.payeeName) ? en.payment.titleMismatch(i.accountTitle, i.payeeName) : "";
+        ? t.payment.qr(amount, i.payeeName, i.accountTail)
+        : t.payment.transfer(amount, i.payeeName, i.accountTitle, i.accountTail);
+  const mismatch = i.kind === "transfer" && norm(i.accountTitle) !== norm(i.payeeName) ? t.payment.titleMismatch(i.accountTitle, i.payeeName) : "";
   return mismatch ? `${what} ${mismatch}` : what;
 }
 
@@ -75,7 +78,7 @@ async function arm(intent: PaymentIntent) {
 }
 
 /** Builds, stores and (when pending) arms an intent. */
-export async function createIntent(draft: Draft, risk: RiskAssessment, status: PaymentIntent["status"]): Promise<PaymentIntent> {
+export async function createIntent(draft: Draft, risk: RiskAssessment, status: PaymentIntent["status"], lang: Lang = "en"): Promise<PaymentIntent> {
   const { payee } = draft;
   // The client signs the challenge it got from prepare after the guardian allows, so a guardian intent's signed
   // expiry covers the wait; its 60 s approval window opens only when the guardian allows (arm).
@@ -94,7 +97,7 @@ export async function createIntent(draft: Draft, risk: RiskAssessment, status: P
     status,
     risk,
   };
-  const intent: PaymentIntent = { ...base, readBack: readBack(base) };
+  const intent: PaymentIntent = { ...base, readBack: readBack(base, lang) };
   await saveIntent(intent);
   if (status === "pending") await arm(intent);
   return intent;
@@ -103,7 +106,7 @@ export async function createIntent(draft: Draft, risk: RiskAssessment, status: P
 /** authOptions is always present (the client schema requires it); only a pending or guardian-approved intent can use it. */
 export type Prepared = { paymentIntent: PaymentIntent; authOptions: PublicKeyCredentialRequestOptionsJSON };
 
-export async function preparePayment(draft: Draft, onCall: boolean, rp: Rp): Promise<Prepared> {
+export async function preparePayment(draft: Draft, onCall: boolean, rp: Rp, lang: Lang = "en"): Promise<Prepared> {
   const store = getStore();
   const [usualAmount, failedAttempts, scamPhrases] = await Promise.all([
     getBank().getUsualAmount(),
@@ -121,7 +124,7 @@ export async function preparePayment(draft: Draft, onCall: boolean, rp: Rp): Pro
     helperMode: false,
   });
   const status = risk.level === "blocked" ? "rejected" : risk.requiresGuardian ? "awaiting_guardian" : "pending";
-  const intent = await createIntent(draft, risk, status);
+  const intent = await createIntent(draft, risk, status, lang);
   if (status === "awaiting_guardian") {
     await store.push(GUARD_QUEUE, intent.id);
     await appendEvent("guardian", "request", { holderName: ACCOUNT.holderName, paymentIntent: intent });

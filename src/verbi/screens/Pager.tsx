@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { Button, announceLabel } from "@/ui";
 import { getSelfVoicing, subscribeSelfVoicing } from "@/verbi/audio/tts";
 import { SLOP_PX, releaseOf } from "./gestures";

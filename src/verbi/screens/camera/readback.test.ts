@@ -9,6 +9,11 @@ describe("camera read-backs", () => {
     );
   });
 
+  it("speaks the bill in Urdu, amount in Urdu words", () => {
+    const bill = { biller: "LESCO", consumerNumber: "04111153456789", month: "2026-11", amountDue: 5000, dueDate: "2026-12-18" };
+    expect(billReadBack(bill, "ur")).toBe("یہ آپ کا LESCO کا نومبر 2026 کا بل ہے۔ پانچ ہزار روپے دینے ہیں، 18 دسمبر 2026 تک۔");
+  });
+
   it("passes through dates and months it does not recognise", () => {
     expect(spokenMonth("NOV-26")).toBe("NOV-26");
     expect(spokenMonth("2026-13")).toBe("2026-13");

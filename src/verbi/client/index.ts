@@ -9,11 +9,12 @@ import type { ConfirmResultSchema, PreparedSchema } from "./schemas";
 
 export type { AccountSummary, IntentContext, IntentResult, ScamVerdict, TxnQuery, VisionResult };
 
-/** Body of POST /api/payments/prepare (mirrors the route's zod schema). */
-export type PrepareBody =
+/** Body of POST /api/payments/prepare (mirrors the route's zod schema). `lang`: the language of the read-back. */
+export type PrepareBody = (
   | { kind: "transfer"; payeeId: string; amount: number; onCall?: boolean }
   | { kind: "qr"; qr: string; amount?: number; onCall?: boolean }
-  | { kind: "bill"; bill: { biller: string; consumerNumber: string }; amount: number; onCall?: boolean };
+  | { kind: "bill"; bill: { biller: string; consumerNumber: string }; amount: number; onCall?: boolean }
+) & { lang?: Lang };
 
 export type Prepared = z.infer<typeof PreparedSchema>;
 export type ConfirmResult = z.infer<typeof ConfirmResultSchema>;
@@ -25,7 +26,8 @@ export interface VerbiApi {
   /** Newest first. */
   transactions(query?: TxnQuery): Promise<Txn[]>;
   payees(): Promise<Payee[]>;
-  intent(text: string, context?: IntentContext): Promise<IntentResult>;
+  /** `lang`: the language of `say` and `clarify`. */
+  intent(text: string, context?: IntentContext, lang?: Lang): Promise<IntentResult>;
   /** Whisper fallback when Web Speech is missing. Throws ApiError(501) without a Groq key. */
   stt(audio: Blob, lang?: Lang): Promise<string>;
   prepare(body: PrepareBody): Promise<Prepared>;

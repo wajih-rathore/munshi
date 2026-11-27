@@ -1,6 +1,7 @@
 // The engine, speech and the console mirror, outside React (VerbiApp renders it). One owner of speech: the engine's
 // `say` effects, except where the camera screen speaks its own lines.
 import { enDialogue as t } from "@/lib/i18n/en-dialogue";
+import { currentLang } from "@/lib/i18n/lang";
 import { savedEarSide } from "@/verbi/audio/ear/calibration";
 import { EAR } from "@/verbi/audio/ear/detector";
 import { playClips } from "@/verbi/audio/ear/playback";
@@ -123,7 +124,7 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode, ear = false) 
           }),
       }
     : undefined;
-  const dialogue = createDialogue(api, onEffect, { initial: { privacy, ear }, recogniser });
+  const dialogue = createDialogue(api, onEffect, { initial: { privacy, ear, lang: currentLang() }, recogniser });
 
   return {
     api,

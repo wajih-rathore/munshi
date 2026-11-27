@@ -12,15 +12,17 @@ import { rpFromRequest } from "@/server/passkey/webauthn";
 import { preparePayment, resolvePayee, type Draft } from "@/server/payments";
 
 const Amount = z.number().positive().max(10_000_000);
+const Lang = z.enum(["en", "ur"]).optional(); // the language of the read-back
 
 const Body = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("transfer"), payeeId: z.string().min(1).max(100), amount: Amount, onCall: z.boolean().optional() }),
-  z.object({ kind: z.literal("qr"), qr: z.string().min(1).max(512), amount: Amount.optional(), onCall: z.boolean().optional() }),
+  z.object({ kind: z.literal("transfer"), payeeId: z.string().min(1).max(100), amount: Amount, onCall: z.boolean().optional(), lang: Lang }),
+  z.object({ kind: z.literal("qr"), qr: z.string().min(1).max(512), amount: Amount.optional(), onCall: z.boolean().optional(), lang: Lang }),
   z.object({
     kind: z.literal("bill"),
     bill: z.object({ biller: z.string().min(1), consumerNumber: z.string().min(1).max(30) }),
     amount: Amount,
     onCall: z.boolean().optional(),
+    lang: Lang,
   }),
 ]);
 
@@ -79,5 +81,5 @@ export async function POST(req: Request) {
   if (await getBank().isFrozen()) return fail(423, en.account.frozen);
   const draft = await toDraft(body);
   if (draft instanceof Response) return draft;
-  return Response.json(await preparePayment(draft, body.onCall ?? false, rpFromRequest(req)));
+  return Response.json(await preparePayment(draft, body.onCall ?? false, rpFromRequest(req), body.lang));
 }

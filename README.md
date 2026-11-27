@@ -80,6 +80,7 @@ Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) 
 | [DiceBear](https://www.dicebear.com) Lorelei avatars by Lisa Wischofsky (`public/demo/faces`) | Faces of the demo people | CC0 1.0 |
 | Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (Google Fonts via `next/font`) | Text | SIL OFL 1.1 |
 | Lexend (Google Fonts via `next/font`) | Headings | SIL OFL 1.1 |
+| Noto Nastaliq Urdu (Google Fonts via `next/font`) | Urdu text on Munshi screens | SIL OFL 1.1 |
 | [Vitest](https://vitest.dev) (dev) | Unit tests | MIT |
 | [Playwright](https://playwright.dev) (`@playwright/test`, dev) | End-to-end tests | Apache-2.0 |
 | TypeScript, ESLint, `eslint-config-next`, `@types/*` (dev) | Type checking and linting | Apache-2.0 (TypeScript), MIT (ESLint) |

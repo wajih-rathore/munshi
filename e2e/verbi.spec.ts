@@ -2,6 +2,8 @@
 // passkeys (CDP virtual authenticator), utterances typed through ?dev=1. Speech is stubbed to record what Verbi says.
 // SHOTS=1 also writes screenshots to docs/screens/integration/.
 import { type BrowserContext, type Locator, type Page, expect, test } from "@playwright/test";
+import { urDialogue } from "../src/lib/i18n/ur-dialogue";
+import { amountInWordsUr } from "../src/lib/money";
 
 test.use({ viewport: { width: 390, height: 844 } });
 test.describe.configure({ mode: "serial" }); // one demo account on one server
@@ -96,6 +98,31 @@ test("(b) send five thousand to Ali Khan: read-back, thumbprint, passkey, paid",
   expect(mirror.filter((e) => e.type === "caption").map((e) => e.payload.text)).toEqual(
     expect.arrayContaining(["send five thousand to Ali Khan", expect.stringMatching(/paid to Ali Khan/)]),
   );
+});
+
+// Urdu: the same flow with verbi.lang = "ur", spoken in Roman Urdu (typed through ?dev=1). What Munshi says and
+// shows is Urdu, with amounts in Urdu words.
+test("(b) in Urdu: balance, send five thousand to Ali Khan, thumbprint, paid", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("verbi.lang", "ur"));
+  await page.reload();
+  const surface = page.locator('[data-surface="verbi"]');
+  await expect(surface).toHaveAttribute("lang", "ur");
+  await expect(surface).toHaveAttribute("dir", "rtl");
+  // Only names, "Munshi", "Rs" and the guardian may be in Latin script on a Munshi screen.
+  const english = async () => (await page.locator("main").innerText()).replace(/Munshi|Hamza|Ali Khan|Rs/g, "").match(/[A-Za-z]{2,}/g);
+
+  await say(page, "mera balance kitna hai");
+  await heardSay(page, new RegExp(`^${urDialogue.balance(amountInWordsUr(84_350))}$`));
+  expect(await english()).toBeNull();
+  await say(page, "Ali Khan ko paanch hazaar bhej do");
+  await heardSay(page, new RegExp(`^Ali Khan کو ${amountInWordsUr(5000)} بھیجیں۔ اکاؤنٹ کا نام .*، آخری نمبر 4 5 2 1۔$`));
+  await expect(page.getByRole("heading", { name: "ادائیگی کریں؟" })).toBeVisible();
+  expect(await english()).toBeNull();
+  await hold(page, page.getByRole("button", { name: /یہاں انگوٹھا رکھیں/ }));
+  await heardSay(page, new RegExp(`^${urDialogue.paid(amountInWordsUr(5000), "Ali Khan")}$`));
+  await expect(page.getByRole("heading", { name: "بھیج دیا" })).toBeVisible();
+  expect(await english()).toBeNull();
+  expect(await balance(page)).toBe(84_350 - 5000);
 });
 
 test("(d) send fifty thousand to Bilal Ahmed on a call: guard pause, the guardian blocks it on their phone", async ({ page, browser }) => {

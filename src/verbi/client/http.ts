@@ -76,7 +76,7 @@ export function createApi(baseUrl = "/api", fetchImpl: typeof fetch = (...a) => 
     summary: () => call(SummarySchema, "/bank/summary"),
     transactions: (q = {}) => call(z.array(TxnSchema), `/bank/transactions${query(q)}`),
     payees: () => call(z.array(PayeeSchema), "/bank/payees"),
-    intent: (text, context) => call(IntentResultSchema, "/intent", { text, context }),
+    intent: (text, context, lang) => call(IntentResultSchema, "/intent", { text, context, lang }),
     stt: async (audio, lang) => (await call(z.object({ text: z.string() }), `/stt${query({ lang })}`, audio)).text,
     prepare: (body) => call(PreparedSchema, "/payments/prepare", body),
     async confirm({ paymentIntent, authOptions }) {
