@@ -55,7 +55,8 @@ export function CashCounter({
     <div className="flex flex-col gap-6">
       <div className="flex min-h-24 flex-col justify-end gap-3">
         {hideTotal ? (
-          <p className="text-(length:--control-text) text-fg-2">{strings.cash.hiddenTotal}</p>
+          // Until a note is counted, say why Done is off (as Open mode does).
+          <p className="text-(length:--control-text) text-fg-2">{total ? strings.cash.hiddenTotal : strings.cash.empty}</p>
         ) : (
           <>
             <p aria-hidden className="text-v-md">

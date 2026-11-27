@@ -248,7 +248,7 @@ All interactive components are native `<button>` or `<a>`, have a visible text l
 Component rules:
 - **One primary action per screen**, placed in the bottom thumb zone. At most three choices visible on Munshi.
 - **No typing in Munshi.** Input is voice, camera, `CashCounter`, faces or the menu.
-- **Disabled** keeps the label readable (`opacity .45` + `cursor-not-allowed`), never colour alone; explain why in text nearby.
+- **Disabled** keeps the label readable: no opacity. The control turns into a 2 px `line` outline with an `fg-2` label (9.1:1 on Munshi, 10.2:1 on the console, 6.8:1 on the bank), so the shape changes too, never colour alone; explain why in text nearby.
 - **No spinners on Munshi**, no skeleton shimmer anywhere: last-known values or an em dash in `fg-2`.
 
 ## 5. Screens
