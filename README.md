@@ -73,7 +73,8 @@ Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) 
 | [OpenCV.js](https://docs.opencv.org/4.12.0/) via `@techstark/opencv-js` | Document detection, sharpness check, flattening the photo. Not in `public/`: the bundler copies `opencv.js` from `node_modules` and serves it from our own origin | Apache-2.0 |
 | [jscanify](https://github.com/puffinsoft/jscanify) (ported into `src/verbi/camera/guidance.ts`) | Finding the document's corners | MIT |
 | [Tesseract.js](https://github.com/naptha/tesseract.js) (`tesseract.js`, `tesseract.js-core`) | On-device OCR | Apache-2.0 |
-| `@tesseract.js-data/eng` (English `eng.traineddata`, self-hosted) | OCR language model | MIT (package); model from Tesseract tessdata_best, Apache-2.0 |
+| `@tesseract.js-data/eng` (English `eng.traineddata`, `4.0.0_best_int`, self-hosted) | OCR language model | MIT (package); model from Tesseract tessdata, Apache-2.0 |
+| `public/dev/ear/balance-en.wav` (dev test page only) | A sample spoken sentence for the `/dev/ear` earpiece test | Generated with Meta MMS-TTS, CC-BY-NC 4.0 (non-commercial; not used in the product) |
 | [jsQR](https://github.com/cozmo/jsQR) (`jsqr`) | QR fallback where the browser has no QR reader | Apache-2.0 |
 | [qrcode](https://github.com/soldair/node-qrcode) (dev dependency) | Generating the demo QR codes | MIT |
 | [DiceBear](https://www.dicebear.com) Lorelei avatars by Lisa Wischofsky (`public/demo/faces`) | Faces of the demo people | CC0 1.0 |
