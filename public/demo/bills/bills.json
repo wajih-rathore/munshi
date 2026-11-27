@@ -1,0 +1,6 @@
+[
+ { "file": "A_english.png", "language": "en", "bill": { "biller": "LESCO", "consumerNumber": "04111153456789", "month": "2026-11", "amountDue": 12847, "dueDate": "2026-12-18", "amountAfterDue": 13489 } },
+ { "file": "B_naskh.png", "language": "ur", "bill": { "biller": "LESCO", "consumerNumber": "11142007654321", "month": "2026-11", "amountDue": 4562, "dueDate": "2026-12-12", "amountAfterDue": 4790 } },
+ { "file": "C_nastaliq.png", "language": "ur", "bill": { "biller": "LESCO", "consumerNumber": "12153398765432", "month": "2026-11", "amountDue": 28930, "dueDate": "2026-12-20", "amountAfterDue": 30377 } },
+ { "file": "D_iesco.png", "language": "en", "bill": { "biller": "IESCO", "consumerNumber": "14141121234567", "month": "2026-11", "amountDue": 9684, "dueDate": "2026-12-17", "amountAfterDue": 10652 } }
+]

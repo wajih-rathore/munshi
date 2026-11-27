@@ -1,0 +1,56 @@
+[
+ {
+  "id": "A_english",
+  "source": "png, eng best_int, psm 4",
+  "confidence": 94,
+  "text": "LAHORE ELECTRIC SUPPLY COMPANY\nLESCO\n\nELECTRICITY BILL\n\nConsumer Name MUHAMMAD AKRAM KHAN\nReference No 04 11115 3456789\nBilling Month NOV-26\nUnits Consumed 612\n\nIssue Date 05-Dec-2026\n\nPayable Within Due Date Rs. 12,847\n\nDue Date 18-Dec-2026\n\nPayable After Due Date Rs. 13,489\n\nPlease pay before the due date to avoid late payment surcharge.\n\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "B_naskh",
+  "source": "png, eng best_int, psm 4",
+  "confidence": 54,
+  "text": "aS IMass S pS gd\nLESCO\nJ Glew\n\n[APR HVE\n\n11 14200 7654321\nNOV-26\n\n233\n\n04-Dec-2026 20 LS ely\n\nRs. 4,562 08 Sls! Lis\n\n12-Dec-2026 Fal gs!\n\nRs. 4,790 8) any Sls gps\n\n2S SS! Ly cw Es 31 dS im cs zal o3e3\n\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "C_nastaliq",
+  "source": "png, eng best_int, psm 4",
+  "confidence": 60,
+  "text": "dub PLES\n\n12 15339 8765432 yb [F4\n\nNOV-26 sr Lk\n1480 ost JU\n\n06-Dec-2026 E. ne ¢l 2\n\nRs. 28,930 2 Ei fs\n20-Dec-2026 &. by yal\nRs. 30,377 A wd Eby AT\n\nci Ede Eg FTL Ee pg\n\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "D_iesco",
+  "source": "png, eng best_int, psm 4",
+  "confidence": 92,
+  "text": "ISLAMABAD ELECTRIC SUPPLY COMPANY\nELECTRICITY CONSUMER BILL\n\nNo ERENCE 14 14112 1234567 U CONSUMERID | 2345678\nBILL MONTH NOV 26 TARIFF A-1a(01)\nREADING DATE | 28 NOV 26 ISSUE DATE 03 DEC 26\nDUE DATE 17 DEC 26 UNITS 342\n\nNAME: SHAHIDA PARVEEN\nADDRESS: H. NO 12, STREET 4, G-9/2, ISLAMABAD\n\nPAYABLE\nWITHIN 9,684\nDUE DATE\n\nL.P.\nSURCHARGE 968\n\nPAYABLE\nAFTER DUE | 10,652\nDATE\n\nSYNTHETIC SAMPLE - Verbi demo - not a real bill\n"
+ },
+ {
+  "id": "A_english",
+  "source": "spike full PNG, eng fast",
+  "confidence": 95,
+  "text": "LAHORE ELECTRIC SUPPLY COMPANY\nLESCO\nELECTRICITY BILL\nConsumer Name MUHAMMAD AKRAM KHAN\nReference No 04 11115 3456789\nBilling Month NOV-26\nUnits Consumed 612\nIssue Date 05-Dec-2026\nPayable Within Due Date Rs. 12,847\nDue Date 18-Dec-2026\nPayable After Due Date Rs. 13,489\nPlease pay before the due date to avoid late payment surcharge.\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "B_naskh",
+  "source": "spike full PNG, eng fast",
+  "confidence": 52,
+  "text": "se Sas SPSS sq\nLESCO\nJS bs\nplat! soous ab lS Bylo\n11 14200 7654321 0d Sg>\nNOV-26 nega Sly\n233 Sgs ond Jlariasl\n04-Dec-2026 ay S elyel\nRs. 4,562 03) Slo! pb\n12-Dec-2026 Ay G gst\nRs. 4,790 8) sa S Ayli gs!\n“oes Silo! hy co aay eS) dS cy ce Tle CHS\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "C_nastaliq",
+  "source": "spike full PNG, eng fast",
+  "confidence": 59,
+  "text": "tine Si isl\nLESCO\nSbF\ndus (bile\n12 15339 8765432 a Jly\nNOV-26 ot Ue.\n1480 Sod JU!\n06-Dec-2026 io me ay\n~ Gf\nRs. 28,930 ‘aZ &£ Il fb\n20-Dec-2026 oo bes AT\nRs. 30,377 ia wd ety AT\nGiles Engel Ee ub-yst\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "A_english",
+  "source": "spike warped still, eng fast",
+  "confidence": 93,
+  "text": "LAHORE ELECTRIC SUPPLY COMPANY\nEES GO\nELECTRICITY BILL\nConsumer Name MUHAMMAD AKRAM KHAN\nReference No 04 11115 3456789\nBilling Month NOV-26\nUnits Consumed 612\nIssue Date 05-Dec-2026\nPayable Within Due Date Rs. 12,847\nDue Date 18-Dec-2026\nPayable After Due Date Rs. 13,489\nPlease pay before the due date to avoid late payment surcharge.\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ },
+ {
+  "id": "A_english",
+  "source": "spike warped video frame, eng fast",
+  "confidence": 93,
+  "text": "LAHORE ELECTRIC SUPPLY COMPANY\nLESCO\nELECTRICITY BILL\nConsumer Name MUHAMMAD AKRAM KHAN\nReference No 04 11115 3456789\nBilling Month NOV-26\nUnits Consumed 612\nIssue Date 05-Dec-2026\n|\n)\nPayable Within Due Date Rs. 12,847\nDue Date 18-Dec-2026\nPayable After Due Date Rs. 13,489\nPlease pay before the due date to avoid late payment surcharge.\nSYNTHETIC SAMPLE - Verbi feasibility spike - not a real bill\n"
+ }
+]
