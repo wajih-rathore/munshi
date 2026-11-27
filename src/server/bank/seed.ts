@@ -5,7 +5,7 @@ import { EVENT_SEQ_KEY } from "@/server/events";
 import { CREDENTIALS_KEY } from "@/server/passkey/webauthn";
 import type { Store } from "@/server/store/store";
 
-export const BANK_KEYS = { account: "bank:account", payees: "bank:payees", txns: "bank:txns", bills: "bank:bills" } as const;
+export const BANK_KEYS = { account: "bank:account", payees: "bank:payees", txns: "bank:txns", bills: "bank:bills", guardian: "bank:guardian" } as const; // guardian: unset until the bank app saves one (DEFAULT_GUARDIAN)
 
 export type Account = { holderName: string; accountTail: string; balance: number; guardianName: string; frozen: boolean };
 

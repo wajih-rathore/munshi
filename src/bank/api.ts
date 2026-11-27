@@ -2,6 +2,7 @@
 // so the screens work while the server is down or still being built.
 import { z } from "zod";
 import type { Payee, Txn } from "@/lib/contracts";
+import { DEFAULT_GUARDIAN, GuardianSchema } from "@/lib/guardian";
 import { FIXTURES } from "./fixtures";
 
 const Summary = z.object({ holderName: z.string(), accountTail: z.string(), balance: z.number(), currency: z.literal("PKR") });
@@ -39,6 +40,9 @@ export async function getJson<T>(path: string, schema: z.ZodType<T, unknown>, fa
     return fallback;
   }
 }
+
+/** The guardian set in the family card; the demo guardian when the server is unreachable. */
+export const loadGuardian = () => getJson("/api/account/guardian", GuardianSchema, DEFAULT_GUARDIAN);
 
 /** Balance, history (newest first) and payees, each falling back to the fixtures on its own. */
 export async function loadBank(): Promise<BankData> {

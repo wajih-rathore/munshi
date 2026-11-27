@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { BANK_NAME } from "@/config/app";
 import { enCoreLib } from "@/lib/i18n/en-core-lib";
+import { GuardianSchema } from "@/lib/guardian";
 import { enGuardian as t } from "@/lib/i18n/en-guardian-console";
 import { Amount, BankMark, Button, Card, Face, ListRow, Surface, ThumbprintHold } from "@/ui";
 import { DEMO_FACES } from "@/ui/faces";
@@ -30,7 +31,7 @@ import { haptic } from "@/verbi/audio/haptics";
 import { GUARD_IDLE, guardReducer, guardianReasons, isFinal, PendingResponse, type Alert, type Outcome, type Past, type PendingIntent, type ReasonKey } from "./alert";
 import { usePoll } from "./usePoll";
 
-// shortcut: one fixed pairing (the demo's Ammi, a placeholder number); real pairing belongs to Verbi onboarding (B1 step 4).
+// shortcut: one fixed pairing (the demo's Ammi); her number comes from the bank app (GET /api/account/guardian), this placeholder until then.
 const PARENT = { calledAs: "Ammi", fullName: "Nasreen Akhtar", photo: DEMO_FACES.nasreen, tel: "tel:+920000000000" };
 const DEMO_ID = "demo-";
 
@@ -65,8 +66,19 @@ export function GuardianApp({ dev }: { dev: boolean }) {
   const [state, dispatch] = useReducer(guardReducer, GUARD_IDLE);
   const [online, setOnline] = useState<boolean | null>(null);
   const [alertsOn, setAlertsOn] = useState(false);
+  const [tel, setTel] = useState(PARENT.tel);
   const demo = useRef<PendingIntent[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    fetch("/api/account/guardian", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const g = GuardianSchema.safeParse(data);
+        if (g.success && g.data.phone) setTel(`tel:${g.data.phone}`);
+      })
+      .catch(() => {}); // no server: the placeholder stays
+  }, []);
 
   usePoll(async () => {
     const server = await fetch("/api/guard/pending", { cache: "no-store" })
@@ -165,7 +177,7 @@ export function GuardianApp({ dev }: { dev: boolean }) {
           ) : isFinal(alert.phase) ? (
             <OutcomeView alert={alert} outcome={alert.phase} heading={heading} onBack={() => dispatch({ type: "dismiss" })} />
           ) : (
-            <AlertView alert={alert} heading={heading} onBlock={() => void decide("block")} onAllow={() => void decide("allow")} />
+            <AlertView alert={alert} tel={tel} heading={heading} onBlock={() => void decide("block")} onAllow={() => void decide("allow")} />
           )}
 
           {dev && (
@@ -271,7 +283,7 @@ function PastIcon({ outcome }: { outcome: Outcome }) {
   return <Icon aria-hidden className={`size-6 ${tone}`} />;
 }
 
-function AlertView({ alert, heading, onBlock, onAllow }: { alert: Alert; heading: HeadingRef; onBlock: () => void; onAllow: () => void }) {
+function AlertView({ alert, tel, heading, onBlock, onAllow }: { alert: Alert; tel: string; heading: HeadingRef; onBlock: () => void; onAllow: () => void }) {
   const { intent, phase, failed } = alert;
   const reasons = guardianReasons(intent.risk.reasons);
   return (
@@ -315,7 +327,7 @@ function AlertView({ alert, heading, onBlock, onAllow }: { alert: Alert; heading
       <Button size="lg" icon={Ban} onClick={onBlock} disabled={phase === "sending"}>
         {t.block}
       </Button>
-      <Button variant="secondary" icon={Phone} href={PARENT.tel}>
+      <Button variant="secondary" icon={Phone} href={tel}>
         {t.call(PARENT.calledAs)}
       </Button>
       <ThumbprintHold size="md" label={t.holdToAllow} onConfirm={onAllow} />

@@ -1,11 +1,11 @@
 "use client";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { en } from "@/lib/i18n/en";
 import { enBank } from "@/lib/i18n/en-bank";
-import { Amount, BankMark, Button, Face, IconLabel, Surface, VerbiMark } from "@/ui";
+import { Amount, BankMark, Button, Face, IconLabel, ListRow, Surface, VerbiMark } from "@/ui";
 import { FACES } from "./fixtures";
 import { TxnRow } from "./TxnRow";
 import { useBank } from "./useBank";
@@ -161,6 +161,20 @@ export function Home({ autoOpen, justSignedIn }: { autoOpen: boolean; justSigned
             </section>
           </>
         )}
+
+        <section aria-labelledby="family-h" className="mt-8">
+          <h2 id="family-h" className="sr-only">
+            {enBank.family.title}
+          </h2>
+          <ul className="overflow-hidden rounded-card bg-raised shadow-card">
+            <ListRow
+              href="/bank/family"
+              title={enBank.family.title}
+              detail={enBank.family.detail}
+              leading={<ShieldCheck aria-hidden className="size-6 text-primary" />}
+            />
+          </ul>
+        </section>
       </main>
 
       {launch && <VerbiLaunch {...launch} onDone={() => router.push("/verbi")} />}
