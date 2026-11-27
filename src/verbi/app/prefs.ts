@@ -1,7 +1,8 @@
 // What Verbi remembers on this phone (localStorage): how private things reach her and the speech settings.
-// Onboarding saves its "how should I tell you private things" choice here with savePrefs({ privacy, audio }).
+// shortcut: onboarding (src/verbi/onboarding) does not save its "how should I tell you private things" choice yet;
+// it could with savePrefs({ privacy, audio }).
 import { z } from "zod";
-import { ONBOARDED_KEY } from "./onboarding";
+const ONBOARDED_KEY = "verbi.onboarded"; // "1" once onboarding is done on this phone (set in its onDone)
 
 const Prefs = z.object({
   // shortcut: private (earphones) until onboarding saves a choice: the demo is run with an earphone in

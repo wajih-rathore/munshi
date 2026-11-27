@@ -21,6 +21,7 @@ async function stubSpeech(context: BrowserContext) {
       setTimeout(() => u.onend?.(new Event("end") as SpeechSynthesisEvent), 20);
     };
     speechSynthesis.cancel = () => {};
+    localStorage.setItem("verbi.onboarded", "1"); // onboarding has its own tests
   });
 }
 

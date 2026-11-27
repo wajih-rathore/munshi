@@ -14,7 +14,7 @@ import { CameraScreen } from "@/verbi/screens/camera/CameraScreen";
 import { VerbiShell } from "@/verbi/screens/VerbiShell";
 import type { Person, VerbiAction } from "@/verbi/screens/view";
 import { withFreshChallenge } from "./api";
-import { VerbiOnboarding } from "./onboarding";
+import { VerbiOnboarding } from "@/verbi/onboarding";
 import { getPrefs, RATE, savePrefs, subscribePrefs, type Prefs } from "./prefs";
 import { createSession, type Session } from "./session";
 import { mirrorScreen, pickEvent, toContext, toView } from "./view";
