@@ -1,6 +1,10 @@
 // The engine, speech and the console mirror, outside React (VerbiApp renders it). One owner of speech: the engine's
 // `say` effects, except where the camera screen speaks its own lines.
-import { playEarcon } from "@/verbi/audio/earcons";
+import { enDialogue as t } from "@/lib/i18n/en-dialogue";
+import { savedEarSide } from "@/verbi/audio/ear/calibration";
+import { EAR } from "@/verbi/audio/ear/detector";
+import { playClips } from "@/verbi/audio/ear/playback";
+import { audioOut, playEarcon } from "@/verbi/audio/earcons";
 import { haptic } from "@/verbi/audio/haptics";
 import { cancelSpeech, lastWordAt, speak } from "@/verbi/audio/tts";
 import type { VerbiApi } from "@/verbi/client";
@@ -10,7 +14,7 @@ import { pickRecogniser, type Recogniser } from "@/verbi/speech";
 const clip = (text: string) => text.slice(0, 500); // the console's caption limit
 
 /** The engine, speech and the console mirror: everything that lives outside React, created once per visit. */
-export function createSession(api: VerbiApi, privacy: PrivacyMode) {
+export function createSession(api: VerbiApi, privacy: PrivacyMode, ear = false) {
   // Demo-only live captions for the presenter console (docs/07 rule 5); never blocks or breaks the app.
   const mirror = (type: string, payload: unknown) => void api.postMirror(type, payload).catch(() => {});
   let spoke = false; // the engine said something in its latest step
@@ -20,13 +24,64 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode) {
   // cancel() without an end event, so counting our own utterances would stall.
   const drained = () => {
     const s = typeof speechSynthesis === "undefined" ? null : speechSynthesis;
-    if (!s?.speaking && !s?.pending) dialogue.dispatch({ type: "spoken" });
+    if (!s?.speaking && !s?.pending && !line) dialogue.dispatch({ type: "spoken" });
   };
 
-  /** Every line Verbi speaks goes through here: speech, and the console caption. */
+  /** Every line Verbi speaks goes through here: speech, and the console caption. Resolves when it has been said. */
   function voice(text: string) {
     mirror("caption", { speaker: "verbi", text: clip(text) });
-    void speak(text).then(() => setTimeout(drained, 50));
+    const said = speak(text);
+    void said.then(() => setTimeout(drained, 50));
+    return said;
+  }
+
+  // Ear mode: a private line waits for the phone to be at the ear, plays there from recorded clips, and stops when
+  // the phone is lowered (raising it again starts the line over). Lines said meanwhile wait behind it, so "hold the
+  // thumbprint" comes after the read-back.
+  let atEar = false;
+  let line: { clips: string[]; stop?: () => void } | null = null;
+  let after: string[] = [];
+  const earListeners = new Set<() => void>();
+  const earChanged = () => earListeners.forEach((l) => l());
+
+  function playLine() {
+    const out = audioOut();
+    const side = savedEarSide();
+    // shortcut: without Web Audio (not unlocked yet) or a calibration the line keeps waiting; Cancel still works
+    if (!line || line.stop || !out || !side) return;
+    const current = line;
+    const playing = playClips(out.ac, current.clips, side, EAR.volume);
+    current.stop = playing.stop;
+    earChanged();
+    void playing.done.then((played) => {
+      if (line !== current) return; // dropped or replaced meanwhile
+      current.stop = undefined;
+      if (played) {
+        line = null;
+        const next = after;
+        after = [];
+        next.forEach(voice);
+        drained();
+      }
+      earChanged();
+    });
+  }
+
+  function sayAtEar(clips: string[]) {
+    mirror("caption", { speaker: "verbi", text: t.spokenAtEar });
+    line?.stop?.();
+    line = { clips };
+    earChanged();
+    if (atEar) playLine();
+    else void voice(t.holdToEar);
+  }
+
+  function dropEarLine() {
+    if (!line) return;
+    line.stop?.();
+    line = null;
+    after = [];
+    earChanged();
   }
 
   // The camera screen speaks its own entry line and read-back: drop the engine's copies (says in the step that opens
@@ -39,8 +94,13 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode) {
     if (fx.type === "say" && mute > 0) mute--;
     else if (fx.type === "say") {
       spoke = true;
-      voice(fx.text); // the private channel is the earphone itself; the engine already withheld what the mode forbids
-    } else if (fx.type === "silence") cancelSpeech();
+      if (fx.ear) sayAtEar(fx.ear);
+      else if (line) after.push(fx.text);
+      else voice(fx.text); // the private channel is the earphone itself; the engine already withheld what the mode forbids
+    } else if (fx.type === "silence") {
+      cancelSpeech();
+      dropEarLine();
+    }
     else if (fx.type === "earcon") {
       playEarcon(fx.name);
       mirror("earcon", { name: fx.name });
@@ -63,7 +123,7 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode) {
           }),
       }
     : undefined;
-  const dialogue = createDialogue(api, onEffect, { initial: { privacy }, recogniser });
+  const dialogue = createDialogue(api, onEffect, { initial: { privacy, ear }, recogniser });
 
   return {
     api,
@@ -86,6 +146,18 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode) {
     handOver(result: CameraResult, spokenByCamera: boolean) {
       handingOver = spokenByCamera;
       dialogue.dispatch({ type: "camera_result", result });
+    },
+    /** Ear mode: the phone is (or is no longer) at the ear. */
+    setAtEar(v: boolean) {
+      atEar = v;
+      if (v) playLine();
+      else line?.stop?.();
+    },
+    /** For useSyncExternalStore: is a private line waiting for the ear, or playing there? */
+    earState: (): "off" | "waiting" | "playing" => (!line ? "off" : line.stop ? "playing" : "waiting"),
+    subscribeEar(listener: () => void) {
+      earListeners.add(listener);
+      return () => void earListeners.delete(listener);
     },
     /** ?dev=1 utterances count as heard: captioned like speech. */
     inject(e: DialogueEvent) {

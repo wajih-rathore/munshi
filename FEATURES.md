@@ -32,6 +32,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 ## Private by design
 - ✅ In private mode, names and amounts are only spoken into your earphones and never shown on screen, so people nearby see nothing.
 - ✅ The bank receives the payment details only, never your voice or what you said.
+- 🧪 Hold the phone to your ear to hear your balance and a payment's amount without earphones, like a phone call. It is off by default (Settings) until it has been tested on real phones ([#37](https://github.com/wajih-rathore/munshi/issues/37)).
 
 ## For banks
 - ✅ It drops into any bank app as a "Talk to your bank" button, shown here inside a demo bank, Sahulat Bank.
@@ -40,7 +41,6 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 
 ## Coming next
 - 🔜 Urdu: amounts and screens ([#26](https://github.com/wajih-rathore/munshi/issues/26), [#27](https://github.com/wajih-rathore/munshi/issues/27))
-- 🔜 Hold the phone to your ear to hear private answers without earphones ([#37](https://github.com/wajih-rathore/munshi/issues/37))
 - 🔜 Works smoothly with TalkBack ([#30](https://github.com/wajih-rathore/munshi/issues/30))
 - 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 

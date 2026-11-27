@@ -193,7 +193,7 @@ const ONES = Object.keys(SMALL); // index = value, 0..19
 const TENS_WORDS = ["", "", ...Object.keys(TENS)];
 
 // What a language needs to say an amount: 0-99 in words, the scale words, and the currency words.
-type Vocabulary = {
+export type Vocabulary = {
   under100: (n: number) => string[];
   hundred: string; thousand: string; lakh: string; crore: string;
   rupee: string; rupees: string; and: string; paisa: string;
@@ -227,14 +227,17 @@ function wholeWords(n: number, v: Vocabulary): string[] {
   ];
 }
 
-function inWords(amount: number, v: Vocabulary): string {
+/** An amount as a list of words in `v` (a language, or the ear's recorded clips). */
+export function amountParts(amount: number, v: Vocabulary): string[] {
   const cents = Math.round(amount * 100);
   const rupees = Math.floor(cents / 100);
   const paisa = cents % 100;
   const words = [...wholeWords(rupees, v), rupees === 1 ? v.rupee : v.rupees];
   if (paisa) words.push(v.and, ...under1000(paisa, v), v.paisa);
-  return words.join(" ");
+  return words;
 }
+
+const inWords = (amount: number, v: Vocabulary) => amountParts(amount, v).join(" ");
 
 /** 5000 -> "five thousand rupees"; 150000 -> "one lakh fifty thousand rupees" (what Verbi speaks). */
 export function amountInWords(amount: number): string {

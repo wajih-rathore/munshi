@@ -4,6 +4,7 @@ import type { Intent, Payee, Txn } from "@/lib/contracts";
 import { enDialogue as t } from "@/lib/i18n/en-dialogue";
 import { amountInWords, parseAmount } from "@/lib/money";
 import { matchPayee, type PayeeCandidate } from "@/lib/names";
+import { earLines } from "@/verbi/audio/ear/clips";
 import type { PrepareBody, Prepared } from "@/verbi/client";
 import { spokenDate, spokenMonth } from "@/verbi/screens/camera/readback";
 import type { ApiCall, CameraResult, DialogueEvent, Effect, Flow, Say, State, Target } from "./types";
@@ -25,9 +26,19 @@ export const cue = (name: Cue): Effect[] =>
 
 const mayHearPrivate = (s: State) => s.privacy === "private" || s.privacy === "open";
 
-/** The single place where privacy is enforced: sensitive text is swapped for a hint when the mode does not allow it. */
-const say = (s: State, text: string, sensitive = false): Say =>
-  sensitive && !mayHearPrivate(s) ? { type: "say", text: t.privateHidden, sensitive: false } : { type: "say", text, sensitive };
+/**
+ * The single place where privacy is enforced: sensitive text is swapped for a hint when the mode does not allow it.
+ * In Private mode with ear mode on, a line that has a recorded version (`ear` clips) is played at the ear instead.
+ */
+const say = (s: State, text: string, sensitive = false, ear?: string[]): Say =>
+  sensitive && !mayHearPrivate(s)
+    ? { type: "say", text: t.privateHidden, sensitive: false }
+    : sensitive && ear && s.ear && s.privacy === "private"
+      ? { type: "say", text, sensitive, ear }
+      : { type: "say", text, sensitive };
+
+/** What the payment is, said before the hold (at the ear as "send ... to this person"). */
+const readBackLine = (s: State, p: Prepared) => say(s, p.paymentIntent.readBack, true, earLines.readBack(p.paymentIntent));
 
 const api = (c: ApiCall): Effect => ({ type: "api", ...c });
 const same = (s: State): Step => ({ state: s, effects: [] });
@@ -101,7 +112,7 @@ function handle(s: State, e: DialogueEvent): Step {
     }
     case "summary":
       if (waitingFor(f) !== "summary") return same(s);
-      return { state: { ...s, flow: NONE }, effects: [say(s, t.balance(amountInWords(e.summary.balance)), true)] };
+      return { state: { ...s, flow: NONE }, effects: [say(s, t.balance(amountInWords(e.summary.balance)), true, earLines.balance(e.summary.balance))] };
     case "history":
       if (waitingFor(f) !== "transactions") return same(s);
       if (!e.txns.length) return { state: { ...s, flow: NONE }, effects: [say(s, t.historyNone)] };
@@ -122,7 +133,7 @@ function handle(s: State, e: DialogueEvent): Step {
       if (e.decision === "block") return done(s, "blocked", f.prepared, [...cue("failure"), say(s, t.guardianBlocked)]);
       return {
         state: { ...s, screen: "confirm", flow: { kind: "confirm", prepared: f.prepared } },
-        effects: [...cue("understood"), say(s, t.guardianAllowed), say(s, f.prepared.paymentIntent.readBack, true), say(s, t.holdToPay)],
+        effects: [...cue("understood"), say(s, t.guardianAllowed), readBackLine(s, f.prepared), say(s, t.holdToPay)],
       };
     }
     case "tick": {
@@ -143,7 +154,7 @@ function handle(s: State, e: DialogueEvent): Step {
       const { amount, payeeName } = f.prepared.paymentIntent;
       if (!e.result.ok) return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.failed(e.result.reason ?? ""))], e.result.reason);
       const receipt = e.result.txn ? [say(s, t.receipt(e.result.txn.id.replace(/[^a-z0-9]/gi, "").slice(-4)), true)] : [];
-      return done(s, "paid", f.prepared, [...cue("success"), say(s, t.paid(amountInWords(amount), payeeName), true), ...receipt]);
+      return done(s, "paid", f.prepared, [...cue("success"), say(s, t.paid(amountInWords(amount), payeeName), true, earLines.paid(amount)), ...receipt]);
     }
     case "api_error":
       if (waitingFor(f) !== e.call) return same(s);
@@ -173,6 +184,8 @@ function handle(s: State, e: DialogueEvent): Step {
       return same({ ...s, onCall: e.onCall });
     case "set_privacy":
       return same({ ...s, privacy: e.privacy });
+    case "set_ear":
+      return same({ ...s, ear: e.on });
     case "open":
       return same({ ...s, screen: e.screen });
   }
@@ -361,7 +374,7 @@ function prepare(s: State, body: PrepareBody): Step {
 }
 
 function onPrepared(s: State, prepared: Prepared): Step {
-  const { risk, readBack } = prepared.paymentIntent;
+  const { risk } = prepared.paymentIntent;
   const reasons = sentences(risk.reasons);
   if (risk.level === "blocked") return done(s, "blocked", prepared, [...cue("failure"), say(s, t.blocked(reasons))]);
   if (risk.level === "high" || risk.requiresGuardian)
@@ -374,10 +387,10 @@ function onPrepared(s: State, prepared: Prepared): Step {
     const left = risk.cooldownSeconds || CANCEL_WINDOW;
     return {
       state: { ...confirm, flow: { kind: "cancel_window", prepared, left } },
-      effects: [say(s, readBack, true), ...cue("warning"), say(s, t.cancelWindow(reasons, left)), { type: "timer", seconds: left }],
+      effects: [readBackLine(s, prepared), ...cue("warning"), say(s, t.cancelWindow(reasons, left)), { type: "timer", seconds: left }],
     };
   }
-  return { state: { ...confirm, flow: { kind: "confirm", prepared } }, effects: [say(s, readBack, true), say(s, t.holdToPay)] };
+  return { state: { ...confirm, flow: { kind: "confirm", prepared } }, effects: [readBackLine(s, prepared), say(s, t.holdToPay)] };
 }
 
 // ---- camera ----

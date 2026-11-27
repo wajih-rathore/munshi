@@ -56,7 +56,7 @@ export type VerbiView =
   | { screen: "menu"; page?: number } // page: the first view shown; paging is local
   | { screen: "scam"; state: "input" | "listening" | "analysing" }
   | { screen: "scam"; state: "verdict"; verdict: Verdict; quote: string; reasons: readonly string[] }
-  | { screen: "settings"; rate: SpeechRate; detail: Detail; cameraTone: boolean; page?: number }
+  | { screen: "settings"; rate: SpeechRate; detail: Detail; cameraTone: boolean; ear: boolean; page?: number }
   | { screen: "frozen"; kind: "frozen" | "locked" }
   | { screen: "amount"; payee?: Person }; // "count it like cash"
 
@@ -83,6 +83,7 @@ export type VerbiAction =
   | { type: "set_detail"; detail: Detail }
   | { type: "set_privacy"; privacy: Privacy }
   | { type: "set_camera_tone"; on: boolean }
+  | { type: "set_ear"; on: boolean } // turning it on runs the one-time earpiece check first
   | { type: "guardian" }; // settings: change the guardian
 
 export type OnAction = (action: VerbiAction) => void;

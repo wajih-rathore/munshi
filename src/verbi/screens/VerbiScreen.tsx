@@ -34,7 +34,7 @@ export function VerbiScreen({ view, ctx, onAction, level }: VerbiScreenProps) {
     case "scam":
       return <ScamXray view={view} ctx={ctx} onAction={onAction} level={level} />;
     case "settings":
-      return <Settings rate={view.rate} detail={view.detail} cameraTone={view.cameraTone} ctx={ctx} onAction={onAction} page={view.page} />;
+      return <Settings rate={view.rate} detail={view.detail} cameraTone={view.cameraTone} ear={view.ear} ctx={ctx} onAction={onAction} page={view.page} />;
     case "frozen":
       return <Frozen kind={view.kind} ctx={ctx} onAction={onAction} />;
     case "amount":

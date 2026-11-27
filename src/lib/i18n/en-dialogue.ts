@@ -19,6 +19,8 @@ export const enDialogue = {
   stopped: "Okay. Stopped.",
   error: "Sorry, something went wrong. Please try again.",
   privateHidden: "That is private. Choose earphones or phone at your ear in settings to hear it.",
+  holdToEar: "Hold the phone to your ear to hear it.", // ear mode: said aloud, never with the value
+  spokenAtEar: "(spoken at the ear)", // the console caption for a line played at the ear
 
   // balance and history
   balance: (amount: string) => `You have ${amount}.`,
