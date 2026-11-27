@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { toContext } from "@/verbi/app/view";
+import { initialState } from "@/verbi/dialogue";
 import type { OnboardingView, VerbiAction } from "@/verbi/screens/view";
-import { advance, START } from "./flow";
+import { advance, hearingPrefs, START } from "./flow";
 
 const run = (actions: VerbiAction[]) => actions.reduce<OnboardingView | "done">((v, a) => (v === "done" ? v : advance(v, a)), START);
 
@@ -36,6 +38,16 @@ describe("onboarding flow", () => {
     expect(advance({ screen: "onboarding", step: "listen" }, { type: "skip" }, false)).toMatchObject({ step: "passkey" });
     expect(advance(START, { type: "skip" }, true)).toBe("done");
     expect(advance({ screen: "onboarding", step: "passkey", status: "idle" }, { type: "skip" }, false)).toBe("done");
+  });
+
+  it("saves how to hear private things as the prefs Settings uses, and the status row shows it", () => {
+    expect(hearingPrefs("earphones")).toEqual({ privacy: "private", audio: "earphones" });
+    expect(hearingPrefs("phone")).toEqual({ privacy: "private", audio: "phone" });
+    expect(hearingPrefs("vibration")).toEqual({ privacy: "quiet", audio: "vibration" });
+    for (const choice of ["earphones", "phone", "vibration"] as const) {
+      const { privacy, audio } = hearingPrefs(choice);
+      expect(toContext(initialState({ privacy }), audio, null)).toMatchObject({ privacy, audio: choice });
+    }
   });
 
   it("ignores actions that mean nothing on a step", () => {
