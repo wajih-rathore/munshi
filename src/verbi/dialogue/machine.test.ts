@@ -388,6 +388,11 @@ describe("camera", () => {
     expect(navs(r.effects)).toEqual(["confirm"]);
   });
 
+  it("says the bill's month and due date as a person would", () => {
+    const r = run(PRIVATE, intent({ type: "pay_bill" }), { type: "camera_result", result: { mode: "bill", bill: { ...bill, month: "2026-11", dueDate: "2026-12-18" } } });
+    expect(r.said).toContain(t.bill("LESCO", "November 2026", words(3450), "18 December 2026"));
+  });
+
   it("note: says the value and keeps the camera open", () => {
     const r = run(PRIVATE, intent({ type: "scan", mode: "note" }), { type: "camera_result", result: { mode: "note", note: 5000 } });
     expect(r.said).toEqual([t.scanNote, t.note(words(5000))]);
@@ -405,6 +410,7 @@ describe("camera", () => {
     const qr = { kind: "p2p" as const, payeeName: "Ali Khan", valid: true, raw: "0002" };
     let r = run(PRIVATE, intent({ type: "scan", mode: "qr" }), { type: "camera_result", result: { mode: "qr", qr } });
     expect(r.said.at(-1)).toBe(t.howMuchShop);
+    expect(r.s.screen).toBe("home"); // asked by voice: the camera has no talk target
     r = run(r.s, heard("700"));
     expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "qr", qr: "0002", amount: 700, onCall: false } }]);
 

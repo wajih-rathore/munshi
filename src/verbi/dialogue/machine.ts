@@ -5,6 +5,7 @@ import { enDialogue as t } from "@/lib/i18n/en-dialogue";
 import { amountInWords, parseAmount } from "@/lib/money";
 import { matchPayee, type PayeeCandidate } from "@/lib/names";
 import type { PrepareBody, Prepared } from "@/verbi/client";
+import { spokenDate, spokenMonth } from "@/verbi/screens/camera/readback";
 import type { ApiCall, CameraResult, DialogueEvent, Effect, Flow, Say, State, Target } from "./types";
 
 type Step = { state: State; effects: Effect[] };
@@ -386,7 +387,7 @@ function cameraResult(s: State, r: CameraResult): Step {
       return { state: s, effects: [...cue("success"), say(s, t.note(amountInWords(r.note)))] }; // stay: the next note can be scanned
     case "bill": {
       const { bill } = r;
-      const line = say(s, t.bill(bill.biller, bill.month, amountInWords(bill.amountDue), bill.dueDate), true);
+      const line = say(s, t.bill(bill.biller, spokenMonth(bill.month), amountInWords(bill.amountDue), spokenDate(bill.dueDate)), true);
       const next = prepare(s, { kind: "bill", bill: { biller: bill.biller, consumerNumber: bill.consumerNumber }, amount: bill.amountDue, onCall: s.onCall });
       return { state: next.state, effects: [line, ...next.effects] };
     }
@@ -398,7 +399,8 @@ function cameraResult(s: State, r: CameraResult): Step {
         const next = withAmount(s, { kind: "qr", qr }, qr.amount);
         return { state: next.state, effects: [line, ...next.effects] };
       }
-      return { state: { ...s, flow: { kind: "ask_amount", to: { kind: "qr", qr } } }, effects: [line, say(s, t.howMuchShop)] };
+      // The amount is asked by voice, so back to the talk surface (the camera has no talk target).
+      return { state: { ...s, screen: "home", flow: { kind: "ask_amount", to: { kind: "qr", qr } } }, effects: [line, say(s, t.howMuchShop)] };
     }
   }
 }
