@@ -40,7 +40,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - 🔜 Urdu: amounts, screens and speech ([#26](https://github.com/wajih-rathore/munshi/issues/26), [#27](https://github.com/wajih-rathore/munshi/issues/27), [#28](https://github.com/wajih-rathore/munshi/issues/28))
 - 🔜 Hold the phone to your ear to hear private answers without earphones ([#37](https://github.com/wajih-rathore/munshi/issues/37))
 - 🔜 Works smoothly with TalkBack ([#30](https://github.com/wajih-rathore/munshi/issues/30))
-- 🔜 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
+- 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 
 ## Where the demo is simulated
 The bank, its balance and its payees are simulated (Sahulat Bank). Bill payments and Raast transfers use the shapes of real Pakistani payment APIs but go to the simulated bank.

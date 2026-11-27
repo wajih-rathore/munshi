@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AudioLines, Check, Hash, Headphones, OctagonX, Pointer, QrCode, Smartphone, TriangleAlert, UserPlus, Vibrate } from "lucide-react";
+import { Check, CircleHelp, Hash, Headphones, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { enScreens } from "@/lib/i18n/en-screens";
 import { Button, Face, IconLabel, SpeakOnTouch, ThumbprintGlyph, ThumbprintHold } from "@/ui";
 import { playEarcon, type EarconName } from "@/verbi/audio/earcons";
-import { haptic } from "@/verbi/audio/haptics";
+import { haptic, type HapticName } from "@/verbi/audio/haptics";
 import { speak } from "@/verbi/audio/tts";
 import { Line } from "./Line";
 import { rowClass } from "./Menu";
@@ -62,16 +62,19 @@ function Welcome({ onAction }: { onAction: OnAction }) {
   );
 }
 
-const LEGEND: { earcon: EarconName & ("listenStart" | "success" | "warning" | "failure"); icon: typeof Check; tone: string; word: string }[] = [
-  { earcon: "listenStart", icon: AudioLines, tone: "text-primary", word: t.sounds.listening },
+// Listening is taught by the welcome step's hold; these are the outcomes, each a sound plus a vibration.
+const LEGEND: { earcon: EarconName & HapticName; icon: typeof Check; tone: string; word: string }[] = [
   { earcon: "success", icon: Check, tone: "text-good", word: t.sounds.done },
   { earcon: "warning", icon: TriangleAlert, tone: "text-warn", word: t.sounds.careful },
   { earcon: "failure", icon: OctagonX, tone: "text-stop", word: t.sounds.stopped },
+  { earcon: "notUnderstood", icon: CircleHelp, tone: "text-fg", word: t.sounds.notUnderstood },
+  { earcon: "locked", icon: Snowflake, tone: "text-fg", word: t.sounds.frozen },
+  { earcon: "guardianAlert", icon: Users, tone: "text-fg", word: t.sounds.family },
 ];
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
-/** Step 5: the sound legend. Each sound plays, then its word; the row lights while it plays. */
+/** Step 5: the sound legend. Each sound plays with its vibration, then its word; the row lights while it plays. */
 function Sounds({ onAction }: { onAction: OnAction }) {
   const [current, setCurrent] = useState(-1);
   const [played, setPlayed] = useState(false);
@@ -98,11 +101,11 @@ function Sounds({ onAction }: { onAction: OnAction }) {
   return (
     <>
       <Title>{t.sounds.title}</Title>
-      <ul className="flex flex-1 flex-col justify-center gap-2">
+      <ul className="flex flex-1 flex-col justify-center gap-1">
         {LEGEND.map(({ icon: Icon, tone, word }, i) => (
-          <li key={word} aria-current={i === current || undefined} className={`flex items-center gap-5 rounded-slab px-4 py-3 ${i === current ? "bg-raised" : ""}`}>
-            <Icon aria-hidden className={`size-12 shrink-0 ${tone}`} />
-            <span className="text-v-md">{word}</span>
+          <li key={word} aria-current={i === current || undefined} className={`flex items-center gap-5 rounded-slab px-4 py-2 ${i === current ? "bg-raised" : ""}`}>
+            <Icon aria-hidden className={`size-10 shrink-0 ${tone}`} />
+            <span className="text-v-sm font-semibold">{word}</span>
           </li>
         ))}
       </ul>

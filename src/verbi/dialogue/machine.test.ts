@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Payee, PaymentIntent, RiskLevel, Txn } from "@/lib/contracts";
 import { enDialogue as t } from "@/lib/i18n/en-dialogue";
 import { amountInWords as words } from "@/lib/money";
+import { HAPTICS } from "@/verbi/audio/haptics";
 import type { Prepared } from "@/verbi/client";
-import { reduce } from "./machine";
+import { cue, CUES, reduce } from "./machine";
 import { initialState, type DialogueEvent, type Effect, type State } from "./types";
 
 const payee = (id: string, nickname: string, accountTitle: string, isNew = false): Payee => ({
@@ -81,6 +82,23 @@ describe("voice loop", () => {
       });
       expect(r.said).toEqual([t.privateHidden]);
     }
+  });
+
+  it("every cue but understood and tick vibrates, with a pattern from haptics.ts", () => {
+    for (const name of CUES) {
+      const vibrate = cue(name).filter((x) => x.type === "vibrate");
+      expect(vibrate, name).toEqual(name === "understood" || name === "tick" ? [] : [{ type: "vibrate", name }]);
+      if (vibrate.length) expect(HAPTICS[name as keyof typeof HAPTICS], name).toBeDefined();
+    }
+  });
+
+  it("quiet mode: an outcome still plays its earcon and vibration when the private line is withheld", () => {
+    const signing = run(initialState({ privacy: "quiet" }), ...send("Ali Khan", 5000), { type: "prepared", prepared: prepared("low") }, { type: "hold_complete" }).s;
+    const paid = run(signing, { type: "confirmed", result: { ok: true } });
+    expect(paid.effects).toEqual(expect.arrayContaining([{ type: "earcon", name: "success" }, { type: "vibrate", name: "success" }]));
+    expect(paid.said).toEqual([t.privateHidden]);
+    const failed = run(signing, { type: "confirmed", result: { ok: false, reason: "" } });
+    expect(failed.effects).toEqual(expect.arrayContaining([{ type: "earcon", name: "failure" }, { type: "vibrate", name: "failure" }]));
   });
 
   it("talking interrupts speech", () => {

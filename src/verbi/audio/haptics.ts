@@ -3,14 +3,15 @@
 export const HAPTICS = {
   listenStart: [30],
   listenStop: [30],
-  notUnderstood: [30, 200, 30],
-  warning: [300],
+  // Outcomes are told apart by the number of pulses first, then by length (docs/DESIGN.md §6.3).
+  notUnderstood: [50, 150, 50], // two light taps
+  warning: [300], // one long
   // 1500 ms with rising duty: the hold-to-confirm feel.
   hold: [20, 200, 30, 170, 40, 140, 55, 110, 70, 85, 90, 60, 115, 40, 140, 20, 115],
-  success: [50, 70, 50],
-  failure: [60, 60, 60, 60, 60],
-  cancelled: [20],
-  locked: [700],
+  success: [100, 100, 300], // short, long: "da-DUM"
+  failure: [100, 100, 100, 100, 100], // three short
+  cancelled: [50], // one light tap
+  locked: [300, 100, 300], // two long
   guardianAlert: [200, 100, 200, 100, 400],
   activate: [15],
   tick: [10],
