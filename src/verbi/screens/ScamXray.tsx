@@ -52,7 +52,7 @@ export function ScamXray({ view, ctx, onAction, level }: { view: ScamView; ctx: 
             <figure className="flex min-h-26 w-full flex-col overflow-hidden rounded-card border-2 border-line text-start">
               <figcaption className="sr-only">{t.scam.quote}</figcaption>
               <MoreBelow className="p-4">
-                <blockquote className="text-v-sm text-pretty break-words">
+                <blockquote dir="auto" className="text-v-sm text-pretty break-words">
                   <Quote aria-hidden className="me-2 inline size-7 align-baseline text-fg-2" />
                   {ctx.privacy === "open" ? view.quote : maskDigits(view.quote)}
                 </blockquote>

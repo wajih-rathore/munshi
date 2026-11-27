@@ -69,7 +69,7 @@ function Signature({ view, open, onAction }: { view: ConfirmView; open: boolean;
             {view.secondsLeft}
           </p>
           <p className="sr-only">{t.common.seconds(view.secondsLeft)}</p>
-          <p className="text-v-sm text-fg-2">{t.confirm.cooldownHint}</p>
+          <p className="text-center text-v-sm text-fg-2">{t.confirm.cooldownHint}</p>
           {cancel}
         </div>
       );
