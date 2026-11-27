@@ -230,7 +230,7 @@ export function CameraScreen({
     : phase.said;
 
   return (
-    <Surface kind="verbi" safe className="flex min-h-dvh flex-col">
+    <Surface kind="verbi" safe className="flex min-h-[calc(100dvh-var(--dev-bar,0px))] flex-col">
       <main
         aria-labelledby={titleId}
         onKeyDown={(e) => e.key === "Escape" && cancel()}

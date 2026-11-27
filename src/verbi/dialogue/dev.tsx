@@ -1,7 +1,7 @@
 "use client";
 // Dev-only utterance injection (docs/07 "Dev and testing hooks"): type what you would say, as if spoken.
 // Screens mount <DevInjector/>; it renders only with ?dev=1 in the URL. Used by E2E and the emulator.
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { DialogueEvent } from "./types";
 
 type Props = { dispatch: (e: DialogueEvent) => void; onCall: boolean };
@@ -10,7 +10,7 @@ export function UtteranceBox({ dispatch, onCall }: Props) {
   const [text, setText] = useState("");
   return (
     <form
-      className="flex flex-wrap items-center gap-2"
+      className="flex h-full items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (text.trim()) dispatch({ type: "heard", text: text.trim() });
@@ -38,12 +38,22 @@ export function UtteranceBox({ dispatch, onCall }: Props) {
 const noSubscribe = () => () => {};
 const isDev = () => new URLSearchParams(window.location.search).get("dev") === "1";
 
-/** Fixed to the bottom of the screen; renders nothing unless the URL has ?dev=1. */
+const BAR = "3.25rem";
+
+/** Fixed to the bottom of the screen; renders nothing unless the URL has ?dev=1. It sets --dev-bar so the Verbi
+ *  screens shrink by its height instead of sitting underneath it. */
 export function DevInjector(props: Props) {
   const dev = useSyncExternalStore(noSubscribe, isDev, () => false);
+  useEffect(() => {
+    if (!dev) return;
+    document.documentElement.style.setProperty("--dev-bar", BAR);
+    return () => {
+      document.documentElement.style.removeProperty("--dev-bar");
+    };
+  }, [dev]);
   if (!dev) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 bg-neutral-800/90 p-2 text-sm text-white">
+    <div style={{ height: BAR, background: "#262626" }} className="fixed inset-x-0 bottom-0 z-50 px-2 text-sm text-white">
       <UtteranceBox {...props} />
     </div>
   );
