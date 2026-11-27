@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Lexend } from "next/font/google";
 import { APP_NAME, BANK_NAME } from "@/config/app";
+import { SwRegister } from "./sw-register";
 import "./globals.css";
 
 // Atkinson Hyperlegible for words everywhere (docs/DESIGN.md §2.6); the mono is only for the console's data panel.
@@ -27,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${lexend.variable} antialiased`}>
-      <body className="flex flex-col">{children}</body>
+      <body className="flex flex-col">
+        {children}
+        <SwRegister />
+      </body>
     </html>
   );
 }

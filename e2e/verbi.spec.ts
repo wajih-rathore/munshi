@@ -9,6 +9,7 @@ test.describe.configure({ mode: "serial" }); // one demo account on one server
 declare global {
   interface Window {
     __spoken: string[];
+    __notes: string[];
   }
 }
 
@@ -114,5 +115,30 @@ test("(d) send fifty thousand to Bilal Ahmed on a call: guard pause, the guardia
   await expect(page.getByRole("heading", { name: "Hamza stopped this" })).toBeVisible();
   await shot(page, "b5-guard-blocked");
   expect(await balance(page)).toBe(84_350);
+  await son.close();
+});
+
+test("(d) the guardian's phone, page in the background: a notification with no amount or name", async ({ page, browser }) => {
+  const son = await browser.newPage();
+  await son.context().grantPermissions(["notifications"]); // what "Turn on alerts" asks for
+  await son.goto("/guardian");
+  expect(await son.evaluate(() => navigator.serviceWorker.ready.then((r) => r.active?.scriptURL))).toMatch(/\/sw\.js$/);
+  // Headless Chromium keeps every tab visible (a second tab or a minimised window did not hide it), so stub the
+  // page into the background. showNotification is a spy.
+  await son.evaluate(() => {
+    window.__notes = [];
+    ServiceWorkerRegistration.prototype.showNotification = async (title, options) => void window.__notes.push(`${title} ${options?.body}`);
+    Object.defineProperty(document, "visibilityState", { get: () => "hidden" });
+  });
+
+  await page.getByLabel("On a call").check();
+  await say(page, "send fifty thousand to Bilal Ahmed");
+  await page.getByRole("button", { name: "No, it is my choice" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Asking Hamza" })).toBeVisible();
+
+  await expect.poll(() => son.evaluate(() => window.__notes), { timeout: 15_000 }).toHaveLength(1);
+  const [note] = await son.evaluate(() => window.__notes);
+  expect(note).toContain("Ammi");
+  expect(note).not.toMatch(/\d|rs\b|rupee|thousand|bilal|ahmed/i);
   await son.close();
 });

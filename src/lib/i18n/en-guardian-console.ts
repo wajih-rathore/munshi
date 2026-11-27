@@ -45,7 +45,8 @@ export const enGuardian = {
     expired: (who: string) => `${who}'s transfer is no longer waiting for you.`,
   },
   back: "Back to home",
-  notifyBody: (who: string, amount: string) => `${who} is trying to send ${amount}. Open to block or allow.`,
+  // A lock screen is public: never an amount or a payee name here.
+  notifyBody: (who: string) => `${who} is trying to send a large amount. Tap to check.`,
 
   dev: { simulate: "Simulate alert", expire: "Simulate expiry" },
 };

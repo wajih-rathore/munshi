@@ -23,6 +23,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - ✅ Tamper-proof: if anyone changes the amount, swaps the person or reuses an old approval, the bank rejects it.
 - ✅ Scam pause: a large payment to someone new while you're on a phone call makes Munshi stop and ask, "Is someone on the phone asking you to do this?"
 - ✅ Family Guard: risky transfers wait for a trusted family member to approve on their own phone. They can block it with one tap, and nothing is ever approved automatically.
+- 🧪 Family Guard alerts arrive as a phone notification, even when the family member's Family Guard page is in the background. It never shows the amount or who the money is for, and tapping it opens the alert ([#46](https://github.com/wajih-rathore/munshi/issues/46)).
 - ✅ Scam X-ray: read out a suspicious message ("your account is blocked, share your OTP") and Munshi tells you it's a scam and why.
 - ✅ Booby-trapped notes don't work: payment notes that try to give orders are read out as quotes and never obeyed.
 - ✅ Freeze your account by voice. Unfreezing needs your fingerprint.
