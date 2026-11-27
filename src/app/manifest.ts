@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: APP_NAME,
     start_url: "/bank",
     display: "standalone",
-    background_color: "#000000",
-    theme_color: "#000000",
+    background_color: "#F3F4F0", // porcelain; theme = the cobalt header of the bank home (docs/DESIGN.md §8)
+    theme_color: "#1F48AE",
     icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
   };
 }

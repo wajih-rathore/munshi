@@ -7,7 +7,7 @@ export default function BankHome() {
     <main className="p-6">
       <h1 className="text-2xl font-semibold">{en.bankName}</h1>
       <p>{en.placeholder}</p>
-      <Link href="/verbi" className="mt-6 inline-block rounded bg-black px-4 py-3 text-white">
+      <Link href="/verbi" className="mt-6 inline-block rounded bg-void px-4 py-3 text-chalk">
         {en.bank.openVerbi}
       </Link>
     </main>

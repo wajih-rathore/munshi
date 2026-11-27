@@ -22,3 +22,5 @@ export type PaymentIntent = {
 export type BillInfo = { biller: string; consumerNumber: string; month: string; amountDue: number; dueDate: string; amountAfterDue?: number };
 export type QrInfo = { kind: 'merchant' | 'p2p'; payeeName?: string; iban?: string; raastId?: string; amount?: number; city?: string; valid: boolean; raw: string };
 export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian' | 'bank' | 'redteam'; type: string; payload: unknown };
+/** Pakistani rupee notes in circulation (camera note mode, the "count it like cash" picker). */
+export type Denomination = 10 | 20 | 50 | 100 | 500 | 1000 | 5000;
