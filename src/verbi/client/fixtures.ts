@@ -10,9 +10,9 @@ const karachiDay = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: 
 
 const PAYEES: Payee[] = [
   { id: "p-ali-khan", nickname: "Ali Khan", accountTitle: "ALI KHAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
-  { id: "p-ali-raza", nickname: "Ali Raza", accountTitle: "ALI RAZA", bank: "Meezan Bank", accountTail: "7781", isNew: false },
-  { id: "p-bilal", nickname: "Bilal", accountTitle: "MUHAMMAD BILAL TRADERS", bank: "HBL", accountTail: "3390", isNew: false },
-  { id: "p-grocery", nickname: "Grocery store", accountTitle: "AL-MADINA GENERAL STORE", bank: "UBL", accountTail: "6610", isNew: false },
+  { id: "p-ali-raza", nickname: "Ali Raza", accountTitle: "ALI RAZA", bank: "Roshan Bank", accountTail: "7781", isNew: false },
+  { id: "p-bilal", nickname: "Bilal", accountTitle: "MUHAMMAD BILAL TRADERS", bank: "Barkat Bank", accountTail: "3390", isNew: false },
+  { id: "p-grocery", nickname: "Grocery store", accountTitle: "AL-MADINA GENERAL STORE", bank: "Sahulat Wallet", accountTail: "6610", isNew: false },
   { id: "p-lesco", nickname: "LESCO", accountTitle: "LAHORE ELECTRIC SUPPLY COMPANY", bank: "Kuickpay", accountTail: "0001", isNew: false },
   { id: "p-bilal-ahmed", nickname: "Bilal Ahmed", accountTitle: "BILAL AHMED", bank: "JS Bank", accountTail: "9032", isNew: true },
 ];

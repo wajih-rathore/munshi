@@ -17,8 +17,14 @@ const median = (xs: number[]) => {
   return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0;
 };
 
+/** "ALI KHAN" -> "Ali Khan": some speech voices spell out all-caps words. */
+const titleCase = (title: string) => title.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
 export class MockBankAdapter implements BankAdapter {
-  constructor(private readonly store: Store) {}
+  constructor(
+    private readonly store: Store,
+    private readonly quiet = false, // don't log balance/history reads (see getBank)
+  ) {}
 
   private async account(): Promise<Account> {
     const account = await this.store.get<Account>(BANK_KEYS.account);
@@ -34,7 +40,7 @@ export class MockBankAdapter implements BankAdapter {
 
   async getSummary(): Promise<AccountSummary> {
     const { holderName, accountTail, balance, guardianName, frozen } = await this.account();
-    await logBank("balance.inquiry", { result: "ok" });
+    if (!this.quiet) await logBank("balance.inquiry", { result: "ok" });
     return { holderName, accountTail, balance, currency: "PKR", guardianName, frozen };
   }
 
@@ -47,7 +53,7 @@ export class MockBankAdapter implements BankAdapter {
       .filter((t) => !day || pkDay(Date.parse(t.ts)) === day)
       .filter((t) => !payee || t.counterparty.toLowerCase().includes(payee))
       .slice(0, query.count ?? 100);
-    await logBank("history.inquiry", { query, result: "ok" });
+    if (!this.quiet) await logBank("history.inquiry", { query, result: "ok" });
     return rows;
   }
 
@@ -90,7 +96,12 @@ export class MockBankAdapter implements BankAdapter {
   async resolveQr(payload: string): Promise<QrInfo> {
     const qr = parseEmvQr(payload);
     await logBank("qr.resolve", { amount: qr.amount, result: qr.valid ? "valid" : "invalid" });
-    return qr;
+    if (!qr.valid || qr.payeeName || !qr.iban) return qr;
+    // A P2P code carries only the IBAN: fetch the account title, as Raast apps do. This bank knows its seeded payees.
+    const accountTail = qr.iban.slice(-4);
+    const payee = (await this.listPayees()).find((p) => p.accountTail === accountTail);
+    await logBank("title.fetch", { accountTail, result: payee ? "found" : "not_found" });
+    return payee ? { ...qr, payeeName: titleCase(payee.accountTitle) } : qr;
   }
 
   // shortcut: read-modify-write on balance and history, not atomic across instances; fine for one demo user.

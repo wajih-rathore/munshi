@@ -22,6 +22,13 @@ describe("http client", () => {
     expect(f.mock.calls[0][0]).toBe("/api/bank/transactions?count=3&day=today");
   });
 
+  it("marks every request as Verbi's, so the bank log can tell it from the host app's", async () => {
+    const f = fetchOnce(json({ holderName: "N", accountTail: "1", balance: 1, currency: "PKR" }), json({ verdict: "ok", reasons: [], say: "" }));
+    await createApi("/api", f).summary();
+    await createApi("/api", f).checkScam("hello");
+    for (const [, init] of f.mock.calls) expect(init?.headers).toMatchObject({ "x-verbi-client": "1" });
+  });
+
   it("rejects a response that does not match the contract", async () => {
     await expect(createApi("/api", fetchOnce(json({ balance: "lots" }))).summary()).rejects.toThrow();
   });

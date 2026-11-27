@@ -1,6 +1,6 @@
 // GET /api/bank/transactions?count=&day=&payee=: history, newest first (BankAdapter.listTransactions).
 import { z } from "zod";
-import { getBank } from "@/server/bank/adapter";
+import { getBank, quietUnlessVerbi } from "@/server/bank/adapter";
 import { readQuery } from "@/server/http";
 
 const Query = z.object({
@@ -12,5 +12,5 @@ const Query = z.object({
 export async function GET(req: Request) {
   const query = readQuery(req, Query);
   if (query instanceof Response) return query;
-  return Response.json(await getBank().listTransactions(query));
+  return Response.json(await getBank(quietUnlessVerbi(req)).listTransactions(query));
 }

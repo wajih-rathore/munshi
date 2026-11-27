@@ -47,6 +47,7 @@ export type BankFields = {
   signatureValid?: boolean;
   result?: string;
   query?: TxnQuery;
+  accountTail?: string; // last 4 digits only, never a full IBAN
   request?: Record<string, string>; // a Kuickpay request body (ids, codes and amounts only)
 };
 
@@ -54,7 +55,16 @@ export function logBank(type: string, fields: BankFields) {
   return appendEvent("bank", type, { ...fields, audioReceived: false, transcriptReceived: false });
 }
 
-/** The active adapter (MockBankAdapter over getStore()). */
-export function getBank(): BankAdapter {
-  return new MockBankAdapter(getStore());
+/** Requests from the Verbi client carry this header (src/verbi/client/http.ts). */
+export const VERBI_CLIENT_HEADER = "x-verbi-client";
+
+/**
+ * The active adapter (MockBankAdapter over getStore()). `quiet` skips logging balance and history reads, so the host
+ * app's page loads don't fill the console's "what the bank received" panel.
+ */
+export function getBank({ quiet = false }: { quiet?: boolean } = {}): BankAdapter {
+  return new MockBankAdapter(getStore(), quiet);
 }
+
+/** Balance and history reads are logged only for the Verbi client; the host app and the console read quietly. */
+export const quietUnlessVerbi = (req: Request) => ({ quiet: req.headers.get(VERBI_CLIENT_HEADER) !== "1" });

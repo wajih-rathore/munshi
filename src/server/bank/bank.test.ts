@@ -37,6 +37,7 @@ const BANK_FIELDS = new Set([
   "signatureValid",
   "result",
   "query",
+  "accountTail",
   "request",
   "audioReceived",
   "transcriptReceived",
