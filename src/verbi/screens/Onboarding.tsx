@@ -40,7 +40,7 @@ function Welcome({ onAction }: { onAction: OnAction }) {
       <div className="pointer-events-none relative flex flex-1 items-center">
         <Line phase={held ? "listening" : "idle"} />
       </div>
-      <p aria-hidden className="pointer-events-none relative flex flex-col items-center gap-4 text-center text-v-sm text-fg-2">
+      <p aria-hidden className="pointer-events-none relative flex flex-col items-center gap-4 text-center text-v-sm">
         <Pointer className="size-14" />
         {t.welcome.hint}
       </p>

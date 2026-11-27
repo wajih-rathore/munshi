@@ -54,7 +54,13 @@ export function ScamXray({ view, ctx, onAction, level }: { view: ScamView; ctx: 
             </ul>
           </div>
           <div className="flex flex-col gap-3">
-            <Button variant="quiet" speakOnTouch onClick={() => onAction({ type: "pick", action: "check" })}>
+            <Button
+              variant="secondary"
+              icon={ACTIONS.check.icon}
+              earcon={ACTIONS.check.earcon}
+              speakOnTouch
+              onClick={() => onAction({ type: "pick", action: "check" })}
+            >
               {t.scam.another}
             </Button>
             <Button size="lg" speakOnTouch onClick={() => onAction({ type: "dismiss" })}>

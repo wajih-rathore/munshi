@@ -24,7 +24,7 @@ export function Frozen({ kind, ctx, onAction }: { kind: "frozen" | "locked"; ctx
     );
   return (
     <div className="relative flex flex-1 flex-col">
-      <div className="pointer-events-none relative">
+      <div className="relative z-10">
         <Strip ctx={{ ...ctx, frozen: true }} />
       </div>
       <div className="pointer-events-none relative flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
@@ -32,7 +32,7 @@ export function Frozen({ kind, ctx, onAction }: { kind: "frozen" | "locked"; ctx
         <h1 className="text-v-lg text-balance">{t.frozen.frozen}</h1>
       </div>
       <TalkSurface label={t.home.surface} onAction={onAction} className="absolute inset-0 focus-visible:-outline-offset-8" />
-      <p aria-hidden className="pointer-events-none relative px-6 text-center text-v-sm text-fg-2">
+      <p aria-hidden className="pointer-events-none relative px-6 text-center text-v-sm">
         {t.home.hint.frozen}
       </p>
       <Alternatives onAction={onAction} />

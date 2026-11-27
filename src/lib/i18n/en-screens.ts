@@ -20,6 +20,9 @@ export const enScreens = {
     seconds: (n: number) => `${n} ${n === 1 ? "second" : "seconds"}`,
   },
 
+  // One word per audio route for the one-row status strip; the full sentence is its label and is spoken on touch.
+  strip: { audio: { earphones: "Earphones", phone: "Phone", speaker: "Speaker", vibration: "Vibrate" } },
+
   onboarding: {
     welcome: {
       title: `Welcome to ${APP_NAME}`,

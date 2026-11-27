@@ -13,11 +13,12 @@ export const Strip = ({ ctx }: { ctx: VerbiContext }) => (
 /** Say again / Menu: the single-pointer alternatives to the two-finger tap and the swipe (WCAG 2.5.1). */
 export function Alternatives({ onAction }: { onAction: OnAction }) {
   return (
-    <div className="relative flex justify-between gap-3 px-4 pt-2 pb-6">
-      <Button variant="quiet" icon={Repeat} speakOnTouch onClick={() => onAction({ type: "repeat" })}>
+    // Icon over label: two bordered buttons side by side at Verbi's 28 px text only fit stacked.
+    <div className="relative grid grid-cols-2 gap-3 px-6 pt-4 pb-6">
+      <Button variant="secondary" icon={Repeat} speakOnTouch onClick={() => onAction({ type: "repeat" })} className="flex-col gap-1! px-2!">
         {t.common.sayAgain}
       </Button>
-      <Button variant="quiet" icon={Menu} speakOnTouch onClick={() => onAction({ type: "menu" })}>
+      <Button variant="secondary" icon={Menu} speakOnTouch onClick={() => onAction({ type: "menu" })} className="flex-col gap-1! px-2!">
         {t.common.menu}
       </Button>
     </div>
@@ -33,7 +34,7 @@ export function Home({ phase, ctx, onAction, level }: { phase: HomePhase; ctx: V
   return (
     <div className="relative flex flex-1 flex-col">
       <h1 className="sr-only">{t.home.title}</h1>
-      <div className="pointer-events-none relative">
+      <div className="relative z-10">
         <Strip ctx={ctx} />
       </div>
       <TalkSurface label={t.home.surface} onAction={onAction} className="absolute inset-0 focus-visible:-outline-offset-8">
@@ -44,7 +45,7 @@ export function Home({ phase, ctx, onAction, level }: { phase: HomePhase; ctx: V
           {word}
         </span>
       </TalkSurface>
-      <p aria-hidden className="pointer-events-none relative mt-auto px-6 text-center text-v-sm text-fg-2">
+      <p aria-hidden className="pointer-events-none relative mt-auto px-6 text-center text-v-sm">
         {ctx.frozen && phase === "idle" ? t.home.hint.frozen : t.home.hint[phase]}
       </p>
       <Alternatives onAction={onAction} />
