@@ -69,6 +69,8 @@ export const enDialogue = {
 
   // freeze
   frozenNow: "Your account is frozen. No money can leave it.",
+  unfrozen: "Your account is open again. You can send money.",
+  unfreezeFailed: "The fingerprint did not work. Your account is still frozen. Hold again, or say cancel.",
 
   // camera
   scanBill: "Hold the bill in front of the camera. I will guide you.",

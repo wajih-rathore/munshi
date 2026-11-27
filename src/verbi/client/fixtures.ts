@@ -131,6 +131,8 @@ export function createFixtureApi(now: () => number = Date.now): VerbiApi {
     waitForGuardian: (_id, signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true })),
     enrolPasskey: async () => true,
     signIn: async () => true,
+    freeze: async () => true,
+    unfreeze: async () => false,
     async resetDemo() {
       balance = 84_350;
       txns = seedTxns(now());

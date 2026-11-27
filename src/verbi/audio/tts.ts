@@ -52,10 +52,15 @@ export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? (language === "en" ? "en-IN" : "ur-PK");
     u.rate = rate;
+    u.onboundary = () => void (lastWord = performance.now());
     u.onend = u.onerror = () => resolve();
     s.speak(u);
   });
 }
+
+let lastWord = -Infinity;
+/** performance.now() of the last word boundary spoken (drives the Line while speaking; some voices send none). */
+export const lastWordAt = () => lastWord;
 
 export function cancelSpeech() {
   synth()?.cancel();
