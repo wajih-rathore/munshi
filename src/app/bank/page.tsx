@@ -1,15 +1,10 @@
-// A1: Sahulat Bank home (host app): balance card, recent activity, and the button that opens Verbi.
-import Link from "next/link";
-import { en } from "@/lib/i18n/en";
+// A1: Sahulat Bank home (host app), behind the A3 sign-in. The night slab launches Verbi.
+import type { Viewport } from "next";
+import { BankApp } from "@/bank/BankApp";
 
-export default function BankHome() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">{en.bankName}</h1>
-      <p>{en.placeholder}</p>
-      <Link href="/verbi" className="mt-6 inline-block rounded bg-void px-4 py-3 text-chalk">
-        {en.bank.openVerbi}
-      </Link>
-    </main>
-  );
+// The status bar matches the cobalt header (docs/DESIGN.md §8).
+export const viewport: Viewport = { themeColor: "#1F48AE" };
+
+export default function BankPage() {
+  return <BankApp />;
 }
