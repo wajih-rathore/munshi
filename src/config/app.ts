@@ -1,5 +1,5 @@
-// Single place for names and feature flags. "Verbi" is a working name: rename it here only.
-export const APP_NAME = "Verbi";
+// Single place for names and feature flags. The product is "Munshi" (the code keeps the working name verbi).
+export const APP_NAME = "Munshi";
 export const BANK_NAME = "Sahulat Bank";
 
 export const FLAGS = {

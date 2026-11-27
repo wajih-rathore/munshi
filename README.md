@@ -1,6 +1,8 @@
-# Verbi
+# Munshi
 
-Verbi (working name) is a banking companion that listens, sees and protects. People who can't see well, can't read, or are elderly talk to it ("send five thousand to Ali"), point the phone camera at a paper bill, a rupee note or a Raast QR code, and approve payments with a hold and their phone's passkey instead of a PIN. It warns about scams and can pause a risky payment until a family member approves it. This repo is a hackathon prototype: Verbi runs embedded in **Sahulat Bank**, a fictional bank with a simulated ledger. Only the settlement is simulated; voice, camera, QR decoding and passkeys are real.
+Live: https://askmunshi.vercel.app
+
+Munshi is a banking companion that listens, sees and protects. People who can't see well, can't read, or are elderly talk to it ("send five thousand to Ali"), point the phone camera at a paper bill, a rupee note or a Raast QR code, and approve payments with a hold and their phone's passkey instead of a PIN. It warns about scams and can pause a risky payment until a family member approves it. This repo is a hackathon prototype: Munshi runs embedded in **Sahulat Bank**, a fictional bank with a simulated ledger. Only the settlement is simulated; voice, camera, QR decoding and passkeys are real.
 
 Design and architecture notes are in [`docs/`](docs/); start with [`docs/07-architecture.md`](docs/07-architecture.md).
 
