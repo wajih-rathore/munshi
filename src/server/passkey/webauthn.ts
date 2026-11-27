@@ -50,8 +50,13 @@ const toWebAuthn = (c: StoredCredential) => ({ ...c, publicKey: new Uint8Array(B
 async function credentials(): Promise<Record<string, StoredCredential>> {
   return (await getStore().get<Record<string, StoredCredential>>(CREDENTIALS_KEY)) ?? {};
 }
+/** Passkeys kept per account. Every fresh device (and every e2e run) enrols a new one; an unbounded list grew past
+ *  what the authenticator accepts in allowCredentials and broke sign-in. Oldest (first inserted) go first. */
+export const MAX_CREDENTIALS = 10;
+
 async function saveCredential(c: StoredCredential) {
-  await getStore().set(CREDENTIALS_KEY, { ...(await credentials()), [c.id]: c });
+  const all = { ...(await credentials()), [c.id]: c };
+  await getStore().set(CREDENTIALS_KEY, Object.fromEntries(Object.entries(all).slice(-MAX_CREDENTIALS)));
 }
 
 /** The fields the passkey signs. */
