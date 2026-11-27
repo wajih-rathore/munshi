@@ -1,0 +1,390 @@
+// The conversation brain: a pure reducer (state, event) -> (state, effects). No timers, no I/O, no React.
+// Voice only expresses intent: money moves after hold + passkey on the confirm screen, never on a spoken "yes".
+import type { Intent, Payee, Txn } from "@/lib/contracts";
+import { enDialogue as t } from "@/lib/i18n/en-dialogue";
+import { amountInWords, parseAmount } from "@/lib/money";
+import { matchPayee, type PayeeCandidate } from "@/lib/names";
+import type { PrepareBody, Prepared } from "@/verbi/client";
+import type { ApiCall, CameraResult, DialogueEvent, Effect, Flow, Say, State, Target } from "./types";
+
+type Step = { state: State; effects: Effect[] };
+
+const NONE: Flow = { kind: "none" };
+const TZ = "Asia/Karachi";
+const DAY = 86_400_000;
+const CANCEL_WINDOW = 10; // docs/07: medium risk gets a 10 s cancel window
+
+// Names shared by audio/earcons.ts and audio/haptics.ts.
+type Cue = "listenStart" | "listenStop" | "understood" | "notUnderstood" | "warning" | "success" | "failure" | "cancelled" | "tick" | "locked";
+
+/** Earcon plus its vibration (docs/DESIGN.md §6.1: understood and tick never vibrate). */
+const cue = (name: Cue): Effect[] =>
+  name === "understood" || name === "tick" ? [{ type: "earcon", name }] : [{ type: "earcon", name }, { type: "vibrate", name }];
+
+const mayHearPrivate = (s: State) => s.privacy === "private" || s.privacy === "open";
+
+/** The single place where privacy is enforced: sensitive text is swapped for a hint when the mode does not allow it. */
+const say = (s: State, text: string, sensitive = false): Say =>
+  sensitive && !mayHearPrivate(s) ? { type: "say", text: t.privateHidden, sensitive: false } : { type: "say", text, sensitive };
+
+const api = (c: ApiCall): Effect => ({ type: "api", ...c });
+const same = (s: State): Step => ({ state: s, effects: [] });
+const names = (ps: Payee[]) => ps.map((p) => p.nickname);
+/** "MUHAMMAD BILAL TRADERS" -> "Muhammad Bilal Traders": some TTS voices spell out all-caps words. */
+const speakName = (x: string) => (x === x.toUpperCase() ? x.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) : x);
+const sentences = (reasons: string[]) => reasons.map((r) => r.trim().replace(/([^.!?])$/, "$1.")).join(" ");
+
+/** The flow's pending API call, so late or stale results are ignored. */
+function waitingFor(f: Flow): ApiCall["call"] | null {
+  switch (f.kind) {
+    case "parse":
+      return "intent";
+    case "wait":
+      return f.for === "history" ? "transactions" : f.for;
+    case "resolve":
+      return "payees";
+    case "prepare":
+      return "prepare";
+    case "signing":
+      return "confirm";
+    case "guardian":
+      return "guardian";
+    default:
+      return null;
+  }
+}
+
+const MONEY_FLOWS = new Set<Flow["kind"]>(["resolve", "ask_payee", "ask_amount", "prepare", "cancel_window", "guardian", "confirm", "signing"]);
+
+export function reduce(s: State, e: DialogueEvent): Step {
+  const step = handle(s, e);
+  const says = step.effects.filter((x): x is Say => x.type === "say");
+  const busy = step.effects.some((x) => x.type === "api" && x.call !== "guardian"); // the guardian wait is not "thinking"
+  const nav: Effect[] = step.state.screen !== s.screen ? [{ type: "navigate", screen: step.state.screen }] : [];
+  return {
+    state: {
+      ...step.state,
+      phase: busy ? "thinking" : says.length ? "speaking" : step.state.phase,
+      lastSaid: says.length ? says : step.state.lastSaid,
+    },
+    effects: [...nav, ...step.effects],
+  };
+}
+
+function handle(s: State, e: DialogueEvent): Step {
+  const f = s.flow;
+  switch (e.type) {
+    case "talk_start":
+      return { state: { ...s, phase: "listening" }, effects: [{ type: "silence" }, { type: "listen", on: true }, ...cue("listenStart")] };
+    case "talk_end":
+      return { state: { ...s, phase: "thinking" }, effects: [{ type: "listen", on: false }, ...cue("listenStop")] };
+    case "spoken":
+      return s.phase === "speaking" ? { state: { ...s, phase: "idle" }, effects: [] } : same(s);
+    case "heard":
+      return heard(s, e.text);
+    case "no_speech":
+      return miss(s, t.noSpeech);
+    case "speech_error":
+      if (e.error === "unsupported") return menuMode(s, t.voiceUnavailable);
+      if (e.error === "denied" || e.error === "no_mic") return { state: { ...s, phase: "idle" }, effects: [say(s, t.micDenied)] };
+      return miss(s, t.notUnderstood);
+    case "intent":
+      return intent(s, e.intent);
+    case "understood": {
+      if (f.kind !== "parse") return same(s);
+      const i = e.result.intent;
+      // cancel/repeat/help/unknown act on what was going on before (camera, history...); anything else starts fresh.
+      const keep = i.type === "cancel" || i.type === "repeat" || i.type === "help" || i.type === "unknown";
+      return intent({ ...s, flow: keep ? f.back : NONE }, i);
+    }
+    case "summary":
+      if (waitingFor(f) !== "summary") return same(s);
+      return { state: { ...s, flow: NONE }, effects: [say(s, t.balance(amountInWords(e.summary.balance)), true)] };
+    case "history":
+      if (waitingFor(f) !== "transactions") return same(s);
+      if (!e.txns.length) return { state: { ...s, flow: NONE }, effects: [say(s, t.historyNone)] };
+      return {
+        state: { ...s, flow: { kind: "history", items: e.txns, index: 0, now: e.now } },
+        effects: [say(s, t.historyIntro(e.txns.length)), ...readTxn(s, e.txns[0], e.now)],
+      };
+    case "payees":
+      return f.kind === "resolve" ? findPayee(s, f.name, e.payees, f.amount) : same(s);
+    case "prepared":
+      return f.kind === "prepare" ? onPrepared(s, e.prepared) : same(s);
+    case "scam_verdict":
+      if (waitingFor(f) !== "scam") return same(s);
+      return { state: { ...s, flow: NONE }, effects: [...cue(e.verdict.verdict === "ok" ? "understood" : "warning"), say(s, e.verdict.say)] };
+    case "guardian": {
+      if (f.kind !== "guardian" || f.prepared.paymentIntent.id !== e.intentId) return same(s);
+      if (e.decision === "block") return done(s, "blocked", f.prepared, [...cue("failure"), say(s, t.guardianBlocked)]);
+      return {
+        state: { ...s, screen: "confirm", flow: { kind: "confirm", prepared: f.prepared } },
+        effects: [...cue("understood"), say(s, t.guardianAllowed), say(s, f.prepared.paymentIntent.readBack, true), say(s, t.holdToPay)],
+      };
+    }
+    case "tick": {
+      if (f.kind !== "cancel_window") return same(s);
+      if (f.left > 1) return { state: { ...s, flow: { ...f, left: f.left - 1 } }, effects: cue("tick") };
+      return { state: { ...s, flow: { kind: "confirm", prepared: f.prepared } }, effects: [{ type: "timer_stop" }, say(s, t.holdToPay)] };
+    }
+    case "hold_complete":
+      if (f.kind !== "confirm") return same(s);
+      return { state: { ...s, flow: { kind: "signing", prepared: f.prepared } }, effects: [api({ call: "confirm", prepared: f.prepared })] };
+    case "confirmed": {
+      if (f.kind !== "signing") return same(s);
+      const { amount, payeeName } = f.prepared.paymentIntent;
+      if (!e.result.ok) return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.failed(e.result.reason ?? ""))]);
+      const receipt = e.result.txn ? [say(s, t.receipt(e.result.txn.id.replace(/[^a-z0-9]/gi, "").slice(-4)), true)] : [];
+      return done(s, "paid", f.prepared, [...cue("success"), say(s, t.paid(amountInWords(amount), payeeName), true), ...receipt]);
+    }
+    case "api_error":
+      if (waitingFor(f) !== e.call) return same(s);
+      // After the passkey we cannot know whether the bank executed it, so never claim "no money was sent".
+      if (f.kind === "signing") return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.confirmUnknown)]);
+      if (f.kind === "guardian") return done(s, "failed", f.prepared, [...cue("failure"), say(s, t.paymentError)]);
+      if (f.kind === "parse") return { state: { ...s, flow: f.back }, effects: [...cue("failure"), say(s, t.error)] };
+      return { state: { ...s, flow: NONE }, effects: [...cue("failure"), say(s, MONEY_FLOWS.has(f.kind) ? t.paymentError : t.error)] };
+    case "camera_result":
+      return f.kind === "camera" ? cameraResult(s, e.result) : same(s);
+    case "choose_payee": {
+      const payee = f.kind === "ask_payee" && f.pool.find((p) => p.id === e.payeeId);
+      if (!payee || f.kind !== "ask_payee") return same(s);
+      // Picked by face, nothing was said: check the title against the saved nickname instead.
+      return withPayee({ ...s, misses: 0 }, matchPayee(payee.nickname, [payee]).candidates[0], f.amount);
+    }
+    case "choose_amount":
+      return f.kind === "ask_amount" && e.amount > 0 ? withAmount({ ...s, misses: 0 }, f.to, e.amount) : same(s);
+    case "dismiss": {
+      if (f.kind === "signing") return cancel(s); // too late to leave: the result is on its way
+      const step = MONEY_FLOWS.has(f.kind) ? cancel(s) : { state: { ...s, flow: NONE }, effects: [] };
+      return { state: { ...step.state, screen: "home" }, effects: step.effects };
+    }
+    case "set_on_call":
+      return same({ ...s, onCall: e.onCall });
+    case "set_privacy":
+      return same({ ...s, privacy: e.privacy });
+  }
+}
+
+/** Words that must work in every state, instantly and without the server. */
+function quickIntent(text: string): Intent | "next" | null {
+  const x = text.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  if (/\b(cancel|stop)\b/.test(x) || /^(no|enough|never ?mind|go back)$/.test(x)) return { type: "cancel" };
+  if (/\brepeat\b|\bsay (it|that) again\b/.test(x) || /^(again|once more|pardon|what)$/.test(x)) return { type: "repeat" };
+  if (/^(help|what can i say)$/.test(x)) return { type: "help" };
+  if (/^(next|skip|next one|go on|continue)$/.test(x)) return "next";
+  return null;
+}
+
+function heard(s: State, text: string): Step {
+  const f = s.flow;
+  const quick = quickIntent(text);
+  if (quick === "next") return f.kind === "history" ? historyNext(s, f) : toServer(s, text);
+  if (quick) return intent(s, quick);
+  switch (f.kind) {
+    case "ask_amount": {
+      const amount = parseAmount(text);
+      if (amount && amount > 0) return withAmount({ ...s, misses: 0 }, f.to, amount);
+      return { state: { ...s, screen: "amount_picker" }, effects: [...cue("notUnderstood"), say(s, t.countLikeCash)] };
+    }
+    case "ask_payee":
+      return answerPayee(s, text, f);
+    // A payment is open: other talk must not silently drop it.
+    case "confirm":
+      return { state: s, effects: [say(s, t.holdToPay)] };
+    case "guardian":
+      return { state: s, effects: [say(s, t.guardianWaiting)] };
+    case "prepare":
+    case "cancel_window":
+    case "signing":
+      return { state: s, effects: [say(s, t.pleaseWait)] };
+    default:
+      return toServer(s, text);
+  }
+}
+
+const toServer = (s: State, text: string): Step => ({
+  state: { ...s, flow: { kind: "parse", back: s.flow } },
+  effects: [api({ call: "intent", text, onCall: s.onCall })],
+});
+
+function intent(s0: State, i: Intent): Step {
+  const s = i.type === "unknown" ? s0 : { ...s0, misses: 0 };
+  const home = { ...s, screen: "home" as const };
+  switch (i.type) {
+    case "cancel":
+      return cancel(s);
+    case "repeat":
+      return { state: s, effects: s.lastSaid.length ? [{ type: "silence" }, ...s.lastSaid] : [say(s, t.nothingToRepeat)] };
+    case "help":
+      return { state: s, effects: [say(s, t.help)] };
+    case "unknown":
+      return miss(s, t.unknown);
+    case "balance":
+      return { state: { ...home, flow: { kind: "wait", for: "summary" } }, effects: [...cue("understood"), api({ call: "summary" })] };
+    case "history":
+      return {
+        state: { ...home, flow: { kind: "wait", for: "history" } },
+        effects: [...cue("understood"), api({ call: "transactions", query: { count: i.count, day: i.day, payee: i.payee } })],
+      };
+    case "send_money":
+      if (s.frozen) return { state: { ...home, flow: NONE }, effects: [...cue("failure"), say(s, t.frozen)] };
+      // Always fetch payees fresh: a new payee may have been added since the last request.
+      return { state: { ...home, flow: { kind: "resolve", name: i.payee, amount: i.amount } }, effects: [...cue("understood"), api({ call: "payees" })] };
+    case "pay_bill":
+    case "scan": {
+      const mode = i.type === "pay_bill" ? "bill" : i.mode;
+      const line = mode === "bill" ? t.scanBill : mode === "note" ? t.scanNote : t.scanQr;
+      return { state: { ...s, screen: `camera_${mode}` as const, flow: { kind: "camera", mode } }, effects: [...cue("understood"), say(s, line)] };
+    }
+    case "check_message":
+      if (!i.text) return { state: { ...s, screen: "scam_xray", flow: NONE }, effects: [say(s, t.pasteMessage)] };
+      return { state: { ...s, flow: { kind: "wait", for: "scam" } }, effects: [...cue("understood"), api({ call: "scam", text: i.text })] };
+    case "freeze":
+      return { state: { ...home, frozen: true, flow: NONE }, effects: [...cue("locked"), say(s, t.frozenNow)] };
+  }
+}
+
+function cancel(s: State): Step {
+  const f = s.flow;
+  if (f.kind === "signing") return { state: s, effects: [say(s, t.tooLateToCancel)] }; // the signed request is already with the bank
+  const stopTimer: Effect[] = f.kind === "cancel_window" ? [{ type: "timer_stop" }] : [];
+  const effects: Effect[] = [{ type: "silence" }, ...stopTimer, ...cue("cancelled")];
+  if (f.kind === "cancel_window" || f.kind === "guardian" || f.kind === "confirm") return done(s, "cancelled", f.prepared, [...effects, say(s, t.cancelled)]);
+  const line = MONEY_FLOWS.has(f.kind) ? t.cancelled : t.stopped;
+  return { state: { ...s, flow: NONE, screen: "home" }, effects: [...effects, say(s, line)] };
+}
+
+const done = (s: State, outcome: "paid" | "failed" | "cancelled" | "blocked", prepared: Prepared, effects: Effect[]): Step => ({
+  state: { ...s, flow: { kind: "done", outcome, prepared } },
+  effects,
+});
+
+function miss(s: State, line: string): Step {
+  if (s.misses + 1 >= 2) return menuMode(s, t.menuMode);
+  return { state: { ...s, misses: s.misses + 1 }, effects: [...cue("notUnderstood"), say(s, line)] };
+}
+
+const menuMode = (s: State, line: string): Step => ({
+  state: { ...s, misses: 0, flow: NONE, screen: "menu" },
+  effects: [...cue("notUnderstood"), say(s, line)],
+});
+
+// ---- history ----
+
+function dayLabel(ts: string, now: number): string {
+  const day = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ms);
+  const at = Date.parse(ts);
+  if (day(at) === day(now)) return t.today;
+  if (day(at) === day(now - DAY)) return t.yesterday;
+  return t.onDate(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "long" }).format(at));
+}
+
+/** Memos are outside text: quoted, never parsed for commands. Flagged ones get a warning first. */
+function readTxn(s: State, x: Txn, now: number): Effect[] {
+  const when = dayLabel(x.ts, now);
+  const amount = amountInWords(x.amount);
+  const who = speakName(x.counterparty);
+  const main = x.direction === "out" ? t.paidTo(when, amount, who) : t.gotFrom(when, amount, who);
+  const memo = x.memo ? ` ${x.flaggedMemo ? t.memoFlagged(x.memo) : t.memo(x.memo)}` : "";
+  return [...(x.flaggedMemo ? cue("warning") : []), say(s, main + memo, true)];
+}
+
+function historyNext(s: State, f: Extract<Flow, { kind: "history" }>): Step {
+  const index = f.index + 1;
+  if (index >= f.items.length) return { state: { ...s, flow: NONE }, effects: [say(s, t.historyEnd)] };
+  return { state: { ...s, flow: { ...f, index } }, effects: readTxn(s, f.items[index], f.now) };
+}
+
+// ---- send money ----
+
+// Never guess (names.ts decides): a match is used, close candidates become a question.
+const closest = (c: PayeeCandidate[]) => c.slice(0, 3).map((x) => x.payee);
+
+function findPayee(s: State, name: string, payees: Payee[], amount: number): Step {
+  const ask = (pool: Payee[], line: string): Step => ({ state: { ...s, flow: { kind: "ask_payee", amount, pool } }, effects: [say(s, line)] });
+  if (!name.trim()) return ask(payees, t.whoToPay);
+  const m = matchPayee(name, payees);
+  if (m.status === "match") return withPayee(s, m.candidates[0], amount);
+  if (m.status === "none") return ask(payees, t.notFound(name));
+  return ask(closest(m.candidates), t.whichOne(names(closest(m.candidates))));
+}
+
+function answerPayee(s: State, text: string, f: Extract<Flow, { kind: "ask_payee" }>): Step {
+  const m = matchPayee(text, f.pool);
+  if (m.status === "match") return withPayee({ ...s, misses: 0 }, m.candidates[0], f.amount);
+  const pool = closest(m.candidates);
+  if (m.status === "ambiguous" && pool.length < f.pool.length)
+    return { state: { ...s, flow: { ...f, pool } }, effects: [say(s, t.whichOne(names(pool)))] };
+  return miss(s, f.pool.length <= 3 ? t.sayOneName(names(f.pool)) : t.notFound(text));
+}
+
+function withPayee(s: State, { payee, titleMismatch }: PayeeCandidate, amount: number): Step {
+  const to: Target = { kind: "transfer", payee };
+  const warn: Effect[] = titleMismatch
+    ? [...cue("warning"), say(s, t.mismatch(payee.nickname, speakName(payee.accountTitle)), true)]
+    : [];
+  const next =
+    amount > 0
+      ? withAmount(s, to, amount)
+      : { state: { ...s, flow: { kind: "ask_amount", to } as Flow }, effects: [say(s, t.howMuch(payee.nickname))] };
+  return { state: next.state, effects: [...warn, ...next.effects] };
+}
+
+function withAmount(s: State, to: Target, amount: number): Step {
+  const body: PrepareBody =
+    to.kind === "transfer"
+      ? { kind: "transfer", payeeId: to.payee.id, amount, onCall: s.onCall }
+      : { kind: "qr", qr: to.qr.raw, amount, onCall: s.onCall };
+  return prepare(s, body);
+}
+
+function prepare(s: State, body: PrepareBody): Step {
+  if (s.frozen) return { state: { ...s, flow: NONE, screen: "home" }, effects: [...cue("failure"), say(s, t.frozen)] };
+  return { state: { ...s, flow: { kind: "prepare" } }, effects: [api({ call: "prepare", body })] };
+}
+
+function onPrepared(s: State, prepared: Prepared): Step {
+  const { risk, readBack } = prepared.paymentIntent;
+  const reasons = sentences(risk.reasons);
+  if (risk.level === "blocked") return done(s, "blocked", prepared, [...cue("failure"), say(s, t.blocked(reasons))]);
+  if (risk.level === "high" || risk.requiresGuardian)
+    return {
+      state: { ...s, screen: "guard_pause", flow: { kind: "guardian", prepared } },
+      effects: [...cue("warning"), say(s, t.guardPause(reasons)), api({ call: "guardian", intentId: prepared.paymentIntent.id })],
+    };
+  const confirm = { ...s, screen: "confirm" as const };
+  if (risk.level === "medium") {
+    const left = risk.cooldownSeconds || CANCEL_WINDOW;
+    return {
+      state: { ...confirm, flow: { kind: "cancel_window", prepared, left } },
+      effects: [say(s, readBack, true), ...cue("warning"), say(s, t.cancelWindow(reasons, left)), { type: "timer", seconds: left }],
+    };
+  }
+  return { state: { ...confirm, flow: { kind: "confirm", prepared } }, effects: [say(s, readBack, true), say(s, t.holdToPay)] };
+}
+
+// ---- camera ----
+
+function cameraResult(s: State, r: CameraResult): Step {
+  switch (r.mode) {
+    case "note":
+      return { state: s, effects: [...cue("success"), say(s, t.note(amountInWords(r.note)))] }; // stay: the next note can be scanned
+    case "bill": {
+      const { bill } = r;
+      const line = say(s, t.bill(bill.biller, bill.month, amountInWords(bill.amountDue), bill.dueDate), true);
+      const next = prepare(s, { kind: "bill", bill: { biller: bill.biller, consumerNumber: bill.consumerNumber }, amount: bill.amountDue, onCall: s.onCall });
+      return { state: next.state, effects: [line, ...next.effects] };
+    }
+    case "qr": {
+      const { qr } = r;
+      if (!qr.valid) return { state: s, effects: [...cue("failure"), say(s, t.qrBad)] };
+      const line = say(s, qr.payeeName ? t.qrFor(qr.payeeName) : t.qrNoName, true);
+      if (qr.amount && qr.amount > 0) {
+        const next = withAmount(s, { kind: "qr", qr }, qr.amount);
+        return { state: next.state, effects: [line, ...next.effects] };
+      }
+      return { state: { ...s, flow: { kind: "ask_amount", to: { kind: "qr", qr } } }, effects: [line, say(s, t.howMuchShop)] };
+    }
+  }
+}

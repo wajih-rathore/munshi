@@ -1,0 +1,117 @@
+import type { BillInfo, Intent, Payee, QrInfo, Txn } from "@/lib/contracts";
+import type {
+  AccountSummary,
+  ConfirmResult,
+  GuardianDecision,
+  IntentResult,
+  PrepareBody,
+  Prepared,
+  ScamVerdict,
+  TxnQuery,
+} from "@/verbi/client";
+import type { EarconName } from "@/verbi/audio/earcons";
+import type { HapticName } from "@/verbi/audio/haptics";
+import type { SpeechError } from "@/verbi/speech";
+
+export type Phase = "idle" | "listening" | "thinking" | "speaking";
+/** private = earphones or phone at ear; quiet = tones only; open = speaker by choice. null = not chosen yet. */
+export type PrivacyMode = "private" | "quiet" | "open";
+export type ScanMode = "bill" | "note" | "qr";
+export type Screen = "home" | "menu" | "confirm" | "guard_pause" | "scam_xray" | "amount_picker" | `camera_${ScanMode}`;
+
+export type ApiCall =
+  | { call: "intent"; text: string; onCall: boolean }
+  | { call: "summary" }
+  | { call: "transactions"; query: TxnQuery }
+  | { call: "payees" }
+  | { call: "prepare"; body: PrepareBody }
+  | { call: "confirm"; prepared: Prepared }
+  | { call: "scam"; text: string }
+  | { call: "guardian"; intentId: string };
+
+/** `sensitive` = contains private values and was allowed by the privacy mode (route it to the private channel). */
+export type Say = { type: "say"; text: string; sensitive: boolean };
+
+export type Effect =
+  | Say
+  | { type: "silence" } // stop speaking now (barge-in, cancel)
+  | { type: "earcon"; name: EarconName } // playEarcon(name)
+  | { type: "vibrate"; name: HapticName } // haptic(name)
+  | { type: "navigate"; screen: Screen }
+  | { type: "listen"; on: boolean }
+  | { type: "timer"; seconds: number } // runtime sends one `tick` per second until `timer_stop`
+  | { type: "timer_stop" }
+  | ({ type: "api" } & ApiCall);
+
+export type CameraResult = { mode: "bill"; bill: BillInfo } | { mode: "note"; note: number } | { mode: "qr"; qr: QrInfo };
+
+export type DialogueEvent =
+  // voice
+  | { type: "talk_start" } // push-to-talk down
+  | { type: "talk_end" } // push-to-talk up
+  | { type: "heard"; text: string } // final transcript (or a dev-injected utterance)
+  | { type: "no_speech" }
+  | { type: "speech_error"; error: SpeechError }
+  | { type: "spoken" } // TTS queue drained
+  // screens and gestures (menu picks, two-finger repeat, cancel gesture, Scam X-ray text)
+  | { type: "intent"; intent: Intent }
+  | { type: "hold_complete" } // thumbprint hold finished on the confirm screen
+  | { type: "camera_result"; result: CameraResult }
+  | { type: "choose_payee"; payeeId: string } // faces picker
+  | { type: "choose_amount"; amount: number } // "count it like cash" picker
+  | { type: "dismiss" } // leave the current screen (closes camera, receipt)
+  | { type: "set_on_call"; onCall: boolean }
+  | { type: "set_privacy"; privacy: PrivacyMode }
+  // api results (dispatched by the runtime)
+  | { type: "understood"; result: IntentResult }
+  | { type: "summary"; summary: AccountSummary }
+  | { type: "history"; txns: Txn[]; now: number }
+  | { type: "payees"; payees: Payee[] }
+  | { type: "prepared"; prepared: Prepared }
+  | { type: "confirmed"; result: ConfirmResult }
+  | { type: "scam_verdict"; verdict: ScamVerdict }
+  | { type: "guardian"; intentId: string; decision: GuardianDecision }
+  | { type: "api_error"; call: ApiCall["call"] }
+  | { type: "tick" };
+
+/** Who gets paid when only the amount is missing. */
+export type Target = { kind: "transfer"; payee: Payee } | { kind: "qr"; qr: QrInfo };
+
+export type Flow =
+  | { kind: "none" }
+  | { kind: "parse"; back: Flow } // utterance is with the intent parser; `back` = what it interrupted
+  | { kind: "wait"; for: "summary" | "history" | "scam" }
+  | { kind: "resolve"; name: string; amount: number } // waiting for payees
+  | { kind: "ask_payee"; amount: number; pool: Payee[] } // pool = everyone (open question) or the close matches
+  | { kind: "ask_amount"; to: Target }
+  | { kind: "camera"; mode: ScanMode }
+  | { kind: "prepare" }
+  | { kind: "cancel_window"; prepared: Prepared; left: number }
+  | { kind: "guardian"; prepared: Prepared }
+  | { kind: "confirm"; prepared: Prepared }
+  | { kind: "signing"; prepared: Prepared }
+  | { kind: "done"; outcome: "paid" | "failed" | "cancelled" | "blocked"; prepared?: Prepared }
+  | { kind: "history"; items: Txn[]; index: number; now: number };
+
+export type State = {
+  phase: Phase;
+  screen: Screen;
+  flow: Flow;
+  misses: number; // not understood in a row; 2 -> menu mode
+  lastSaid: Say[]; // for "repeat"
+  onCall: boolean;
+  privacy: PrivacyMode | null; // null until onboarding: nothing sensitive is spoken
+  frozen: boolean;
+};
+
+export const initialState = (over: Partial<State> = {}): State => ({
+  phase: "idle",
+  screen: "home",
+  flow: { kind: "none" },
+  misses: 0,
+  lastSaid: [],
+  onCall: false,
+  privacy: null,
+  frozen: false,
+  ...over,
+});
