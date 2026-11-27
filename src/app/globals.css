@@ -1,1 +1,337 @@
 @import "tailwindcss";
+@source not "../../.claude"; /* agent worktrees live there; never scan them for classes */
+
+/* Design tokens. docs/DESIGN.md §2 mirrors this file; this file wins. */
+@theme {
+  --color-*: initial; /* only the colours below exist */
+
+  /* A. Sahulat Bank + C. Guardian (light): porcelain and cobalt */
+  --color-porcelain: #f3f4f0;
+  --color-white: #ffffff;
+  --color-ink: #15171c;
+  --color-ink-2: #4e5560;
+  --color-ink-press: #000000;
+  --color-hairline: #dadbd7;
+  --color-edge: #82878c;
+  --color-cobalt: #1f48ae;
+  --color-cobalt-deep: #153585;
+  --color-cobalt-tint: #e1ecff;
+  --color-credit: #21763c;
+  --color-caution: #8d5406;
+  --color-error: #b32322;
+  --color-alert-wash: #fcefd2;
+  --color-alert-ink: #5a3300;
+
+  /* B. Verbi (night) */
+  --color-void: #08080a;
+  --color-void-raised: #1a1916;
+  --color-chalk: #f2efe6;
+  --color-chalk-dim: #b4ae9f;
+  --color-rule: #6e6960;
+  --color-signal: #ffc629;
+  --color-signal-press: #e6ad00;
+  --color-go: #5fd99a;
+  --color-heed: #ff9e4a;
+  --color-halt: #ff6b6b;
+
+  /* D. Console (projector) */
+  --color-stage: #0a0b0d;
+  --color-stage-panel: #121418;
+  --color-stage-rule: #646a76;
+  --color-stage-text: #f4f3ee;
+  --color-stage-text-2: #bdc1c8;
+  --color-tally: #d42b26;
+  --color-blocked: #45d483;
+  --color-passed: #ff7b7b;
+
+  /* Action identity tiles (OKLCH L.82 C.11); icon is always tile-ink */
+  --color-tile-ink: #101114;
+  --color-act-balance: #60dbd4;
+  --color-act-recent: #7eceff;
+  --color-act-send: #b6bcff;
+  --color-act-bill: #e2adf3;
+  --color-act-scan: #fda6c8;
+  --color-act-neutral: #dadcd4;
+
+  /* Rupee notes */
+  --color-note-10: #3f7a28;
+  --color-note-20: #e98a35;
+  --color-note-50: #79438f;
+  --color-note-100: #b63132;
+  --color-note-500: #005c41;
+  --color-note-1000: #1870a1;
+  --color-note-5000: #c1983a;
+
+  /* Faces: deep tones, white initials */
+  --color-face-0: #934c3a;
+  --color-face-1: #876125;
+  --color-face-2: #526d34;
+  --color-face-3: #2e6d7f;
+  --color-face-4: #6c5594;
+  --color-face-5: #396f64;
+
+  /* Type: phone light (bank, guardian) */
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.25rem;
+  --text-caption--font-weight: 500;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5rem;
+  --text-label: 1.0625rem;
+  --text-label--line-height: 1.5rem;
+  --text-label--font-weight: 600;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.625rem;
+  --text-title--font-weight: 600;
+  --text-headline: 1.5rem;
+  --text-headline--line-height: 1.875rem;
+  --text-headline--font-weight: 700;
+  --text-amount: 2.75rem;
+  --text-amount--line-height: 3rem;
+  --text-amount--font-weight: 700;
+  --text-amount--letter-spacing: -0.02em;
+  /* Verbi: 28px minimum */
+  --text-v-sm: 1.75rem;
+  --text-v-sm--line-height: 2.25rem;
+  --text-v-sm--font-weight: 500;
+  --text-v-md: 2.5rem;
+  --text-v-md--line-height: 3rem;
+  --text-v-md--font-weight: 600;
+  --text-v-lg: 3.5rem;
+  --text-v-lg--line-height: 3.875rem;
+  --text-v-lg--font-weight: 700;
+  --text-v-lg--letter-spacing: -0.01em;
+  --text-v-xl: 7.5rem;
+  --text-v-xl--line-height: 1;
+  --text-v-xl--font-weight: 700;
+  /* Console, on the 1920x1080 stage */
+  --text-stage-label: 1.375rem;
+  --text-stage-label--line-height: 1.75rem;
+  --text-stage-label--font-weight: 600;
+  --text-stage-body: 1.625rem;
+  --text-stage-body--line-height: 2.125rem;
+  --text-stage-body--font-weight: 500;
+  --text-stage-title: 1.875rem;
+  --text-stage-title--line-height: 2.25rem;
+  --text-stage-title--font-weight: 700;
+  --text-stage-punch: 2.125rem;
+  --text-stage-punch--line-height: 2.5rem;
+  --text-stage-punch--font-weight: 700;
+  --text-stage-caption: 2.75rem;
+  --text-stage-caption--line-height: 3.5rem;
+  --text-stage-caption--font-weight: 600;
+
+  /* Targets */
+  --spacing-tap: 3rem;
+  --spacing-touch: 4rem;
+  --spacing-reach: 4.5rem;
+
+  --radius-note: 6px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-tile: 18px;
+  --radius-slab: 24px;
+  --radius-phone: 40px;
+  --radius-stage: 4px;
+
+  --shadow-card: 0 1px 2px rgb(21 23 28 / 0.06), 0 6px 16px -4px rgb(21 23 28 / 0.1);
+  --shadow-sheet: 0 -12px 32px -8px rgb(21 23 28 / 0.18);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-breathe: breathe 6s var(--ease-in-out) infinite;
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+}
+
+/* Semantic roles: components use these, Surface switches them (docs/DESIGN.md §2.1). */
+@theme inline {
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  /* Money digits: plain zero (Atkinson's slashed zero reads as an unfamiliar "Ø" next to notes and keypads) */
+  --font-digits: var(--font-lexend), var(--font-atkinson), ui-sans-serif, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-line: var(--line);
+  --color-divider: var(--divider);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-press: var(--primary-press);
+  --color-focus: var(--focus);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-stop: var(--stop);
+}
+
+:root {
+  --dur-press: 120ms;
+  --dur-state: 200ms;
+  --dur-screen: 400ms;
+  --dur-hold: 1500ms;
+  --dur-release: 200ms;
+}
+
+/* Bank is the default surface (and the root, for pages without a Surface). */
+:root,
+[data-surface="bank"],
+[data-surface="guardian"] {
+  color-scheme: light;
+  --canvas: var(--color-porcelain);
+  --raised: var(--color-white);
+  --fg: var(--color-ink);
+  --fg-2: var(--color-ink-2);
+  --line: var(--color-edge);
+  --divider: var(--color-hairline);
+  --primary: var(--color-cobalt);
+  --on-primary: var(--color-white);
+  --primary-press: var(--color-cobalt-deep);
+  --focus: var(--color-cobalt-deep);
+  --good: var(--color-credit);
+  --warn: var(--color-caution);
+  --stop: var(--color-error);
+  --selection: var(--color-cobalt-tint);
+  --card-shadow: var(--shadow-card);
+  --control-h: 3.5rem;
+  --control-text: 1.0625rem;
+  --control-radius: var(--radius-control);
+  --ring: 3px;
+}
+
+[data-surface="guardian"] {
+  --primary: var(--color-ink);
+  --on-primary: var(--color-porcelain);
+  --primary-press: var(--color-ink-press);
+  --focus: var(--color-ink);
+}
+
+[data-surface="verbi"] {
+  color-scheme: dark;
+  --canvas: var(--color-void);
+  --raised: var(--color-void-raised);
+  --fg: var(--color-chalk);
+  --fg-2: var(--color-chalk-dim);
+  --line: var(--color-rule);
+  --divider: var(--color-void-raised);
+  --primary: var(--color-signal);
+  --on-primary: var(--color-void);
+  --primary-press: var(--color-signal-press);
+  --focus: var(--color-signal);
+  --good: var(--color-go);
+  --warn: var(--color-heed);
+  --stop: var(--color-halt);
+  --selection: var(--color-signal);
+  --card-shadow: none;
+  --control-h: 4.5rem;
+  --control-text: 1.75rem;
+  --ring: 4px;
+}
+
+[data-surface="console"] {
+  color-scheme: dark;
+  --canvas: var(--color-stage);
+  --raised: var(--color-stage-panel);
+  --fg: var(--color-stage-text);
+  --fg-2: var(--color-stage-text-2);
+  --line: var(--color-stage-rule);
+  --divider: var(--color-stage-panel);
+  --primary: var(--color-stage-text);
+  --on-primary: var(--color-stage);
+  --primary-press: var(--color-stage-text-2);
+  --focus: var(--color-stage-text);
+  --good: var(--color-blocked);
+  --warn: var(--color-heed);
+  --stop: var(--color-passed);
+  --selection: var(--color-stage-text-2);
+  --card-shadow: none;
+  --control-h: 5.5rem;
+  --control-text: 1.5rem;
+  --control-radius: var(--radius-stage);
+  --ring: 4px;
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-surface="bank"],
+  [data-surface="guardian"] {
+    --fg-2: var(--color-ink);
+  }
+  [data-surface="verbi"] {
+    --fg-2: var(--color-chalk);
+  }
+}
+
+/* Platform layer: make the PWA feel installed (docs/DESIGN.md §8). */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent; /* every control has its own :active */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior: none; /* an app, not a document: no pull-to-refresh */
+  }
+  body {
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    background-color: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+  [data-surface] {
+    background-color: var(--canvas);
+    color: var(--fg);
+    caret-color: var(--primary);
+    accent-color: var(--primary);
+    scrollbar-color: var(--line) transparent;
+  }
+  ::selection {
+    background-color: var(--selection);
+    color: var(--color-ink);
+  }
+  button,
+  a,
+  summary,
+  [role="button"] {
+    touch-action: manipulation; /* no double-tap-zoom wait */
+  }
+  button,
+  [role="button"] {
+    -webkit-user-select: none; /* long-press must not select a control's label */
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em); /* under 16px makes mobile browsers zoom */
+  }
+  :focus-visible {
+    outline: var(--ring) solid var(--focus);
+    outline-offset: var(--ring);
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* Icons: lucide 2px strokes, 2.5px on Verbi (docs/DESIGN.md §9). */
+[data-surface="verbi"] .lucide {
+  stroke-width: 2.5;
+}

@@ -11,7 +11,7 @@ export function Verbi(props: VerbiProps) {
   return (
     <main
       aria-label={en.verbi.surfaceLabel}
-      className="flex min-h-dvh flex-1 items-center justify-center bg-black text-neutral-400"
+      className="flex min-h-dvh flex-1 items-center justify-center bg-void text-chalk-dim"
     >
       <p>{en.verbi.holdToTalk}</p>
     </main>
