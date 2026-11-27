@@ -4,22 +4,23 @@
 import type { Intent } from "@/lib/contracts";
 import { enScreens as t } from "@/lib/i18n/en-screens";
 import type { ActionKey } from "@/ui/actions";
+import { DEMO_FACES } from "@/ui/faces";
 import type { DialogueEvent, PrivacyMode, State } from "@/verbi/dialogue";
 import type { AudioRoute, ConfirmView, Detail, Person, SpeechRate, VerbiContext, VerbiView } from "@/verbi/screens/view";
 
 // shortcut: faces for the seeded payees only (public/demo/faces); a real bank would send a photo URL with the payee.
 const FACES: Record<string, string> = {
-  "ali-khan": "ali-khan",
-  "ali-raza": "ali-raza",
-  bilal: "bilal-traders",
-  "madina-store": "grocery-store",
-  "bilal-ahmed": "bilal-ahmed",
-  "bill:LESCO": "lesco",
+  "ali-khan": DEMO_FACES.aliKhan,
+  "ali-raza": DEMO_FACES.aliRaza,
+  bilal: DEMO_FACES.bilalTraders,
+  "madina-store": DEMO_FACES.groceryStore,
+  "bilal-ahmed": DEMO_FACES.bilalAhmed,
+  "bill:LESCO": DEMO_FACES.lesco,
 };
 
 export function person(payeeId: string, name: string): Person {
-  const face = FACES[payeeId] ?? FACES[payeeId.split(":").slice(0, 2).join(":")]; // bills: "bill:<biller>:<number>"
-  return face ? { name, photo: `/demo/faces/${face}.svg` } : { name };
+  const photo = FACES[payeeId] ?? FACES[payeeId.split(":").slice(0, 2).join(":")]; // bills: "bill:<biller>:<number>"
+  return photo ? { name, photo } : { name };
 }
 
 /** Screen-only state the engine doesn't model: guard question answered (by intent id), settings values. */
