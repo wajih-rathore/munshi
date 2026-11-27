@@ -30,11 +30,11 @@ describe("guardianReasons", () => {
 
 describe("PendingResponse", () => {
   it("accepts the server's PaymentIntent list and drops fields it does not need", () => {
-    const parsed = PendingResponse.parse({ pending: [{ ...intent("a"), nonce: "n", status: "awaiting_guardian" }] });
-    expect(parsed.pending[0]).toEqual(intent("a"));
+    const parsed = PendingResponse.parse([{ ...intent("a"), nonce: "n", status: "awaiting_guardian" }]);
+    expect(parsed[0]).toEqual(intent("a"));
   });
   it("rejects a malformed list", () => {
-    expect(PendingResponse.safeParse({ pending: [{ id: "a" }] }).success).toBe(false);
+    expect(PendingResponse.safeParse([{ id: "a" }]).success).toBe(false);
   });
 });
 

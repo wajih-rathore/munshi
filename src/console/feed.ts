@@ -2,7 +2,7 @@
 // Pure and unit-tested. Every payload is validated here; anything malformed is skipped, never shown raw.
 //
 // Mirror channel (demo-only; the Verbi client posts it with POST /api/events {channel: "mirror", type, payload}):
-//   caption  {speaker: "user" | "verbi", text}        a line she said or heard
+//   caption  {speaker?: "user" | "verbi", text}       a line she said or heard
 //   earcon   {name}                                    an earcon name from src/verbi/audio/earcons.ts
 //   screen   {state: ScreenState, word?}               what her black screen shows (never a name or amount)
 // Bank channel: the server's structured request log ({...fields, audioReceived, transcriptReceived}).
@@ -16,31 +16,28 @@ export type Attack = (typeof ATTACKS)[number];
 export const SCREEN_STATES = ["idle", "listening", "thinking", "speaking", "camera", "confirm", "holding", "done", "failed", "paused"] as const;
 export type ScreenState = (typeof SCREEN_STATES)[number];
 
-const Caption = z.object({ speaker: z.enum(["user", "verbi"]), text: z.string().min(1).max(500) });
+const Caption = z.object({ speaker: z.enum(["user", "verbi"]).optional(), text: z.string().min(1).max(500) });
 const Earcon = z.object({ name: z.string().min(1).max(40) });
 const Screen = z.object({ state: z.enum(SCREEN_STATES), word: z.string().max(60).optional() });
 export const AttackResult = z.object({ attack: z.enum(ATTACKS), blocked: z.boolean(), reason: z.string().max(600) });
 export type AttackResult = z.infer<typeof AttackResult>;
 
-export const EventsResponse = z.object({
-  events: z.array(
-    z.object({
-      id: z.number().int(),
-      ts: z.string(),
-      channel: z.enum(["mirror", "guardian", "bank", "redteam"]),
-      type: z.string(),
-      payload: z.unknown(),
-    }),
-  ),
-});
+/** GET /api/events: events with id > since, oldest first. */
+export const EventsResponse = z.array(
+  z.object({
+    id: z.number().int(),
+    ts: z.string(),
+    channel: z.enum(["mirror", "guardian", "bank", "redteam"]),
+    type: z.string(),
+    payload: z.unknown(),
+  }),
+);
 
 /** GET /api/bank/transactions (newest first), for the ledger view. */
-export const LedgerResponse = z.object({
-  transactions: z.array(
-    z.object({ id: z.string(), ts: z.string(), direction: z.enum(["in", "out"]), amount: z.number(), counterparty: z.string() }),
-  ),
-});
-export type LedgerRow = z.infer<typeof LedgerResponse>["transactions"][number];
+export const LedgerResponse = z.array(
+  z.object({ id: z.string(), ts: z.string(), direction: z.enum(["in", "out"]), amount: z.number(), counterparty: z.string() }),
+);
+export type LedgerRow = z.infer<typeof LedgerResponse>[number];
 
 /** One caption line: the earcons that played before it, then who spoke and what (either part may be missing). */
 export type Line = { id: number; earcons: string[]; speaker?: "user" | "verbi"; text?: string };

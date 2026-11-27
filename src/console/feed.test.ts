@@ -14,11 +14,13 @@ describe("captions", () => {
       ev("mirror", "earcon", { name: "tick" }),
       ev("mirror", "caption", { speaker: "verbi", text: "Pay it?" }),
       ev("mirror", "caption", { speaker: "user", text: "Yes" }),
+      ev("mirror", "caption", { text: "No speaker given" }),
     ]);
     expect(feed.lines.map(({ earcons, speaker, text }) => ({ earcons, speaker, text }))).toEqual([
       { earcons: ["listenStart"], speaker: "user", text: "Pay my electricity bill" },
       { earcons: ["understood", "tick"], speaker: "verbi", text: "Pay it?" },
       { earcons: [], speaker: "user", text: "Yes" },
+      { earcons: [], speaker: undefined, text: "No speaker given" },
     ]);
   });
 
@@ -94,7 +96,7 @@ describe("bankFields", () => {
 
 describe("EventsResponse", () => {
   it("accepts the events route's body", () => {
-    expect(EventsResponse.safeParse({ events: [ev("bank", "x", {})] }).success).toBe(true);
-    expect(EventsResponse.safeParse([ev("bank", "x", {})]).success).toBe(false);
+    expect(EventsResponse.safeParse([ev("bank", "x", {})]).success).toBe(true);
+    expect(EventsResponse.safeParse({ events: [ev("bank", "x", {})] }).success).toBe(false);
   });
 });

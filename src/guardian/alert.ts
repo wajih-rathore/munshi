@@ -13,7 +13,8 @@ export const PendingIntent = z.object({
   risk: z.object({ reasons: z.array(z.string()) }),
 });
 export type PendingIntent = z.infer<typeof PendingIntent>;
-export const PendingResponse = z.object({ pending: z.array(PendingIntent) });
+/** GET /api/guard/pending: the awaiting intents, oldest first. */
+export const PendingResponse = z.array(PendingIntent);
 
 export type ReasonKey = "newPayee" | "large" | "onCall" | "scam" | "lateNight" | "failedBefore" | "helper";
 

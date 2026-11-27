@@ -107,7 +107,7 @@ export function ConsoleApp({ dev }: { dev: boolean }) {
     const parsed = EventsResponse.safeParse(await getJson(`/api/events?since=${feed.since}`));
     if (parsed.success) {
       setMode("live");
-      receive(parsed.data.events);
+      receive(parsed.data);
     } else if (dev) startFixture();
     else setMode("offline");
   });
@@ -133,7 +133,7 @@ export function ConsoleApp({ dev }: { dev: boolean }) {
   async function toggleLedger() {
     if (ledger) return setLedger(null);
     const parsed = LedgerResponse.safeParse(mode === "fixture" ? null : await getJson("/api/bank/transactions?count=6"));
-    setLedger(parsed.success ? parsed.data.transactions : dev ? FIXTURE_LEDGER : "error");
+    setLedger(parsed.success ? parsed.data : dev ? FIXTURE_LEDGER : "error");
   }
 
   const results = ATTACKS.flatMap((a) => feed.attacks[a] ?? []);

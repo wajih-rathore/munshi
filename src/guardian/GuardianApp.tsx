@@ -69,7 +69,7 @@ export function GuardianApp({ dev }: { dev: boolean }) {
   usePoll(async () => {
     const server = await fetch("/api/guard/pending", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => PendingResponse.safeParse(data).data?.pending ?? null)
+      .then((data) => PendingResponse.safeParse(data).data ?? null)
       .catch(() => null);
     setOnline(server !== null);
     // Without the server (and outside dev), keep what is on screen: a network blip must not expire an alert.
