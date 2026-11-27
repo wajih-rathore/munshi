@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Undo2 } from "lucide-react";
 import type { Denomination } from "@/lib/contracts";
-import { en } from "@/lib/i18n/en";
+import { strings } from "@/lib/i18n/live";
 import { haptic } from "@/verbi/audio/haptics";
 import { getSelfVoicing, speak, subscribeSelfVoicing } from "@/verbi/audio/tts";
 import { Button } from "./Button";
@@ -42,7 +42,7 @@ export function CashCounter({
         <button
           key={n}
           type="button"
-          onClick={() => update(addNote(pile, n), en.cash.added(n, total + n))}
+          onClick={() => update(addNote(pile, n), strings.cash.added(n, total + n))}
           className="grid place-items-center rounded-control bg-raised py-3 transition-transform duration-(--dur-press) ease-out motion-safe:active:scale-[0.96]"
         >
           <NoteChip value={n} size="lg" />
@@ -55,16 +55,16 @@ export function CashCounter({
     <div className="flex flex-col gap-6">
       <div className="flex min-h-24 flex-col justify-end gap-3">
         {hideTotal ? (
-          <p className="text-(length:--control-text) text-fg-2">{en.cash.hiddenTotal}</p>
+          <p className="text-(length:--control-text) text-fg-2">{strings.cash.hiddenTotal}</p>
         ) : (
           <>
             <p aria-hidden className="text-v-md">
               {total ? (
                 <>
-                  {en.cash.total} <span className="font-digits font-bold tabular-nums">{en.money.rs(total)}</span>
+                  {strings.cash.total} <span className="font-digits font-bold tabular-nums">{strings.money.rs(total)}</span>
                 </>
               ) : (
-                <span className="font-medium text-fg-2">{en.cash.empty}</span>
+                <span className="font-medium text-fg-2">{strings.cash.empty}</span>
               )}
             </p>
             {pile.length > 0 && (
@@ -77,13 +77,13 @@ export function CashCounter({
           </>
         )}
         <p role="status" className="sr-only">
-          {total ? en.cash.srTotal(total) : ""}
+          {total ? strings.cash.srTotal(total) : ""}
         </p>
       </div>
 
       {tray(BIG)}
       <Button variant="quiet" onClick={() => setSmall(!small)} className="self-start" expanded={small}>
-        {small ? en.cash.fewer : en.cash.smaller}
+        {small ? strings.cash.fewer : strings.cash.smaller}
       </Button>
       {small && tray(SMALL)}
 
@@ -93,12 +93,12 @@ export function CashCounter({
           variant="secondary"
           icon={Undo2}
           disabled={!pile.length}
-          onClick={() => update(takeOne(pile), en.cash.removed(total - pile[pile.length - 1]))}
+          onClick={() => update(takeOne(pile), strings.cash.removed(total - pile[pile.length - 1]))}
         >
-          {en.cash.takeAway}
+          {strings.cash.takeAway}
         </Button>
         <Button disabled={!total} onClick={() => onDone(total)}>
-          {en.cash.done}
+          {strings.cash.done}
         </Button>
       </div>
     </div>

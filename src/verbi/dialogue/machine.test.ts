@@ -568,6 +568,14 @@ describe("Urdu", () => {
     expect(r.said).toEqual([ur.guardianBlocked]);
   });
 
+  it("says the Scam X-ray verdict in Urdu, quoting the message as it is", () => {
+    const r = run(UR, intent({ type: "check_message", text: "You won a  BISP prize" }), {
+      type: "scam_verdict",
+      verdict: { verdict: "scam", reasons: [enCoreLib.scamReasons.prize, "a reason the model wrote"], say: "This looks like a scam." },
+    });
+    expect(r.said).toEqual([`${urCoreLib.verdict.scam} ${urCoreLib.scamReasons.prize} ${urCoreLib.scamAdvice} ${urCoreLib.quote("You won a BISP prize")}`]);
+  });
+
   it("switches language mid-session and sends it with the utterance", () => {
     const r = run(PRIVATE, { type: "set_lang", lang: "ur" }, heard("what is my balance"));
     expect(r.apis).toEqual([{ type: "api", call: "intent", text: "what is my balance", onCall: false, lang: "ur" }]);

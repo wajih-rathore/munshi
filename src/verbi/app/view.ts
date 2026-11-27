@@ -50,7 +50,7 @@ export function toView(s: State, local: Local): VerbiView | null {
     case "scam_xray":
       if (s.phase === "listening") return { screen: "scam", state: "listening" };
       if (f.kind === "wait" && f.for === "scam") return { screen: "scam", state: "analysing" };
-      if (f.kind === "verdict") return { screen: "scam", state: "verdict", verdict: f.verdict.verdict, quote: f.quote, reasons: f.verdict.reasons };
+      if (f.kind === "verdict") return { screen: "scam", state: "verdict", verdict: f.verdict.verdict, quote: f.quote, reasons: f.verdict.reasons.map(say).filter(Boolean) };
       return { screen: "scam", state: "input" };
     case "guard_pause": {
       const reasons = (intent?.risk.reasons ?? []).map(say);
