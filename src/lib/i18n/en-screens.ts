@@ -24,6 +24,15 @@ export const enScreens = {
   strip: { audio: { earphones: "Earphones", phone: "Phone", speaker: "Speaker", vibration: "Vibrate" } },
 
   onboarding: {
+    // Asked before a language is known, so it is written and spoken in both (one line each, each in its own voice).
+    language: {
+      title: "Language\nزبان", // one line each
+      english: "English",
+      urdu: "اردو",
+      arrive:
+        "Choose your language. Touch a choice to hear it. Touch it again to pick it.\n" +
+        "اپنی زبان چنیں۔ سننے کے لیے چھوئیں۔ چننے کے لیے دوبارہ چھوئیں۔",
+    },
     welcome: {
       title: `Welcome to ${APP_NAME}`,
       hint: "Hold anywhere to start",
@@ -160,7 +169,7 @@ export const enScreens = {
       mono: "This phone has one speaker, so it cannot speak only at your ear. On this phone, use earphones to hear private things.",
       unclear: "I could not hear the beeps, so I cannot use your ear on this phone. Use earphones to hear private things. To try again, turn the volume up first.",
     },
-    language: { label: "Language", value: "English", soon: "Urdu coming soon" },
+    language: { label: "Language", value: "English" },
     /** Spoken on touch: the setting, its value, and what a second touch does. */
     spoken: (label: string, value: string) => `${label}: ${value}. Touch again to change.`,
     arrive: "Settings. Touch a setting to hear it. Touch it again to change it.",

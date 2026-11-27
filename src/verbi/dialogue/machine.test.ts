@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Payee, PaymentIntent, RiskLevel, Txn } from "@/lib/contracts";
 import { enDialogue as t } from "@/lib/i18n/en-dialogue";
-import { amountInWords as words } from "@/lib/money";
+import { enCoreLib } from "@/lib/i18n/en-core-lib";
+import { urCoreLib } from "@/lib/i18n/ur-core-lib";
+import { urDialogue as ur } from "@/lib/i18n/ur-dialogue";
+import { amountInWords as words, amountInWordsUr as urWords } from "@/lib/money";
 import { HAPTICS } from "@/verbi/audio/haptics";
 import type { Prepared } from "@/verbi/client";
 import { cue, CUES, reduce } from "./machine";
@@ -61,7 +64,7 @@ describe("voice loop", () => {
     expect(r.effects).toContainEqual({ type: "listen", on: false });
 
     r = run(r.s, heard("what is my balance"));
-    expect(r.apis).toEqual([{ type: "api", call: "intent", text: "what is my balance", onCall: false }]);
+    expect(r.apis).toEqual([{ type: "api", call: "intent", text: "what is my balance", onCall: false, lang: "en" }]);
 
     r = run(r.s, understood({ type: "balance" }));
     expect(r.apis).toEqual([{ type: "api", call: "summary" }]);
@@ -193,7 +196,7 @@ describe("history", () => {
 describe("send money", () => {
   it("happy path: resolve, prepare, read back, hold, passkey, receipt", () => {
     let r = run(PRIVATE, ...send("Ali Khan", 5000));
-    expect(r.apis.at(-1)).toEqual({ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 5000, onCall: false } });
+    expect(r.apis.at(-1)).toEqual({ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 5000, onCall: false, lang: "en" } });
     expect(r.said).toEqual([]); // no mismatch warning: nickname and title agree
 
     r = run(r.s, { type: "prepared", prepared: prepared("low") });
@@ -222,7 +225,7 @@ describe("send money", () => {
     expect(r.apis.some((x) => x.call === "prepare")).toBe(false);
 
     r = run(r.s, heard("Ali Raza"));
-    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p2", amount: 5000, onCall: false } }]);
+    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p2", amount: 5000, onCall: false, lang: "en" } }]);
   });
 
   it("ambiguous name: the faces picker answers too", () => {
@@ -256,7 +259,7 @@ describe("send money", () => {
     let r = run(PRIVATE, ...send("Ali Khan", 0));
     expect(r.said).toEqual([t.howMuch("Ali Khan")]);
     r = run(r.s, heard("5,000"));
-    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 5000, onCall: false } }]);
+    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 5000, onCall: false, lang: "en" } }]);
   });
 
   it("missing amount: an unclear answer offers 'count it like cash'", () => {
@@ -264,7 +267,7 @@ describe("send money", () => {
     expect(navs(r.effects)).toEqual(["amount_picker"]);
     expect(r.said.at(-1)).toBe(t.countLikeCash);
     r = run(r.s, { type: "choose_amount", amount: 11000 });
-    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 11000, onCall: false } }]);
+    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 11000, onCall: false, lang: "en" } }]);
   });
 
   it("missing payee: asks who", () => {
@@ -383,7 +386,7 @@ describe("send money", () => {
   it("unfreeze: asking opens the thumbprint, the passkey unfreezes; a failed fingerprint stays locked", () => {
     const frozen = { ...PRIVATE, frozen: true };
     expect(run(frozen, heard("unfreeze my account")).s).toMatchObject({ screen: "unlock", flow: { kind: "unlock" } });
-    expect(run(PRIVATE, heard("unfreeze my account")).apis).toEqual([{ type: "api", call: "intent", text: "unfreeze my account", onCall: false }]);
+    expect(run(PRIVATE, heard("unfreeze my account")).apis).toEqual([{ type: "api", call: "intent", text: "unfreeze my account", onCall: false, lang: "en" }]);
     const r = run(frozen, heard("unfreeze"), { type: "hold_complete" });
     expect(r.apis).toEqual([{ type: "api", call: "unfreeze" }]);
     const failed = run(r.s, { type: "api_error", call: "unfreeze" });
@@ -422,7 +425,7 @@ describe("camera", () => {
     r = run(r.s, { type: "camera_result", result: { mode: "bill", bill } });
     expect(r.said).toEqual([t.bill("LESCO", "October", words(3450), "15 November")]);
     expect(r.apis).toEqual([
-      { type: "api", call: "prepare", body: { kind: "bill", bill: { biller: "LESCO", consumerNumber: "0412345678901" }, amount: 3450, onCall: false } },
+      { type: "api", call: "prepare", body: { kind: "bill", bill: { biller: "LESCO", consumerNumber: "0412345678901" }, amount: 3450, onCall: false, lang: "en" } },
     ]);
     r = run(r.s, { type: "prepared", prepared: prepared("low", { kind: "bill" }) });
     expect(navs(r.effects)).toEqual(["confirm"]);
@@ -443,7 +446,7 @@ describe("camera", () => {
     const qr = { kind: "merchant" as const, payeeName: "Al-Madina Store", amount: 1200, valid: true, raw: "0002" };
     const r = run(PRIVATE, intent({ type: "scan", mode: "qr" }), { type: "camera_result", result: { mode: "qr", qr } });
     expect(r.said).toEqual([t.scanQr, t.qrFor("Al-Madina Store")]);
-    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "qr", qr: "0002", amount: 1200, onCall: false } }]);
+    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "qr", qr: "0002", amount: 1200, onCall: false, lang: "en" } }]);
   });
 
   it("qr without an amount asks for it; a damaged code pays nothing", () => {
@@ -452,7 +455,7 @@ describe("camera", () => {
     expect(r.said.at(-1)).toBe(t.howMuchShop);
     expect(r.s.screen).toBe("home"); // asked by voice: the camera has no talk target
     r = run(r.s, heard("700"));
-    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "qr", qr: "0002", amount: 700, onCall: false } }]);
+    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "qr", qr: "0002", amount: 700, onCall: false, lang: "en" } }]);
 
     const bad = run(PRIVATE, intent({ type: "scan", mode: "qr" }), {
       type: "camera_result", result: { mode: "qr", qr: { kind: "merchant", valid: false, raw: "x" } },
@@ -539,5 +542,35 @@ describe("not understood", () => {
     const r = run(PRIVATE, { type: "no_speech" }, { type: "no_speech" }, intent({ type: "balance" }));
     expect(navs(r.effects)).toEqual(["menu", "home"]);
     expect(r.apis).toEqual([{ type: "api", call: "summary" }]);
+  });
+});
+
+describe("Urdu", () => {
+  const UR = initialState({ privacy: "private", lang: "ur" });
+  const summary = { holderName: "N", accountTail: "1", balance: 84350, currency: "PKR" } as const;
+
+  it("speaks the balance with the amount in Urdu words", () => {
+    expect(run(UR, intent({ type: "balance" }), { type: "summary", summary }).said).toEqual([ur.balance(urWords(84350))]);
+  });
+
+  it("asks 'Ali Khan or Ali Raza?' in Urdu and asks the server for an Urdu read-back", () => {
+    let r = run(UR, ...send("Ali", 5000));
+    expect(r.said).toEqual([ur.whichOne(["Ali Khan", "Ali Raza"])]);
+    r = run(r.s, heard("Ali Khan"));
+    expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 5000, onCall: false, lang: "ur" } }]);
+  });
+
+  it("says the server's English risk reasons in Urdu, and the block", () => {
+    const risk = { level: "high" as const, reasons: [enCoreLib.risk.newPayee, enCoreLib.risk.onCall], cooldownSeconds: 30, requiresGuardian: true };
+    let r = run(UR, ...send("Ali Khan", 50000), { type: "prepared", prepared: prepared("high", { risk }) });
+    expect(r.said).toEqual([ur.guardPause(`${urCoreLib.risk.newPayee} ${urCoreLib.risk.onCall}`)]);
+    r = run(r.s, { type: "guardian", intentId: "pi-1", decision: "block" });
+    expect(r.said).toEqual([ur.guardianBlocked]);
+  });
+
+  it("switches language mid-session and sends it with the utterance", () => {
+    const r = run(PRIVATE, { type: "set_lang", lang: "ur" }, heard("what is my balance"));
+    expect(r.apis).toEqual([{ type: "api", call: "intent", text: "what is my balance", onCall: false, lang: "ur" }]);
+    expect(run(r.s, { type: "no_speech" }).said).toEqual([ur.noSpeech]);
   });
 });

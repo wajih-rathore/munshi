@@ -139,6 +139,8 @@ Tokens: `note-10` … `note-5000`. A note's red or green is the note's own colou
 
 **Atkinson Hyperlegible Mono** only for the console's "bank received" payload (data, not costume) → `font-mono`.
 
+**Noto Nastaliq Urdu** for Urdu words when a Munshi screen is in Urdu (`lang="ur" dir="rtl"` on the surface, `globals.css`). Atkinson stays first in the stack, so Latin names keep Atkinson; Nastaliq gets taller line heights (about 1.5× the size) so its marks are never clipped. Digits keep `font-digits`.
+
 Amounts, counters and tables always use `tabular-nums`. Headings `text-balance`, paragraphs `text-pretty`. Sizes are in `rem`, so the system font size scales everything.
 
 | Token | Size / line | Weight | Where |
@@ -418,7 +420,7 @@ Rules (unit-tested in `audio.test.ts`): two outcomes differ in pulse count, or i
 
 ### 6.4 Speech (`src/verbi/audio/tts.ts`)
 
-`speak(text, { interrupt })` queues on `speechSynthesis` (interrupt cancels first) and resolves when spoken. Rate 0.95 by default, adjustable 0.7–1.3. Voice: prefer `en-IN`, then `en-GB`, then `en-US`, then any English; local voices first. `setLanguage("ur")` switches the preference to `ur-PK` when Urdu lands. Amounts are spoken as plain digits ("11000 rupees") so each voice reads them in its own way (en-IN says lakh).
+`speak(text, { interrupt })` queues on `speechSynthesis` (interrupt cancels first) and resolves when spoken. Rate 0.95 by default, adjustable 0.7–1.3. Voice: prefer `en-IN`, then `en-GB`, then `en-US`, then any English; local voices first. The voice follows the script of the text: Urdu text gets `ur-PK` (then `ur-IN`, any Urdu), so an English fallback line keeps an English voice in Urdu mode. Amounts are spoken as plain digits ("11000 rupees") so each voice reads them in its own way (en-IN says lakh).
 
 ## 7. Accessibility rules
 

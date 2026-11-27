@@ -1,4 +1,4 @@
-// POST /api/intent: {text, context} -> IntentResult {intent, say?, clarify?, candidates?, payeeId?} (server/ai/understand.ts).
+// POST /api/intent: {text, context, lang} -> IntentResult {intent, say?, clarify?, candidates?, payeeId?} (server/ai/understand.ts).
 import { z } from "zod";
 import { IntentSchema } from "@/server/ai/intent-schema";
 import { understand } from "@/server/ai/understand";
@@ -13,10 +13,11 @@ const Body = z.object({
       candidates: z.array(z.string().max(100)).max(10).optional(),
     })
     .optional(),
+  lang: z.enum(["en", "ur"]).optional(), // the language of `say` and `clarify`
 });
 
 export async function POST(req: Request) {
   const body = await readJson(req, Body);
   if (body instanceof Response) return body;
-  return Response.json(await understand(body.text, body.context));
+  return Response.json(await understand(body.text, body.context, body.lang));
 }

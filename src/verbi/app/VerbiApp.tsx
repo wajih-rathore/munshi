@@ -20,7 +20,7 @@ import { VerbiShell } from "@/verbi/screens/VerbiShell";
 import type { Person, VerbiAction } from "@/verbi/screens/view";
 import { withFreshChallenge } from "./api";
 import { VerbiOnboarding } from "@/verbi/onboarding";
-import { getPrefs, RATE, savePrefs, subscribePrefs, type Prefs } from "./prefs";
+import { getPrefs, RATE, saveLang, savePrefs, subscribePrefs, type Prefs } from "./prefs";
 import { createSession, type Session } from "./session";
 import { mirrorScreen, pickEvent, toContext, toView } from "./view";
 
@@ -135,6 +135,9 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
           send({ type: "set_ear", on: true });
           void session.voice(enScreens.settings.ear.ready);
         });
+      case "set_lang":
+        saveLang(a.lang);
+        return send({ type: "set_lang", lang: a.lang });
       case "next": // guard "allowed": the engine already moved on to the confirm screen
       case "guardian": // shortcut: one demo guardian, nothing to change
       case "skip":

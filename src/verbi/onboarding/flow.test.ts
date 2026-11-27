@@ -4,9 +4,17 @@ import { initialState } from "@/verbi/dialogue";
 import type { OnboardingView, VerbiAction } from "@/verbi/screens/view";
 import { advance, hearingPrefs, START } from "./flow";
 
-const run = (actions: VerbiAction[]) => actions.reduce<OnboardingView | "done">((v, a) => (v === "done" ? v : advance(v, a)), START);
+// Past the language step: these walk the steps after it.
+const WELCOME: OnboardingView = { screen: "onboarding", step: "welcome" };
+const run = (actions: VerbiAction[]) => actions.reduce<OnboardingView | "done">((v, a) => (v === "done" ? v : advance(v, a)), WELCOME);
 
 describe("onboarding flow", () => {
+  it("starts by asking the language; choosing one moves on to welcome", () => {
+    expect(START).toMatchObject({ step: "language" });
+    expect(advance(START, { type: "next" })).toBe(START);
+    expect(advance(START, { type: "set_lang", lang: "ur" })).toMatchObject({ step: "welcome" });
+  });
+
   it("walks welcome, listen, passkey, guardian, sounds, done", () => {
     expect(run([{ type: "next" }])).toMatchObject({ step: "listen" });
     expect(run([{ type: "next" }, { type: "choose_audio", audio: "earphones" }])).toMatchObject({ step: "passkey", status: "idle" });

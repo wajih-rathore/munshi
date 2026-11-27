@@ -24,7 +24,7 @@ pnpm lint && pnpm typecheck && pnpm test   # what CI runs; all three must pass
 | Onboarding | `src/verbi/onboarding/` |
 | Shared UI kit | `src/ui/` (gallery at `/dev/ui`) |
 | Money words and parsing, name matching, QR | `src/lib/money.ts`, `src/lib/names.ts`, `src/lib/qr/emv.ts` |
-| Every user-facing string | `src/lib/i18n/en*.ts` |
+| Every user-facing string | `src/lib/i18n/en*.ts`; Urdu in `ur*.ts` (demo path), language via `lang.ts`, screens read `live.ts` |
 | Server: bank mock, passkeys, risk, AI | `src/server/**`, routes in `src/app/api/**` |
 | Groq prompts and models | `src/server/ai/{prompts,groq}.ts` |
 | Guardian phone, presenter console | `src/guardian/`, `src/console/` |

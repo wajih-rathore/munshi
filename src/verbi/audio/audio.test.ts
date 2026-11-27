@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EARCONS, earconLength } from "./earcons";
 import { haptic, HAPTICS } from "./haptics";
-import { clampRate, pickVoice, VOICE_PREFS } from "./tts";
+import { clampRate, pickVoice, speechLanguage, VOICE_PREFS } from "./tts";
 
 describe("earcons", () => {
   const tones = Object.values(EARCONS).flat();
@@ -69,6 +69,12 @@ describe("voice choice", () => {
   it("prefers a local voice among equals, and finds Urdu for later", () => {
     expect(pickVoice([v("en-IN"), v("en-IN", true)], VOICE_PREFS.en)?.localService).toBe(true);
     expect(pickVoice([v("en-IN"), v("ur_PK")], VOICE_PREFS.ur)?.lang).toBe("ur_PK");
+  });
+
+  it("picks the voice by script, so an English fallback line keeps an English voice", () => {
+    expect(speechLanguage("آپ کے پاس پانچ ہزار روپے ہیں۔")).toBe("ur");
+    expect(speechLanguage("Ali Khan یا Ali Raza؟")).toBe("ur");
+    expect(speechLanguage("Check a message")).toBe("en");
   });
 
   it("clamps the speech rate to 0.7-1.3", () => {

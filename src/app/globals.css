@@ -286,6 +286,25 @@
     color: var(--fg);
     font-family: var(--font-sans);
   }
+  /* Urdu on Munshi screens: Nastaliq for Urdu words, with the tall lines it needs. Atkinson comes first and has
+     no Arabic glyphs, so Latin names stay in Atkinson (Nastaliq's own Latin is a serif) and Urdu falls to Nastaliq. */
+  [lang="ur"] {
+    font-family: var(--font-atkinson), var(--font-nastaliq), sans-serif;
+    --text-caption--line-height: 2rem;
+    --text-body--line-height: 2.25rem;
+    --text-label--line-height: 2.25rem;
+    --text-title--line-height: 2.5rem;
+    --text-headline--line-height: 3rem;
+    --text-v-sm--line-height: 3rem;
+    --text-v-md--line-height: 4rem;
+    --text-v-lg--line-height: 5.25rem;
+  }
+  [lang="ur"] [lang="en"] {
+    font-family: var(--font-sans);
+  }
+  [dir="rtl"] .lucide-arrow-right {
+    transform: scaleX(-1); /* "Next" points the way the page reads */
+  }
   [data-surface] {
     background-color: var(--canvas);
     color: var(--fg);

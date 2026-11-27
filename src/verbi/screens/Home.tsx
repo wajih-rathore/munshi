@@ -1,6 +1,6 @@
 "use client";
 import { Menu, Repeat } from "lucide-react";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { Button, StatusStrip } from "@/ui";
 import { Line } from "./Line";
 import { TalkSurface } from "./TalkSurface";

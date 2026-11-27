@@ -18,6 +18,7 @@ export const money = {
   },
   formatPkr: (amount: number) => `Rs ${amount.toLocaleString("en-US")}`,
   amountInWords: (amount: number) => `${amount} rupees`,
+  amountInWordsUr: (amount: number) => `${amount} روپے`,
 };
 
 export const names = {

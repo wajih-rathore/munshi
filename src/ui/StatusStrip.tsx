@@ -1,7 +1,6 @@
 "use client";
 import { Ear, Eye, EyeOff, Headphones, Lock, Smartphone, Vibrate, Volume2 } from "lucide-react";
-import { en } from "@/lib/i18n/en";
-import { enScreens } from "@/lib/i18n/en-screens";
+import { screens, strings } from "@/lib/i18n/live";
 import { Face } from "./Face";
 import { useSpeakOnTouch } from "./useSpeakOnTouch";
 
@@ -26,8 +25,8 @@ export function StatusStrip({
 }) {
   const PrivacyIcon = PRIVACY_ICON[privacy];
   const AudioIcon = AUDIO_ICON[audio];
-  const p = en.status.privacy[privacy];
-  const summary = en.status.summary(p, en.status.audio[audio], guardian?.name, frozen);
+  const p = strings.status.privacy[privacy];
+  const summary = strings.status.summary(p, strings.status.audio[audio], guardian?.name, frozen);
   const { primed, handlers } = useSpeakOnTouch({ label: summary });
   return (
     <header
@@ -40,7 +39,7 @@ export function StatusStrip({
         {frozen ? (
           <span className="flex items-center gap-2 text-stop">
             <Lock />
-            {en.status.frozen}
+            {strings.status.frozen}
           </span>
         ) : (
           <>
@@ -50,7 +49,7 @@ export function StatusStrip({
             </span>
             <span className="flex items-center gap-2">
               <AudioIcon />
-              {enScreens.strip.audio[audio]}
+              {screens.strip.audio[audio]}
             </span>
           </>
         )}

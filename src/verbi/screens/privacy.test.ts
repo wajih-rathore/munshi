@@ -1,8 +1,9 @@
 // The privacy invariant (docs/DESIGN.md §7.10): outside Open mode, no payee name or amount reaches the DOM,
-// the document title or the arrival line. Rendered to markup for every demo view.
+// the document title or the arrival line. Rendered to markup for every demo view, in English and in Urdu.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LANG_KEY, type Lang } from "@/lib/i18n/lang";
 import { arrival } from "./arrival";
 import { DEMO, DEMO_PEOPLE, type DemoEntry } from "./demo";
 import { VerbiScreen } from "./VerbiScreen";
@@ -17,7 +18,10 @@ function secrets({ view }: DemoEntry): string[] {
   return out;
 }
 
-describe("Verbi screens keep names and amounts off screen", () => {
+describe.each<Lang>(["en", "ur"])("Verbi screens keep names and amounts off screen (%s)", (lang) => {
+  beforeEach(() => vi.stubGlobal("localStorage", { getItem: (key: string) => (key === LANG_KEY ? lang : null) }));
+  afterEach(() => vi.unstubAllGlobals());
+
   const hidden = DEMO.filter((d) => d.ctx.privacy !== "open" && secrets(d).length);
 
   it("covers the screens that carry names and amounts", () => {
@@ -45,5 +49,10 @@ describe("Verbi screens keep names and amounts off screen", () => {
   it("Open mode does show the amount (so the check above can fail)", () => {
     const open = DEMO.find((d) => d.id === "b3-ready-open")!;
     expect(render(open)).toContain("5,000");
+  });
+
+  it("renders in the chosen language", () => {
+    const urdu = /[\u0600-\u06FF]/.test(render(DEMO.find((d) => d.id === "b3-ready-open")!));
+    expect(urdu).toBe(lang === "ur");
   });
 });

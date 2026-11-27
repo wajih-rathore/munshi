@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, CircleHelp, Hash, Headphones, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate } from "lucide-react";
-import { en } from "@/lib/i18n/en";
-import { enScreens } from "@/lib/i18n/en-screens";
+import { Check, CircleHelp, Hash, Headphones, Languages, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate } from "lucide-react";
+import type { Lang } from "@/lib/i18n/lang";
+import { onboarding as t, screens, strings } from "@/lib/i18n/live";
 import { Button, Face, IconLabel, SpeakOnTouch, ThumbprintGlyph, ThumbprintHold } from "@/ui";
 import { playEarcon, type EarconName } from "@/verbi/audio/earcons";
 import { haptic, type HapticName } from "@/verbi/audio/haptics";
@@ -12,10 +12,9 @@ import { rowClass } from "./Menu";
 import { TalkSurface } from "./TalkSurface";
 import type { OnAction, OnboardingView, VerbiContext } from "./view";
 
-const t = enScreens.onboarding;
-const STEPS: OnboardingView["step"][] = ["welcome", "listen", "passkey", "guardian", "sounds"];
+const STEPS: OnboardingView["step"][] = ["language", "welcome", "listen", "passkey", "guardian", "sounds"];
 
-const Title = ({ children }: { children: string }) => <h1 className="pointer-events-none relative text-v-lg text-balance">{children}</h1>;
+const Title = ({ children }: { children: string }) => <h1 className="pointer-events-none relative text-v-lg text-balance whitespace-pre-line">{children}</h1>;
 
 const Primary = ({ label, onClick }: { label: string; onClick: () => void }) => (
   <Button size="lg" speakOnTouch onClick={onClick} className="w-full">
@@ -23,8 +22,8 @@ const Primary = ({ label, onClick }: { label: string; onClick: () => void }) => 
   </Button>
 );
 
-const Choice = ({ label, icon, onActivate }: { label: string; icon: typeof Hash; onActivate: () => void }) => (
-  <li>
+const Choice = ({ label, icon, lang, onActivate }: { label: string; icon: typeof Hash; lang?: Lang; onActivate: () => void }) => (
+  <li lang={lang} dir={lang && (lang === "ur" ? "rtl" : "ltr")}>
     <SpeakOnTouch label={label} onActivate={onActivate} className={rowClass}>
       <IconLabel icon={icon} label={label} layout="row" size="lg" />
     </SpeakOnTouch>
@@ -63,13 +62,13 @@ function Welcome({ onAction }: { onAction: OnAction }) {
 }
 
 // Listening is taught by the welcome step's hold; these are the outcomes, each a sound plus a vibration.
-const LEGEND: { earcon: EarconName & HapticName; icon: typeof Check; tone: string; word: string }[] = [
-  { earcon: "success", icon: Check, tone: "text-good", word: t.sounds.done },
-  { earcon: "warning", icon: TriangleAlert, tone: "text-warn", word: t.sounds.careful },
-  { earcon: "failure", icon: OctagonX, tone: "text-stop", word: t.sounds.stopped },
-  { earcon: "notUnderstood", icon: CircleHelp, tone: "text-fg", word: t.sounds.notUnderstood },
-  { earcon: "locked", icon: Snowflake, tone: "text-fg", word: t.sounds.frozen },
-  { earcon: "guardianAlert", icon: Users, tone: "text-fg", word: t.sounds.family },
+const LEGEND: { earcon: EarconName & HapticName; icon: typeof Check; tone: string; word: keyof typeof t.sounds }[] = [
+  { earcon: "success", icon: Check, tone: "text-good", word: "done" },
+  { earcon: "warning", icon: TriangleAlert, tone: "text-warn", word: "careful" },
+  { earcon: "failure", icon: OctagonX, tone: "text-stop", word: "stopped" },
+  { earcon: "notUnderstood", icon: CircleHelp, tone: "text-fg", word: "notUnderstood" },
+  { earcon: "locked", icon: Snowflake, tone: "text-fg", word: "frozen" },
+  { earcon: "guardianAlert", icon: Users, tone: "text-fg", word: "family" },
 ];
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
@@ -89,7 +88,7 @@ function Sounds({ onAction }: { onAction: OnAction }) {
       setCurrent(i);
       haptic(LEGEND[i].earcon);
       await wait(playEarcon(LEGEND[i].earcon) + 80); // the sound first, then its word
-      await speak(LEGEND[i].word, { interrupt: true });
+      await speak(t.sounds[LEGEND[i].word], { interrupt: true });
       await wait(400);
     }
     if (!alive.current) return;
@@ -105,7 +104,7 @@ function Sounds({ onAction }: { onAction: OnAction }) {
         {LEGEND.map(({ icon: Icon, tone, word }, i) => (
           <li key={word} aria-current={i === current || undefined} className={`flex items-center gap-5 rounded-slab px-4 py-2 ${i === current ? "bg-raised" : ""}`}>
             <Icon aria-hidden className={`size-10 shrink-0 ${tone}`} />
-            <span className="text-v-sm font-semibold">{word}</span>
+            <span className="text-v-sm font-semibold">{t.sounds[word]}</span>
           </li>
         ))}
       </ul>
@@ -145,7 +144,7 @@ function Passkey({ view, onAction }: { view: Extract<OnboardingView, { step: "pa
         <ThumbprintGlyph progress={1} tone={done ? "good" : "primary"} />
         <p className="font-semibold text-(length:--control-text)">{done ? t.passkey.done : t.passkey.creating}</p>
       </div>
-      {done && <Primary label={enScreens.common.continue} onClick={() => onAction({ type: "next" })} />}
+      {done && <Primary label={screens.common.continue} onClick={() => onAction({ type: "next" })} />}
     </>
   );
 }
@@ -153,7 +152,7 @@ function Passkey({ view, onAction }: { view: Extract<OnboardingView, { step: "pa
 function Guardian({ view, ctx, onAction }: { view: Extract<OnboardingView, { step: "guardian" }>; ctx: VerbiContext; onAction: OnAction }) {
   const back = (
     <Button variant="quiet" speakOnTouch onClick={() => onAction({ type: "dismiss" })}>
-      {enScreens.common.back}
+      {screens.common.back}
     </Button>
   );
   switch (view.pairing) {
@@ -205,9 +204,9 @@ function Guardian({ view, ctx, onAction }: { view: Extract<OnboardingView, { ste
         <>
           <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
             {g && <Face name={g.name} photo={g.photo} tone={g.tone} size="xl" decorative />}
-            <h1 className="text-v-lg text-balance">{g ? en.status.guardianOn(g.name) : t.guardian.title}</h1>
+            <h1 className="text-v-lg text-balance">{g ? strings.status.guardianOn(g.name) : t.guardian.title}</h1>
           </div>
-          <Primary label={enScreens.common.continue} onClick={() => onAction({ type: "next" })} />
+          <Primary label={screens.common.continue} onClick={() => onAction({ type: "next" })} />
         </>
       );
     }
@@ -222,6 +221,17 @@ export function Onboarding({ view, ctx, onAction }: { view: OnboardingView; ctx:
   const index = STEPS.indexOf(view.step);
   let body: ReactNode;
   switch (view.step) {
+    case "language":
+      body = (
+        <>
+          <Title>{t.language.title}</Title>
+          <ul className="flex flex-1 flex-col justify-end gap-3">
+            <Choice label={t.language.urdu} icon={Languages} lang="ur" onActivate={() => onAction({ type: "set_lang", lang: "ur" })} />
+            <Choice label={t.language.english} icon={Languages} lang="en" onActivate={() => onAction({ type: "set_lang", lang: "en" })} />
+          </ul>
+        </>
+      );
+      break;
     case "welcome":
       body = <Welcome onAction={onAction} />;
       break;
@@ -250,14 +260,14 @@ export function Onboarding({ view, ctx, onAction }: { view: OnboardingView; ctx:
   return (
     <div className="relative flex flex-1 flex-col gap-6 px-6 pt-4 pb-6">
       <div className="relative z-10 flex min-h-touch items-center justify-between gap-3">
-        <p className="sr-only">{enScreens.common.step(index + 1, STEPS.length)}</p>
+        <p className="sr-only">{screens.common.step(index + 1, STEPS.length)}</p>
         <div aria-hidden className="flex gap-2">
           {STEPS.map((s, i) => (
             <span key={s} className={`h-1.5 w-8 rounded-full ${i <= index ? "bg-fg" : "bg-line"}`} />
           ))}
         </div>
         <Button variant="quiet" speakOnTouch onClick={() => onAction({ type: "skip" })}>
-          {enScreens.common.skip}
+          {screens.common.skip}
         </Button>
       </div>
       {body}

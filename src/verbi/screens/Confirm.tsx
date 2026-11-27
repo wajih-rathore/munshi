@@ -1,10 +1,9 @@
 "use client";
 import { useRef } from "react";
 import { Check, OctagonX, TriangleAlert, X } from "lucide-react";
-import { en } from "@/lib/i18n/en";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t, strings } from "@/lib/i18n/live";
 import { Button, Face, NoteChip, ThumbprintGlyph, ThumbprintHold } from "@/ui";
-import { CONFIRM_TITLE } from "./arrival";
+import { confirmTitle } from "./arrival";
 import { SWIPE_PX } from "./gestures";
 import { Strip } from "./Home";
 import { notesFor } from "./notes";
@@ -16,7 +15,7 @@ const face = (p: Person, size: "lg" | "xl" = "xl") => <Face name={p.name} photo=
 function OpenAmount({ amount }: { amount: number }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <p className="font-digits text-v-lg tabular-nums">{en.money.rs(amount)}</p>
+      <p className="font-digits text-v-lg tabular-nums">{strings.money.rs(amount)}</p>
       <div aria-hidden className="flex flex-wrap justify-center gap-4 pt-1 pr-3">
         {notesFor(amount).map(({ note, count }) => (
           <NoteChip key={note} value={note} size="md" count={count} />
@@ -130,7 +129,7 @@ export function Confirm({ view, ctx, onAction }: { view: ConfirmView; ctx: Verbi
           ) : (
             face(view.payee, showAmount ? "lg" : "xl") // Open mode makes room for the amount and its notes
           )}
-          <h1 className={`text-balance ${view.state === "mismatch" ? "text-v-md" : "text-v-lg"}`}>{CONFIRM_TITLE[view.state]}</h1>
+          <h1 className={`text-balance ${view.state === "mismatch" ? "text-v-md" : "text-v-lg"}`}>{confirmTitle(view.state)}</h1>
           {showAmount && <OpenAmount amount={view.amount} />}
         </div>
         <Signature key={view.state} view={view} open={open} onAction={onAction} />

@@ -1,6 +1,7 @@
 // What Verbi remembers on this phone (localStorage): how private things reach her (onboarding's choice, then
 // Settings) and the speech settings.
 import { z } from "zod";
+import { LANG_KEY, type Lang } from "@/lib/i18n/lang";
 const ONBOARDED_KEY = "verbi.onboarded"; // "1" once onboarding is done on this phone (set in its onDone)
 
 const Prefs = z.object({
@@ -37,6 +38,12 @@ export function savePrefs({ onboarded, ...change }: Partial<Prefs>) {
   localStorage.setItem(PREFS_KEY, JSON.stringify(saved));
   localStorage.setItem(ONBOARDED_KEY, done ? "1" : "0");
   listeners.forEach((l) => l());
+}
+
+/** The language is read through currentLang(); a new prefs snapshot re-renders every screen in it. */
+export function saveLang(lang: Lang) {
+  localStorage.setItem(LANG_KEY, lang);
+  savePrefs({});
 }
 
 export function subscribePrefs(listener: () => void) {

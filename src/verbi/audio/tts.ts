@@ -2,7 +2,7 @@
 
 type VoiceLike = Pick<SpeechSynthesisVoice, "lang" | "localService">;
 
-/** Voice preference per app language. Urdu is a hook for later (Android ships ur_PK). */
+/** Voice preference per language (Android ships ur_PK). */
 export const VOICE_PREFS = {
   en: ["en-in", "en-gb", "en-us", "en"],
   ur: ["ur-pk", "ur-in", "ur"],
@@ -25,12 +25,10 @@ export function pickVoice<V extends VoiceLike>(voices: readonly V[], prefs: read
 
 export const clampRate = (rate: number) => Math.min(1.3, Math.max(0.7, rate));
 
-let language: SpeechLanguage = "en";
-let rate = 0.95;
+/** The voice follows the script: Urdu text gets an Urdu voice, and English fallback lines keep an English one. */
+export const speechLanguage = (text: string): SpeechLanguage => (/[؀-ۿ]/.test(text) ? "ur" : "en");
 
-export function setLanguage(next: SpeechLanguage) {
-  language = next;
-}
+let rate = 0.95;
 
 export function setRate(next: number) {
   rate = clampRate(next);
@@ -48,6 +46,7 @@ export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise
   if (opts.interrupt) s.cancel();
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
+    const language = speechLanguage(text);
     const voice = pickVoice(s.getVoices(), VOICE_PREFS[language]);
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? (language === "en" ? "en-IN" : "ur-PK");

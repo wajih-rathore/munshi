@@ -1,6 +1,6 @@
 "use client";
 import { Lock, Snowflake } from "lucide-react";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { ThumbprintHold } from "@/ui";
 import { Alternatives, Strip } from "./Home";
 import { TalkSurface } from "./TalkSurface";

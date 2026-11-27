@@ -67,7 +67,7 @@ export function createDialogue(api: VerbiApi, onEffect: (e: Effect) => void, opt
   async function result(fx: ApiCall): Promise<DialogueEvent> {
     switch (fx.call) {
       case "intent":
-        return { type: "understood", result: await api.intent(fx.text, { onCall: fx.onCall }) };
+        return { type: "understood", result: await api.intent(fx.text, { onCall: fx.onCall }, fx.lang) };
       case "summary":
         return { type: "summary", summary: await api.summary() };
       case "transactions":

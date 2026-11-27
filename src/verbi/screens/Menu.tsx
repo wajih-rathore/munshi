@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { enScreens as t } from "@/lib/i18n/en-screens";
+import { screens as t } from "@/lib/i18n/live";
 import { ACTIONS, Button, IconLabel, SpeakOnTouch, type ActionKey } from "@/ui";
 import { Strip } from "./Home";
 import { Pager } from "./Pager";

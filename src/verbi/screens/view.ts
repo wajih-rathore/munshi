@@ -1,6 +1,7 @@
 // The contract between the conversation engine (src/verbi/dialogue) and the Verbi screens.
 // The engine maps its state to a `VerbiView` plus a `VerbiContext`; the screens render it and report what
 // the user did as a `VerbiAction`. Screens hold no conversation logic.
+import type { Lang } from "@/lib/i18n/lang";
 import type { ActionKey } from "@/ui/actions";
 import type { FaceTone } from "@/ui/Face";
 
@@ -21,6 +22,7 @@ export type Verdict = "scam" | "suspicious" | "ok";
 
 /** B1: the narrated walkthrough. Each step is one gesture the user performs. */
 export type OnboardingView =
+  | { screen: "onboarding"; step: "language" } // asked in both languages; choosing sends `set_lang`
   | { screen: "onboarding"; step: "welcome" }
   | { screen: "onboarding"; step: "listen" } // choosing sends `choose_audio`
   | { screen: "onboarding"; step: "passkey"; status: "idle" | "creating" | "done" | "failed" }
@@ -84,6 +86,7 @@ export type VerbiAction =
   | { type: "set_privacy"; privacy: Privacy }
   | { type: "set_camera_tone"; on: boolean }
   | { type: "set_ear"; on: boolean } // turning it on runs the one-time earpiece check first
+  | { type: "set_lang"; lang: Lang } // onboarding's first step, or Settings
   | { type: "guardian" }; // settings: change the guardian
 
 export type OnAction = (action: VerbiAction) => void;
