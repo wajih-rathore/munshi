@@ -6,6 +6,7 @@ import { createSoftAuthenticator } from "./soft-authenticator";
 import {
   canonicalPayment,
   loginOptions,
+  MAX_CREDENTIALS,
   paymentAuthOptions,
   paymentChallenge,
   registrationOptions,
@@ -69,6 +70,16 @@ describe("registration and login", () => {
     const assertion = device.sign(options.challenge, rp);
     expect(await verifyLogin(assertion, rp)).toEqual({ verified: true });
     expect(await verifyLogin(assertion, rp)).toEqual({ verified: false });
+  });
+
+  it("keeps only the newest passkeys, and the newest still signs in", async () => {
+    const devices = [];
+    for (let i = 0; i < MAX_CREDENTIALS + 3; i++) devices.push(await enrol());
+    const options = await loginOptions(rp);
+    expect(options.allowCredentials).toHaveLength(MAX_CREDENTIALS);
+    expect(options.allowCredentials?.map((c) => c.id)).not.toContain(devices[0].credential.id);
+    const newest = devices.at(-1)!;
+    expect(await verifyLogin(newest.sign(options.challenge, rp), rp)).toEqual({ verified: true });
   });
 
   it("refuses enrolment without user verification, or for another origin", async () => {
