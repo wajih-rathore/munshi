@@ -8,11 +8,12 @@ import { enCamera as t } from "@/lib/i18n/en-camera";
 import { parseEmvQr } from "@/lib/qr/emv";
 import { ACTIONS, Button, Face, NoteChip, Surface, announceLabel, useSpeakOnTouch } from "@/ui";
 import { TILE } from "@/ui/actions";
+import { startCameraTone } from "@/verbi/audio/camera-tone";
 import { type EarconName, playEarcon } from "@/verbi/audio/earcons";
 import { haptic } from "@/verbi/audio/haptics";
 import { cancelSpeech, speak } from "@/verbi/audio/tts";
 import { captureDocument, openCamera, stopCamera, torchControl } from "@/verbi/camera/capture";
-import { type GuidanceState, type Quad, startGuidance } from "@/verbi/camera/guidance";
+import { alignment, type GuidanceState, type Quad, startGuidance } from "@/verbi/camera/guidance";
 import { ocrBill, releaseOcr } from "@/verbi/camera/ocr";
 import { scanQr } from "@/verbi/camera/qr";
 import { readBillWithVision, readNote } from "@/verbi/camera/vision";
@@ -40,15 +41,18 @@ type Phase =
   | { kind: "closer" }
   | { kind: "done"; result: CameraResult; said: string }
   | { kind: "failed"; why: Failure; said: string };
-/** One scan attempt; async work from an old attempt checks `live` before touching the screen. */
+/** One scan attempt; async work from an old attempt checks `live` before touching the screen. stop() ends guidance and the tone. */
 type Run = { live: boolean; stop: () => void; abort: AbortController };
 
 export function CameraScreen({
   mode: initialMode,
+  tone,
   onResult,
   onCancel,
 }: {
   mode: ScanMode;
+  /** The camera tone guides bill and QR framing (Settings; off in Quiet mode). */
+  tone: boolean;
   onResult: (result: CameraResult) => void;
   onCancel: () => void;
 }) {
@@ -83,13 +87,15 @@ export function CameraScreen({
 
   function fail(r: Run, why: Failure) {
     if (!r.live) return;
+    r.stop();
     setPhase({ kind: "failed", why, said: t.failed[why] });
     haptic("failure");
     announceLabel(t.failed[why], "failure");
   }
 
   /** Capture is a freeze, never a flash: pause the frame, dim it, chime, say "Reading". */
-  function freeze() {
+  function freeze(r: Run) {
+    r.stop();
     video.current?.pause();
     setPhase({ kind: "reading" });
     announceLabel(t.reading, "understood");
@@ -97,7 +103,7 @@ export function CameraScreen({
 
   async function readBill(r: Run, quad: Quad) {
     const v = video.current!;
-    freeze();
+    freeze(r);
     try {
       const page = await captureDocument(v, quad);
       const ocr = await ocrBill(page.canvas).catch(() => null); // OCR not loading is a reason to look closer, not to stop
@@ -116,7 +122,7 @@ export function CameraScreen({
 
   async function readNoteNow() {
     const r = run.current!;
-    freeze();
+    freeze(r);
     try {
       const note = await readNote(video.current!);
       finish(r, { mode: "note", note }, noteReadBack(note));
@@ -127,7 +133,7 @@ export function CameraScreen({
 
   const start = useEffectEvent(async (r: Run, intro: boolean) => {
     const v = video.current!;
-    if (intro) void speak(t.intro[mode], { interrupt: true });
+    if (intro) void speak(tone && mode !== "note" ? `${t.intro[mode]} ${t.toneHint}` : t.intro[mode], { interrupt: true });
     try {
       if (!v.srcObject) {
         const p = (opening.current ??= openCamera(v));
@@ -147,26 +153,36 @@ export function CameraScreen({
     }
     if (!r.live) return;
     setPhase({ kind: "aiming" });
+    if (mode === "note") return;
+    // Bill: guidance captures, speaks and drives the tone. QR: scanQr reads the code; guidance only drives the tone.
+    const beep = tone ? startCameraTone() : null;
+    let aligned = false;
+    const guided = mode === "bill" || beep ? startGuidance(v, (u) => {
+      if (!r.live) return;
+      beep?.set(alignment(u.quad, u.sharpness));
+      if (mode !== "bill") return;
+      if (u.state === "captured" && u.quad) return void readBill(r, u.quad);
+      setPhase({ kind: "aiming", guidance: u.state, quad: u.quad, aligned: u.aligned });
+      if (u.aligned && !aligned) haptic("tick"); // feel the moment the page lines up
+      aligned = u.aligned;
+      if (u.prompt) void speak(t.guidance[u.prompt], { interrupt: true });
+    }, { tone: !!beep, capture: mode === "bill" }) : null;
+    // stop() can come before guidance has loaded; it then stops guidance as soon as it arrives.
+    r.stop = () => {
+      beep?.stop();
+      void guided?.then((stop) => stop(), () => undefined);
+    };
     if (mode === "bill") {
-      let aligned = false;
       try {
-        const stop = await startGuidance(v, (u) => {
-          if (!r.live) return;
-          if (u.state === "captured" && u.quad) return void readBill(r, u.quad);
-          setPhase({ kind: "aiming", guidance: u.state, quad: u.quad, aligned: u.aligned });
-          if (u.aligned && !aligned) haptic("tick"); // feel the moment the page lines up
-          aligned = u.aligned;
-          if (u.prompt) void speak(t.guidance[u.prompt], { interrupt: true });
-        });
-        if (r.live) r.stop = stop;
-        else stop();
+        await guided;
       } catch {
         fail(r, "offline"); // opencv.js did not load
       }
-    } else if (mode === "qr") {
+    } else {
+      void guided?.catch(() => beep?.stop()); // no page finder: the QR still scans, without the tone
       try {
         const qr = parseEmvQr(await scanQr(v, r.abort.signal));
-        freeze();
+        freeze(r);
         if (qr.valid) finish(r, { mode: "qr", qr }, qrReadBack(qr));
         else fail(r, "qr");
       } catch {

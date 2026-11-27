@@ -62,6 +62,12 @@ export function unlockAudio(): AudioContext | null {
   return ctx;
 }
 
+/** The shared context and master gain, for tones built elsewhere (camera-tone.ts). */
+export function audioOut(): { ac: AudioContext; master: GainNode } | null {
+  const ac = unlockAudio();
+  return ac && master ? { ac, master } : null;
+}
+
 function schedule(ac: AudioContext, out: AudioNode, tone: Tone, t0: number) {
   const start = t0 + tone.at / 1000;
   const end = start + tone.dur / 1000;

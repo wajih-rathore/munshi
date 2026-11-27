@@ -1,5 +1,5 @@
 "use client";
-import { Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, UserPlus, type LucideIcon } from "lucide-react";
+import { AudioLines, Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, UserPlus, type LucideIcon } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { enScreens as t } from "@/lib/i18n/en-screens";
 import { Face, IconLabel, SpeakOnTouch } from "@/ui";
@@ -24,16 +24,18 @@ function Setting({ name, value, icon, onActivate }: { name: string; value: strin
   );
 }
 
-/** B8: speech rate, detail, privacy | guardian, language. Three per view, like the menu. */
+/** B8: speech rate, detail, privacy | guardian, camera tone, language. Three per view, like the menu. */
 export function Settings({
   rate,
   detail,
+  cameraTone,
   ctx,
   onAction,
   page,
 }: {
   rate: SpeechRate;
   detail: Detail;
+  cameraTone: boolean;
   ctx: VerbiContext;
   onAction: OnAction;
   page?: number;
@@ -66,6 +68,12 @@ export function Settings({
           )}
         </SpeakOnTouch>
       </li>
+      <Setting
+        name={s.cameraTone.label}
+        value={cameraTone ? s.cameraTone.on : s.cameraTone.off}
+        icon={AudioLines}
+        onActivate={() => onAction({ type: "set_camera_tone", on: !cameraTone })}
+      />
       <li className={`${rowClass} flex-col items-start! justify-center gap-1`}>
         <span className="sr-only">{s.language.label}: </span>
         <IconLabel icon={Languages} label={s.language.value} layout="row" size="lg" />

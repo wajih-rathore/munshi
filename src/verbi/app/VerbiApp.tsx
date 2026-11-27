@@ -49,7 +49,7 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
   useEffect(() => setRate(RATE[prefs.rate]), [prefs.rate]);
 
   const ctx = toContext(state, prefs.audio, GUARDIAN);
-  const view = toView(state, { answered, rate: prefs.rate, detail: prefs.detail });
+  const view = toView(state, { answered, rate: prefs.rate, detail: prefs.detail, cameraTone: prefs.cameraTone });
   const camera = state.screen.startsWith("camera_") ? (state.screen.slice("camera_".length) as ScanMode) : null;
   const shown = view ? arrival(view, ctx) : { key: `camera:${camera}`, title: "", say: null };
 
@@ -109,6 +109,8 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
       case "set_privacy":
         savePrefs({ privacy: a.privacy });
         return send({ type: "set_privacy", privacy: a.privacy });
+      case "set_camera_tone":
+        return savePrefs({ cameraTone: a.on });
       case "next": // guard "allowed": the engine already moved on to the confirm screen
       case "guardian": // shortcut: one demo guardian, nothing to change
       case "skip":
@@ -134,7 +136,12 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
       {view ? (
         <VerbiShell view={view} ctx={ctx} onAction={onAction} level={session.level} announce={false} />
       ) : (
-        <CameraScreen mode={camera ?? "bill"} onResult={onCameraResult} onCancel={() => dialogue.dispatch({ type: "dismiss" })} />
+        <CameraScreen
+          mode={camera ?? "bill"}
+          tone={prefs.cameraTone && ctx.privacy !== "quiet"}
+          onResult={onCameraResult}
+          onCancel={() => dialogue.dispatch({ type: "dismiss" })}
+        />
       )}
       <DevInjector dispatch={session.inject} onCall={state.onCall} />
     </div>

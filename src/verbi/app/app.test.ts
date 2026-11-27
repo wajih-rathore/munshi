@@ -5,7 +5,7 @@ import { initialState, type Flow, type State } from "@/verbi/dialogue";
 import { withFreshChallenge } from "./api";
 import { mirrorScreen, pickEvent, toContext, toView, type Local } from "./view";
 
-const LOCAL: Local = { answered: null, rate: "normal", detail: "short" };
+const LOCAL: Local = { answered: null, rate: "normal", detail: "short", cameraTone: true };
 const prepared = (over: Partial<PaymentIntent> = {}): Prepared => ({
   paymentIntent: {
     id: "pi-1", kind: "transfer", payeeId: "ali-khan", payeeName: "Ali Khan", accountTitle: "ALI KHAN", accountTail: "4521",
@@ -117,10 +117,10 @@ describe("prefs", () => {
     vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
     vi.resetModules();
     const { getPrefs, savePrefs } = await import("./prefs");
-    expect(getPrefs()).toEqual({ privacy: "private", audio: null, rate: "fast", detail: "short", onboarded: false });
+    expect(getPrefs()).toEqual({ privacy: "private", audio: null, rate: "fast", detail: "short", cameraTone: true, onboarded: false });
     savePrefs({ onboarded: true, privacy: "quiet" });
     expect(store.get("verbi.onboarded")).toBe("1");
-    expect(JSON.parse(store.get("verbi.prefs")!)).toEqual({ privacy: "quiet", audio: null, rate: "fast", detail: "short" });
+    expect(JSON.parse(store.get("verbi.prefs")!)).toEqual({ privacy: "quiet", audio: null, rate: "fast", detail: "short", cameraTone: true });
     vi.unstubAllGlobals();
   });
 });

@@ -9,6 +9,7 @@ const Prefs = z.object({
   audio: z.enum(["earphones", "phone", "speaker", "vibration"]).nullable().catch(null),
   rate: z.enum(["slow", "normal", "fast"]).catch("normal"),
   detail: z.enum(["short", "full"]).catch("short"),
+  cameraTone: z.boolean().catch(true),
 });
 export type Prefs = z.infer<typeof Prefs> & { onboarded: boolean };
 

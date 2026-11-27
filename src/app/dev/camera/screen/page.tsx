@@ -17,7 +17,7 @@ export default function CameraScreenDev() {
   }, []);
   return (
     <>
-      {mode && <CameraScreen mode={mode} onResult={(r) => setOut(JSON.stringify(r))} onCancel={() => setOut("cancelled")} />}
+      {mode && <CameraScreen mode={mode} tone onResult={(r) => setOut(JSON.stringify(r))} onCancel={() => setOut("cancelled")} />}
       <output hidden data-testid="camera-result">
         {out}
       </output>
