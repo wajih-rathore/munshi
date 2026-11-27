@@ -372,14 +372,14 @@ Three columns 520 | 1fr | 640 and a red-team rail 280 high, panels split by 2 px
 | `listenStart` | sine 440→880 glide · 0/140 ms · 0.30 · 8 ms | `[30]` |
 | `listenStop` | sine 880→440 glide · 0/140 ms · 0.30 · 8 ms | `[30]` |
 | `understood` | sine 880 +2×@0.25 · 0/260 ms · 0.25 · 5 ms | none |
-| `notUnderstood` | triangle 349 · 0/110, then triangle 294 · 170/160 · 0.35 · 8 ms | `[30,200,30]` |
+| `notUnderstood` | triangle 349 · 0/110, then triangle 294 · 170/160 · 0.35 · 8 ms | `[50,150,50]` |
 | `warning` | triangle 587 · 0/160, then triangle 415 · 200/260 (tritone fall) · 0.35 · 8 ms | `[300]` |
 | hold (`startHoldTone`) | sine 330→660 **linear** over 1500 ms · 0.12 sustained · attack 40 ms; early release: gain → 0 in 60 ms | `hold` pattern below |
-| `success` | sine 659 +2×@0.15 · 0/150, then sine 988 +2×@0.15 · 120/380 · 0.30 · 5 ms | `[50,70,50]` |
-| `failure` | triangle 233→196 glide · 0/420 ms · 0.40 · 10 ms | `[60,60,60,60,60]` |
-| `cancelled` | sine 523 · 0/80, then sine 392 · 100/120 · 0.20 · 5 ms | `[20]` |
+| `success` | sine 659 +2×@0.15 · 0/150, then sine 988 +2×@0.15 · 120/380 · 0.30 · 5 ms | `[100,100,300]` |
+| `failure` | triangle 233→196 glide · 0/420 ms · 0.40 · 10 ms | `[100,100,100,100,100]` |
+| `cancelled` | sine 523 · 0/80, then sine 392 · 100/120 · 0.20 · 5 ms | `[50]` |
 | `tick` | sine 1047 · 35 ms · 0.15 · 2 ms, once a second | none |
-| `locked` | sine 587, 440, 330 · 120 ms each, 140 ms apart · 0.30 · 8 ms | `[700]` |
+| `locked` | sine 587, 440, 330 · 120 ms each, 140 ms apart · 0.30 · 8 ms | `[300,100,300]` |
 | `guardianAlert` | triangle 587, 740, 880 · 140 ms each, 160 ms apart · 0.35; repeated once 700 ms later. One more repeat after 30 s if unanswered, then silence | `[200,100,200,100,400]` |
 
 ### 6.2 Action motifs (played on touch, before the spoken label)
@@ -400,6 +400,20 @@ Touching a control plays its motif with no vibration (haptics are kept for commi
 ### 6.3 Haptics (`src/verbi/audio/haptics.ts`)
 
 `navigator.vibrate` exists only on Android Chrome; `haptic()` feature-detects and silently does nothing elsewhere (and returns `false`). The hold pattern rises in duty over 1500 ms: `[20,200,30,170,40,140,55,110,70,85,90,60,115,40,140,20,115]`. `stopHaptics()` = `vibrate(0)` on early release. Vibration needs a prior user gesture in Chrome.
+
+**Outcomes are felt, not only heard.** Someone in a noisy shop or without earphones must know by touch whether a payment went through. Each outcome has its own rhythm, told apart by the **number of pulses** first and by length second (a tacton study found recognition best when pulse counts differ and lengths differ by more than 200 ms: [IADIS IJWI 2017](https://www.iadisportal.org/ijwi/papers/2017151205.pdf)). Patterns are `[on, off, on, …]` in ms.
+
+| Haptic | Pattern | Feels like | Length |
+|---|---|---|---|
+| `success` | `[100,100,300]` | short, long: "da-DUM" | 500 ms |
+| `warning` | `[300]` | one long | 300 ms |
+| `failure` | `[100,100,100,100,100]` | three short, even | 500 ms |
+| `notUnderstood` | `[50,150,50]` | two light taps | 250 ms |
+| `cancelled` | `[50]` | one light tap | 50 ms |
+| `locked` | `[300,100,300]` | two long | 700 ms |
+| `guardianAlert` | `[200,100,200,100,400]` | long, long, longer (guardian's phone) | 1000 ms |
+
+Rules (unit-tested in `audio.test.ts`): two outcomes differ in pulse count, or in length by at least 200 ms; pulses are at least 50 ms and gaps at least 100 ms, meant to keep a cheap motor from missing a pulse or blurring two into one (to confirm on a real phone); nothing but the guardian alert runs past 1.2 s. Every cue the engine vibrates has a pattern (`machine.test.ts`), and earcon plus vibration play in every privacy mode, Quiet included; only private words are withheld. A web page cannot read the phone's silent or vibrate setting, so both always play. Onboarding's sound legend plays each outcome's earcon and vibration together, then says its meaning. Small feedback stays below these: `activate` `[15]`, `tick` `[10]`, `early` `[20]`, `listenStart`/`listenStop` `[30]`.
 
 ### 6.4 Speech (`src/verbi/audio/tts.ts`)
 

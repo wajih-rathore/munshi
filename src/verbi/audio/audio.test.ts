@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EARCONS, earconLength } from "./earcons";
-import { HAPTICS } from "./haptics";
+import { haptic, HAPTICS } from "./haptics";
 import { clampRate, pickVoice, VOICE_PREFS } from "./tts";
 
 describe("earcons", () => {
@@ -28,6 +28,31 @@ describe("haptics", () => {
     const total = HAPTICS.hold.reduce((a, b) => a + b, 0);
     expect(total).toBeGreaterThanOrEqual(1400);
     expect(total).toBeLessThanOrEqual(1600);
+  });
+
+  // The outcomes someone must tell apart by feel alone (taught in onboarding's sound legend).
+  const OUTCOMES = ["success", "warning", "failure", "notUnderstood", "cancelled", "locked", "guardianAlert"] as const;
+  const pulses = (p: number[]) => p.filter((_, i) => i % 2 === 0).length;
+  const length = (p: number[]) => p.reduce((a, b) => a + b, 0);
+
+  it("outcomes differ in pulse count, or in length by at least 200 ms", () => {
+    for (const a of OUTCOMES)
+      for (const b of OUTCOMES) {
+        if (a >= b) continue;
+        const [pa, pb] = [HAPTICS[a], HAPTICS[b]];
+        expect(pulses(pa) !== pulses(pb) || Math.abs(length(pa) - length(pb)) >= 200, `${a} vs ${b}`).toBe(true);
+      }
+  });
+
+  it("outcome pulses are at least 50 ms, gaps at least 100 ms, and only the guardian alert runs past 1.2 s", () => {
+    for (const name of OUTCOMES) {
+      HAPTICS[name].forEach((ms, i) => expect(ms, name).toBeGreaterThanOrEqual(i % 2 ? 100 : 50));
+      if (name !== "guardianAlert") expect(length(HAPTICS[name]), name).toBeLessThanOrEqual(1200);
+    }
+  });
+
+  it("does nothing where vibration is missing (iOS Safari, desktop)", () => {
+    expect(haptic("success")).toBe(false);
   });
 });
 

@@ -16,10 +16,11 @@ const DAY = 86_400_000;
 const CANCEL_WINDOW = 10; // docs/07: medium risk gets a 10 s cancel window
 
 // Names shared by audio/earcons.ts and audio/haptics.ts.
-type Cue = "listenStart" | "listenStop" | "understood" | "notUnderstood" | "warning" | "success" | "failure" | "cancelled" | "tick" | "locked";
+export const CUES = ["listenStart", "listenStop", "understood", "notUnderstood", "warning", "success", "failure", "cancelled", "tick", "locked"] as const;
+type Cue = (typeof CUES)[number];
 
 /** Earcon plus its vibration (docs/DESIGN.md §6.1: understood and tick never vibrate). */
-const cue = (name: Cue): Effect[] =>
+export const cue = (name: Cue): Effect[] =>
   name === "understood" || name === "tick" ? [{ type: "earcon", name }] : [{ type: "earcon", name }, { type: "vibrate", name }];
 
 const mayHearPrivate = (s: State) => s.privacy === "private" || s.privacy === "open";
