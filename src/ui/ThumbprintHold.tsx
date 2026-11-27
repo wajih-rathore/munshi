@@ -1,15 +1,17 @@
 "use client";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { strings } from "@/lib/i18n/live";
 import { playEarcon, startHoldTone } from "@/verbi/audio/earcons";
 import { haptic, stopHaptics } from "@/verbi/audio/haptics";
+import { getSelfVoicing, subscribeSelfVoicing } from "@/verbi/audio/tts";
 import { HOLD_IDLE, HOLD_MS, holdReducer, type HoldEvent, type HoldState } from "./hold";
 import { ThumbprintGlyph } from "./ThumbprintGlyph";
 
 /**
  * Hold-to-confirm on a thumbprint (docs/DESIGN.md §3.2). Pointer: hold for `durationMs`; the fill is
- * linear, early release drains it in 200 ms. Keyboard: hold Space, or press Enter twice. The button
- * fills its wrapper, so a screen can make the whole lower half the target.
+ * linear, early release drains it in 200 ms. Keyboard: hold Space, or press Enter twice. Screen-reader
+ * mode: double-tap twice, or double-tap and hold. The button fills its wrapper, so a screen can make
+ * the whole lower half the target.
  */
 export function ThumbprintHold({
   onConfirm,
@@ -29,6 +31,7 @@ export function ThumbprintHold({
   label?: string;
   className?: string;
 }) {
+  const screenReader = !useSyncExternalStore(subscribeSelfVoicing, getSelfVoicing, () => true);
   const [state, setState] = useState<HoldState>(HOLD_IDLE);
   const [said, setSaid] = useState("");
   const live = useRef({ state: HOLD_IDLE, stopTone: () => {}, timer: 0, spaceDown: false });
@@ -45,13 +48,16 @@ export function ThumbprintHold({
     if (next === live.current.state) return;
     live.current.state = next;
     setState(next);
+    if (prev === "holding" && next.phase !== "holding") {
+      clear();
+      stopHaptics();
+    }
     if (next.phase === "holding" && prev !== "holding") {
       live.current.stopTone = startHoldTone(durationMs);
       haptic("hold");
       live.current.timer = window.setTimeout(() => send({ type: "tick", at: performance.now() }), durationMs);
     } else if (prev === "holding" && next.phase === "idle") {
-      clear();
-      stopHaptics();
+      if (event.type === "lift") return; // TalkBack's double-tap: its click arms next
       playEarcon("cancelled");
       setSaid(strings.thumbprint.cancelled);
       onCancel?.();
@@ -87,9 +93,14 @@ export function ThumbprintHold({
       e.currentTarget.setPointerCapture(e.pointerId); // keep the hold even if the thumb slides off
       send({ type: "press", at: performance.now() });
     },
-    onPointerUp: () => send({ type: "release", at: performance.now() }),
+    onPointerUp: () => send({ type: screenReader ? "lift" : "release", at: performance.now() }),
     onPointerCancel: () => send({ type: "cancel" }),
-    onContextMenu: (e: MouseEvent) => e.preventDefault(), // Android long-press menu
+    onContextMenu(e: MouseEvent) {
+      e.preventDefault(); // Android long-press menu
+      if (!screenReader) return;
+      if (disabled) return refuse();
+      send({ type: "long_press" }); // TalkBack's double-tap and hold
+    },
     onKeyDown(e: KeyboardEvent) {
       if (e.key !== " ") return;
       e.preventDefault();
@@ -106,7 +117,9 @@ export function ThumbprintHold({
     },
     onClick(e: MouseEvent) {
       // Pointer clicks (detail > 0) end a hold and mean nothing; Enter / screen-reader activation arms, then confirms.
-      if (e.detail !== 0 || live.current.spaceDown || disabled) return;
+      // In screen-reader mode every click counts: TalkBack's double-tap may arrive as a short touch plus a click.
+      if ((e.detail !== 0 && !screenReader) || live.current.spaceDown) return;
+      if (disabled) return screenReader ? refuse() : undefined;
       send({ type: "activate" });
     },
     onBlur: () => send({ type: "blur" }),
@@ -136,7 +149,7 @@ export function ThumbprintHold({
           </span>
         </span>
         <span id={hintId} className="sr-only">
-          {strings.thumbprint.instructions}
+          {screenReader ? strings.thumbprint.screenReader : strings.thumbprint.instructions}
         </span>
       </button>
       <p role="status" className="sr-only">

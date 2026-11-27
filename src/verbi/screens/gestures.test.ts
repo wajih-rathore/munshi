@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { releaseOf, startsTalk } from "./gestures";
+import { clickToggles, releaseOf, startsTalk } from "./gestures";
 
 const press = { dx: 0, dy: 0, ms: 100, talking: false, twoFinger: false };
 
@@ -32,5 +32,12 @@ describe("talk surface gestures", () => {
     expect(releaseOf({ ...press, dx: 10, dy: 8 })).toBe("talk_toggle");
     expect(releaseOf({ ...press, dx: 70, dy: 70 })).toBe(null);
     expect(releaseOf({ ...press, dx: 30, ms: 300 })).toBe(null);
+  });
+
+  it("a click toggles only when no pointer tap already did (TalkBack, keyboard)", () => {
+    expect(clickToggles(0, false)).toBe(true); // Enter, or TalkBack's accessibility click
+    expect(clickToggles(1, false)).toBe(true); // a click with no touch before it
+    expect(clickToggles(0, true)).toBe(true);
+    expect(clickToggles(1, true)).toBe(false); // the click after a tap the release already toggled
   });
 });

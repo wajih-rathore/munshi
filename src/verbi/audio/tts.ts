@@ -65,7 +65,8 @@ export function cancelSpeech() {
   synth()?.cancel();
 }
 
-// Self-voicing: Verbi speaks its own controls (touch to hear). Off for TalkBack users, who already hear them.
+// Self-voicing: Verbi speaks its own screens and controls (touch to hear). Off for screen-reader users (onboarding asks,
+// Settings changes it): TalkBack reads the controls, and the session sends Munshi's answers to live regions.
 const KEY = "verbi.selfVoicing";
 const listeners = new Set<() => void>();
 
@@ -75,6 +76,7 @@ export function getSelfVoicing(): boolean {
 }
 
 export function setSelfVoicing(on: boolean) {
+  if (!on) cancelSpeech(); // the screen reader speaks from here on
   localStorage.setItem(KEY, on ? "on" : "off");
   listeners.forEach((l) => l());
 }

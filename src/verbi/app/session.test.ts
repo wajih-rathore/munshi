@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enDialogue as t } from "@/lib/i18n/en-dialogue";
 import { EAR } from "@/verbi/audio/ear/detector";
 import { playClips } from "@/verbi/audio/ear/playback";
@@ -56,6 +56,39 @@ describe("session: one owner of speech", () => {
     const level = session.level();
     expect(level).toBeGreaterThanOrEqual(0.05);
     expect(level).toBeLessThanOrEqual(0.45);
+  });
+});
+
+describe("session: screen-reader mode", () => {
+  const speak = vi.fn();
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "verbi.selfVoicing" ? "off" : null), setItem: () => {} });
+    vi.stubGlobal("window", { speechSynthesis: { speak, cancel: () => {}, getVoices: () => [] } });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends Munshi's answers to the polite live region, never to its own voice, and moves on", async () => {
+    const { session, captions } = setup();
+    session.inject({ type: "heard", text: "what is my balance" });
+    const line = t.balance("eighty four thousand three hundred fifty rupees");
+    await vi.waitFor(() => expect(session.heard()).toMatchObject({ text: line, urgent: false }));
+    expect(captions()).toContain(line); // the console still gets it
+    expect(speak).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(session.dialogue.getState().phase).toBe("idle"));
+  });
+
+  it("sends the scam pause to the assertive region, and a repeated line is still a change", async () => {
+    const { session } = setup();
+    session.dialogue.dispatch({ type: "set_on_call", onCall: true });
+    session.inject({ type: "heard", text: "send fifty thousand to Bilal Ahmed" });
+    await vi.waitFor(() => expect(session.heard().urgent).toBe(true));
+    expect(session.dialogue.getState().screen).toBe("guard_pause");
+    const first = session.heard().text;
+    session.dialogue.dispatch({ type: "intent", intent: { type: "repeat" } });
+    await vi.waitFor(() => expect(session.heard().n).toBeGreaterThan(1));
+    expect(session.heard().text.trim()).toBe(first.trim());
+    expect(session.heard().text).not.toBe(first);
+    expect(speak).not.toHaveBeenCalled();
   });
 });
 

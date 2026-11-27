@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ClipboardPaste, Mic, Quote, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
 import { ACTIONS, Button, IconLabel, SpeakOnTouch } from "@/ui";
-import { speak } from "@/verbi/audio/tts";
+import { getSelfVoicing, speak } from "@/verbi/audio/tts";
 import { Strip } from "./Home";
 import { Line } from "./Line";
 import { Header, rowClass } from "./Menu";
@@ -28,7 +28,7 @@ export function ScamXray({ view, ctx, onAction, level }: { view: ScamView; ctx: 
     const text = ((await navigator.clipboard?.readText().catch(() => "")) ?? "").trim().slice(0, MAX_PASTE);
     if (text) return onAction({ type: "check_text", text });
     setHint(t.scam.emptyClipboard);
-    void speak(t.scam.emptyClipboard, { interrupt: true });
+    if (getSelfVoicing()) void speak(t.scam.emptyClipboard, { interrupt: true }); // a screen reader reads the status
   };
 
   if (view.state === "verdict") {

@@ -23,6 +23,7 @@ export type Verdict = "scam" | "suspicious" | "ok";
 /** B1: the narrated walkthrough. Each step is one gesture the user performs. */
 export type OnboardingView =
   | { screen: "onboarding"; step: "language" } // asked in both languages; choosing sends `set_lang`
+  | { screen: "onboarding"; step: "reader" } // "Do you use TalkBack?"; choosing sends `set_screen_reader`
   | { screen: "onboarding"; step: "welcome" }
   | { screen: "onboarding"; step: "listen" } // choosing sends `choose_audio`
   | { screen: "onboarding"; step: "passkey"; status: "idle" | "creating" | "done" | "failed" }
@@ -87,6 +88,7 @@ export type VerbiAction =
   | { type: "set_camera_tone"; on: boolean }
   | { type: "set_ear"; on: boolean } // turning it on runs the one-time earpiece check first
   | { type: "set_lang"; lang: Lang } // onboarding's first step, or Settings
+  | { type: "set_screen_reader"; on: boolean } // onboarding's second step, or Settings: turns self-voicing off/on
   | { type: "guardian" }; // settings: change the guardian
 
 export type OnAction = (action: VerbiAction) => void;

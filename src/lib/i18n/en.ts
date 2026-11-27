@@ -75,6 +75,7 @@ export const en = {
     disabled: "Listen first",
     letGo: "Let go to cancel",
     instructions: "Keep your thumb down for a moment. With a keyboard, hold Space, or press Enter twice.",
+    screenReader: "Double-tap twice to sign, or double-tap and hold.",
   },
   status: {
     privacy: { private: "Private", quiet: "Quiet", open: "Open" },

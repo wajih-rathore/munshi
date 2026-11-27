@@ -42,7 +42,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - ✅ It helps banks meet State Bank of Pakistan rules on accessible banking for blind customers.
 
 ## Coming next
-- 🔜 Works smoothly with TalkBack ([#30](https://github.com/wajih-rathore/munshi/issues/30))
+- 🧪 Works with TalkBack: Munshi asks if you use a screen reader, then stays quiet and lets TalkBack read its answers; double-tap to talk, double-tap twice (or double-tap and hold) to sign ([#30](https://github.com/wajih-rathore/munshi/issues/30))
 - 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 
 ## Where the demo is simulated

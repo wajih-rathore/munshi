@@ -198,7 +198,7 @@ For everyone, not only TalkBack users. Applies to every control on Munshi surfac
 2. **Second tap** on the primed control, or **hold** it for 600 ms: activate, with a `[15]` vibration.
 3. Touching another control moves the priming; nothing expires on a timer.
 4. Keyboard and screen-reader activation (`click` with `detail === 0`) activates at once: TalkBack already spoke the label.
-5. **Self-voicing setting** (`setSelfVoicing(false)`, persisted): for users who run TalkBack, touch-to-hear and spoken UI feedback switch off and controls act on the first activation. Onboarding asks "Do you use TalkBack?" and sets it. Munshi's own answers (the assistant's voice) are always spoken.
+5. **Screen-reader mode** (`setSelfVoicing(false)`, persisted): for users who run TalkBack, touch-to-hear and spoken UI feedback switch off and controls act on the first activation. Onboarding asks "Do you use TalkBack or another screen reader?" right after the language; Settings (page 3) changes it. Munshi's answers then reach TalkBack through live regions instead of its own voice, so only one voice speaks (§7.5). The talk surface is named "Talk": a double-tap starts listening, another stops it.
 
 Accidental touches never move money: only the thumbprint does (§3.2).
 
@@ -206,7 +206,8 @@ Accidental touches never move money: only the thumbprint does (§3.2).
 
 - The thumbprint fills from the bottom over **1500 ms, linear**, with the hold tone rising 330→660 Hz and the rising vibration pattern. Letting go early drains the fill in 200 ms `ease-out`, stops tone and vibration at once, and plays *Cancelled*. Completing plays *Understood* and calls `onConfirm` (then the passkey sheet appears).
 - `touch-action: none`, no long-press callout, no text selection: the browser must not steal the hold.
-- **Keyboard:** hold Space (key repeat ignored). **Enter, or a screen-reader activation, arms it** ("Press again to sign") and a second activation confirms; moving focus away disarms. TalkBack users can also double-tap and hold. *(Verify on the demo phone.)*
+- **Keyboard:** hold Space (key repeat ignored). **Enter, or a screen-reader activation, arms it** ("Press again to sign") and a second activation confirms; moving focus away disarms.
+- **Screen-reader mode:** every click counts as an activation, because TalkBack's double-tap can arrive as a short touch plus a click (the short touch is silent, not *Cancelled*). Double-tap twice signs; double-tap and hold (a `contextmenu`) signs at once. A full pointer hold still works. Money still needs the passkey after it. *(Verify on the demo phone, #30.)*
 - `disabled` until the read-back has played once; an early press gets `vibrate(20)` and the hint "Listen first".
 - The glyph is `aria-hidden`; progress is carried by sound and vibration. One polite status region announces only *Press again to sign*, *Signed* and *Cancelled*.
 
@@ -428,7 +429,7 @@ Rules (unit-tested in `audio.test.ts`): two outcomes differ in pulse count, or i
 2. **Targets:** Munshi ≥ 64 px (primary 72); bank ≥ 48 px; guardian buttons full width, ≥ 56 px. 12 px between targets.
 3. **Focus:** `:focus-visible` only, never removed. Munshi: 4 px `signal`, offset 4. Bank and guardian: 3 px `focus`, offset 3. Console: 4 px `stage-text`. DOM order = visual order. Route changes move focus to the new `<h1>` or `<main>` and update `document.title` (never with names or amounts on Munshi).
 4. **Names:** every control has a visible text label that starts its accessible name. Icons are `aria-hidden`. Amounts in accessible text say "rupees", not "Rs".
-5. **Announcements:** state changes go to a polite `role="status"` region rendered empty first; `role="alert"` only for the guardian alert. Munshi's region stays silent while Munshi speaks.
+5. **Announcements:** state changes go to a polite `role="status"` region rendered empty first; `role="alert"` only for the guardian alert. Munshi's region stays silent while Munshi speaks. In screen-reader mode, what Munshi would say goes to VerbiApp's polite region, or to its `aria-live="assertive"` region when the step played the warning sound (the scam pause); the lines are sr-only text, read in the phone's audio route like speech.
 6. **No rushing:** no auto-dismiss, no toasts on Munshi, cooldowns are delays not deadlines, "Say again" is always available.
 7. **Never colour alone:** every state is a word, a shape, a sound and a vibration.
 8. **Motion:** §2.8. `prefers-contrast: more` maps `chalk-dim` → `chalk` and `ink-2` → `ink`.

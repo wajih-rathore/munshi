@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, CircleHelp, Hash, Headphones, Languages, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate } from "lucide-react";
+import { Check, CircleHelp, Hash, Headphones, Languages, OctagonX, Pointer, QrCode, Smartphone, Snowflake, TriangleAlert, UserPlus, Users, Vibrate, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n/lang";
 import { onboarding as t, screens, strings } from "@/lib/i18n/live";
 import { Button, Face, IconLabel, SpeakOnTouch, ThumbprintGlyph, ThumbprintHold } from "@/ui";
@@ -12,7 +12,7 @@ import { rowClass } from "./Menu";
 import { TalkSurface } from "./TalkSurface";
 import type { OnAction, OnboardingView, VerbiContext } from "./view";
 
-const STEPS: OnboardingView["step"][] = ["language", "welcome", "listen", "passkey", "guardian", "sounds"];
+const STEPS: OnboardingView["step"][] = ["language", "reader", "welcome", "listen", "passkey", "guardian", "sounds"];
 
 const Title = ({ children }: { children: string }) => <h1 className="pointer-events-none relative text-v-lg text-balance whitespace-pre-line">{children}</h1>;
 
@@ -232,6 +232,17 @@ export function Onboarding({ view, ctx, onAction }: { view: OnboardingView; ctx:
         </>
       );
       break;
+    case "reader":
+      body = (
+        <>
+          <Title>{t.reader.title}</Title>
+          <ul className="flex flex-1 flex-col justify-end gap-3">
+            <Choice label={t.reader.yes} icon={Check} onActivate={() => onAction({ type: "set_screen_reader", on: true })} />
+            <Choice label={t.reader.no} icon={X} onActivate={() => onAction({ type: "set_screen_reader", on: false })} />
+          </ul>
+        </>
+      );
+      break;
     case "welcome":
       body = <Welcome onAction={onAction} />;
       break;
@@ -263,7 +274,7 @@ export function Onboarding({ view, ctx, onAction }: { view: OnboardingView; ctx:
         <p className="sr-only">{screens.common.step(index + 1, STEPS.length)}</p>
         <div aria-hidden className="flex gap-2">
           {STEPS.map((s, i) => (
-            <span key={s} className={`h-1.5 w-8 rounded-full ${i <= index ? "bg-fg" : "bg-line"}`} />
+            <span key={s} className={`h-1.5 w-6 rounded-full ${i <= index ? "bg-fg" : "bg-line"}`} />
           ))}
         </div>
         <Button variant="quiet" speakOnTouch onClick={() => onAction({ type: "skip" })}>

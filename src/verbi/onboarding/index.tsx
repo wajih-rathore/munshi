@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { hasPasskey, registerPasskey } from "@/bank/passkey";
 import { DEMO_FACES } from "@/ui/faces";
 import { saveLang, savePrefs } from "@/verbi/app/prefs";
+import { setSelfVoicing } from "@/verbi/audio/tts";
 import { VerbiShell } from "@/verbi/screens/VerbiShell";
 import type { AudioRoute, OnboardingView, Person, VerbiAction } from "@/verbi/screens/view";
 import { advance, hearingPrefs, START } from "./flow";
@@ -12,7 +13,7 @@ const HAMZA: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
 const CODE_SHOWN_MS = 10_000; // long enough to hear the spoken code once
 
 /**
- * First-run walkthrough: language, welcome, how to hear, passkey, guardian, sound legend. Every step speaks itself
+ * First-run walkthrough: language, screen reader, welcome, how to hear, passkey, guardian, sound legend. Every step speaks itself
  * (VerbiShell) and has one primary action. The caller sets `verbi.onboarded` in `onDone`.
  */
 export function VerbiOnboarding({ onDone }: { onDone: () => void }) {
@@ -54,6 +55,7 @@ export function VerbiOnboarding({ onDone }: { onDone: () => void }) {
         if (a.type === "hold_complete") void hold();
         else {
           if (a.type === "set_lang") saveLang(a.lang);
+          if (a.type === "set_screen_reader") setSelfVoicing(!a.on);
           if (a.type === "choose_audio") {
             setAudio(a.audio);
             savePrefs(hearingPrefs(a.audio));

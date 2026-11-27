@@ -4,13 +4,14 @@
 // is said twice.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { enScreens } from "@/lib/i18n/en-screens";
+import { langProps } from "@/lib/i18n/live";
 import { Surface } from "@/ui";
 import { GuardianSchema } from "@/lib/guardian";
 import { DEMO_FACES, faceUrl } from "@/ui/faces";
 import { calibrate, savedEarSide } from "@/verbi/audio/ear/calibration";
 import { useAtEar } from "@/verbi/audio/ear/detector";
 import { unlockAudio } from "@/verbi/audio/earcons";
-import { cancelSpeech, getSelfVoicing, setRate } from "@/verbi/audio/tts";
+import { cancelSpeech, getSelfVoicing, setRate, setSelfVoicing } from "@/verbi/audio/tts";
 import { createApi } from "@/verbi/client";
 import type { CameraResult, ScanMode } from "@/verbi/dialogue";
 import { DevInjector } from "@/verbi/dialogue/dev";
@@ -70,6 +71,7 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
   const atEar = useAtEar(prefs.ear);
   useEffect(() => session.setAtEar(atEar), [session, atEar]);
   const ear = useSyncExternalStore(session.subscribeEar, session.earState, session.earState);
+  const heard = useSyncExternalStore(session.subscribeHeard, session.heard, session.heard);
 
   const ctx = toContext(state, prefs.audio, guardian);
   const view = toView(state, { answered, rate: prefs.rate, detail: prefs.detail, cameraTone: prefs.cameraTone, ear: prefs.ear });
@@ -149,6 +151,8 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
       case "set_lang":
         saveLang(a.lang);
         return send({ type: "set_lang", lang: a.lang });
+      case "set_screen_reader":
+        return setSelfVoicing(!a.on);
       case "next": // guard "allowed": the engine already moved on to the confirm screen
       case "guardian": // shortcut: one demo guardian, nothing to change
       case "skip":
@@ -182,6 +186,13 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
         />
       )}
       {ear !== "off" && <EarCover playing={ear === "playing"} onCancel={() => onAction({ type: "cancel" })} />}
+      {/* Screen-reader mode: what Munshi says, for TalkBack to read. Rendered empty first, like every live region. */}
+      <div className="sr-only" {...langProps()}>
+        <p role="status">{heard.urgent ? "" : heard.text}</p>
+        <p aria-live="assertive" aria-atomic="true">
+          {heard.urgent ? heard.text : ""}
+        </p>
+      </div>
       <DevInjector dispatch={session.inject} onCall={state.onCall} />
     </div>
   );

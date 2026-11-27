@@ -26,6 +26,7 @@ const quote = "Congratulations! You have won Rs 25,000 from BISP. Send Rs 500 fe
 
 const entries: [string, string, VerbiView, VerbiContext?][] = [
   ["b1-language", "B1 Onboarding: language", { screen: "onboarding", step: "language" }, { ...DEMO_CTX, guardian: null }],
+  ["b1-reader", "B1 Onboarding: screen reader", { screen: "onboarding", step: "reader" }, { ...DEMO_CTX, guardian: null }],
   ["b1-welcome", "B1 Onboarding: welcome", { screen: "onboarding", step: "welcome" }, { ...DEMO_CTX, guardian: null }],
   ["b1-listen", "B1 Onboarding: how to hear private things", { screen: "onboarding", step: "listen" }, { ...DEMO_CTX, guardian: null }],
   ["b1-passkey", "B1 Onboarding: passkey", { screen: "onboarding", step: "passkey", status: "idle" }, { ...DEMO_CTX, guardian: null }],

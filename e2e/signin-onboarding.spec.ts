@@ -34,11 +34,13 @@ async function holdThumb(page: Page, name: RegExp) {
   await page.mouse.up();
 }
 
-/** Language and welcome through to the passkey step. */
+/** Language, screen reader and welcome through to the passkey step. */
 async function toPasskey(page: Page) {
   await page.goto("/dev/onboarding");
   await page.getByRole("main").waitFor();
   await page.getByText("English", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: /screen reader/i })).toBeVisible();
+  await page.getByRole("button", { name: "Yes" }).click(); // as withFingerprint set: Munshi's own voice off
   await expect(page.getByRole("heading", { name: /welcome/i })).toBeVisible();
   await page.mouse.move(200, 400);
   await page.mouse.down();

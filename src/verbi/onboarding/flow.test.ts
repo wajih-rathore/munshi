@@ -9,10 +9,14 @@ const WELCOME: OnboardingView = { screen: "onboarding", step: "welcome" };
 const run = (actions: VerbiAction[]) => actions.reduce<OnboardingView | "done">((v, a) => (v === "done" ? v : advance(v, a)), WELCOME);
 
 describe("onboarding flow", () => {
-  it("starts by asking the language; choosing one moves on to welcome", () => {
+  it("starts by asking the language, then whether she uses a screen reader, then welcome", () => {
     expect(START).toMatchObject({ step: "language" });
     expect(advance(START, { type: "next" })).toBe(START);
-    expect(advance(START, { type: "set_lang", lang: "ur" })).toMatchObject({ step: "welcome" });
+    const reader = advance(START, { type: "set_lang", lang: "ur" });
+    expect(reader).toEqual({ screen: "onboarding", step: "reader" });
+    expect(advance(reader as OnboardingView, { type: "next" })).toBe(reader);
+    for (const on of [true, false]) expect(advance(reader as OnboardingView, { type: "set_screen_reader", on })).toMatchObject({ step: "welcome" });
+    expect(advance(reader as OnboardingView, { type: "skip" }, false)).toMatchObject({ step: "passkey" });
   });
 
   it("walks welcome, listen, passkey, guardian, sounds, done", () => {

@@ -25,6 +25,12 @@ export const urScreens: typeof enScreens = {
 
   onboarding: {
     language: enScreens.onboarding.language, // asks in both languages, so the same in both
+    reader: {
+      title: "کیا آپ ٹاک بیک یا سکرین ریڈر استعمال کرتے ہیں؟",
+      yes: "جی ہاں",
+      no: "جی نہیں",
+      arrive: "کیا آپ ٹاک بیک یا کوئی اور سکرین ریڈر استعمال کرتے ہیں؟ سننے کے لیے کسی ایک کو چھوئیں۔ چننے کے لیے دوبارہ چھوئیں۔",
+    },
     welcome: {
       title: `${APP_NAME} میں خوش آمدید`,
       hint: "شروع کرنے کے لیے کہیں بھی دبا کر رکھیں",
@@ -76,6 +82,7 @@ export const urScreens: typeof enScreens = {
   home: {
     title: APP_NAME,
     surface: `${APP_NAME} سے بات کریں۔ دبا کر رکھیں، یا ایک بار چھوئیں، پھر بولیں۔`,
+    talk: "بات کریں",
     word: { listening: "سن رہا ہوں", thinking: "سوچ رہا ہوں", speaking: "بول رہا ہوں", error: "سمجھ نہیں آیا" },
     hint: {
       idle: "بات کرنے کے لیے کہیں بھی دبا کر رکھیں",
@@ -135,6 +142,7 @@ export const urScreens: typeof enScreens = {
     cameraTone: { label: "کیمرے کی آواز", on: "کیمرے کی آواز چالو", off: "کیمرے کی آواز بند" },
     ear: enScreens.settings.ear, // ear mode plays English recordings only, so it stays English
     language: { label: "زبان", value: "اردو" },
+    screenReader: { label: "سکرین ریڈر", on: "سکرین ریڈر: چالو", off: "سکرین ریڈر: بند" },
     spoken: (label, value) => `${label}: ${value}۔ بدلنے کے لیے دوبارہ چھوئیں۔`,
     arrive: "سیٹنگز۔ سننے کے لیے کسی سیٹنگ کو چھوئیں۔ بدلنے کے لیے دوبارہ چھوئیں۔",
   },
