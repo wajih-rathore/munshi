@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import type { OnboardingView, VerbiAction } from "@/verbi/screens/view";
+import { advance, START } from "./flow";
+
+const run = (actions: VerbiAction[]) => actions.reduce<OnboardingView | "done">((v, a) => (v === "done" ? v : advance(v, a)), START);
+
+describe("onboarding flow", () => {
+  it("walks welcome, listen, passkey, guardian, sounds, done", () => {
+    expect(run([{ type: "next" }])).toMatchObject({ step: "listen" });
+    expect(run([{ type: "next" }, { type: "choose_audio", audio: "earphones" }])).toMatchObject({ step: "passkey", status: "idle" });
+  });
+
+  it("does not leave the passkey step until it is saved", () => {
+    const toPasskey: VerbiAction[] = [{ type: "next" }, { type: "choose_audio", audio: "phone" }];
+    expect(run([...toPasskey, { type: "next" }])).toMatchObject({ step: "passkey" });
+    expect(advance({ screen: "onboarding", step: "passkey", status: "done" }, { type: "next" })).toMatchObject({ step: "guardian", pairing: "choose" });
+  });
+
+  it("shows the code, then the guardian, then the sounds", () => {
+    const choose: OnboardingView = { screen: "onboarding", step: "guardian", pairing: "choose" };
+    const code = advance(choose, { type: "pair", how: "code" });
+    expect(code).toMatchObject({ pairing: "code", code: "472915" });
+    expect(advance(code as OnboardingView, { type: "dismiss" })).toMatchObject({ pairing: "choose" });
+    const paired = advance(code as OnboardingView, { type: "next" });
+    expect(paired).toMatchObject({ pairing: "paired" });
+    expect(advance(paired as OnboardingView, { type: "next" })).toMatchObject({ step: "sounds" });
+  });
+
+  it("ends on finish or skip", () => {
+    expect(advance({ screen: "onboarding", step: "sounds" }, { type: "next" })).toBe("done");
+    expect(advance(START, { type: "skip" })).toBe("done");
+  });
+
+  it("ignores actions that mean nothing on a step", () => {
+    expect(advance(START, { type: "repeat" })).toBe(START);
+  });
+});

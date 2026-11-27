@@ -2,6 +2,7 @@
 import { Fingerprint } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { enBank } from "@/lib/i18n/en-bank";
+import { enOnboarding } from "@/lib/i18n/en-onboarding";
 import { BankMark, Button, Surface, VerbiMark } from "@/ui";
 
 /** A3: sign-in. The bank's mark on cobalt, one passkey button in the thumb zone, and the auto-open choice. */
@@ -9,10 +10,14 @@ export function SignIn({
   autoOpen,
   onAutoOpen,
   onSignIn,
+  busy,
+  error,
 }: {
   autoOpen: boolean;
   onAutoOpen: (on: boolean) => void;
   onSignIn: () => void;
+  busy: boolean;
+  error: string | null;
 }) {
   return (
     <Surface kind="bank" className="flex min-h-dvh flex-col bg-cobalt">
@@ -40,8 +45,13 @@ export function SignIn({
               <VerbiMark size={32} />
               {enBank.signIn.autoOpen}
             </label>
-            <Button size="lg" icon={Fingerprint} onClick={onSignIn} className="mt-4 w-full">
-              {enBank.signIn.button}
+            {error && (
+              <p role="alert" className="mt-4 text-body text-stop">
+                {error}
+              </p>
+            )}
+            <Button size="lg" icon={Fingerprint} onClick={onSignIn} disabled={busy} className="mt-4 w-full">
+              {busy ? enOnboarding.passkey.signingIn : error ? enOnboarding.passkey.retry : enBank.signIn.button}
             </Button>
           </div>
         </section>

@@ -1,0 +1,27 @@
+// The walkthrough's step order. The passkey step is driven by the component (it is async), everything else is here.
+import { enOnboarding } from "@/lib/i18n/en-onboarding";
+import type { OnboardingView, VerbiAction } from "@/verbi/screens/view";
+
+export const START: OnboardingView = { screen: "onboarding", step: "welcome" };
+const PASSKEY: OnboardingView = { screen: "onboarding", step: "passkey", status: "idle" };
+const CODE: OnboardingView = { screen: "onboarding", step: "guardian", pairing: "code", code: enOnboarding.demoPairingCode };
+
+/** The next view for an action, "done" when the walkthrough ends, or the same view when the action means nothing here. */
+export function advance(view: OnboardingView, action: VerbiAction): OnboardingView | "done" {
+  if (action.type === "skip") return "done";
+  switch (view.step) {
+    case "welcome":
+      return action.type === "next" ? { screen: "onboarding", step: "listen" } : view;
+    case "listen":
+      return action.type === "choose_audio" ? PASSKEY : view;
+    case "passkey":
+      return action.type === "next" && view.status === "done" ? { screen: "onboarding", step: "guardian", pairing: "choose" } : view;
+    case "guardian":
+      if (action.type === "pair") return CODE;
+      if (action.type === "dismiss") return { screen: "onboarding", step: "guardian", pairing: "choose" };
+      if (action.type === "next") return view.pairing === "paired" ? { screen: "onboarding", step: "sounds" } : { screen: "onboarding", step: "guardian", pairing: "paired" };
+      return view;
+    case "sounds":
+      return action.type === "next" ? "done" : view;
+  }
+}
