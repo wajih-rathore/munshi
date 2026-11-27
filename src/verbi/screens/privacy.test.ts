@@ -51,6 +51,27 @@ describe.each<Lang>(["en", "ur"])("Verbi screens keep names and amounts off scre
     expect(render(open)).toContain("5,000");
   });
 
+  // Scam X-ray quotes the message being checked; its amounts and phone numbers are masked too (docs/10 rule 4).
+  // Text and accessible names only: class names and icon paths carry digits of their own.
+  const shown = (html: string) => [...html.matchAll(/aria-label="([^"]*)"|>([^<]+)</g)].map((m) => m[1] ?? m[2]).join(" ");
+  const quoteOf = ({ view }: DemoEntry) => (view.screen === "scam" && view.state === "verdict" ? view.quote : "");
+  const quoted = DEMO.filter((d) => /\p{Nd}/u.test(quoteOf(d)));
+
+  it("covers a quoted message with an amount and a phone number, in Private and Open mode", () => {
+    expect(quoted.map((d) => [d.id, d.ctx.privacy])).toEqual(expect.arrayContaining([["b7-scam", "private"], ["b7-scam-open", "open"]]));
+  });
+
+  it.each(quoted.filter((d) => d.ctx.privacy !== "open").map((d) => [d.id, d] as const))("%s: no digit from the quoted message", (_, d) => {
+    const text = shown(render(d));
+    expect(text).not.toMatch(/\p{Nd}/u);
+    // The words that make it a scam stay.
+    for (const word of quoteOf(d).split(/\s+/).filter((w) => !/\p{Nd}/u.test(w))) expect(text).toContain(word);
+  });
+
+  it("Open mode shows the quoted message in full", () => {
+    expect(shown(render(DEMO.find((d) => d.id === "b7-scam-open")!))).toContain("Send Rs 500 fee to 0300-1234567");
+  });
+
   it("renders in the chosen language", () => {
     const urdu = /[\u0600-\u06FF]/.test(render(DEMO.find((d) => d.id === "b3-ready-open")!));
     expect(urdu).toBe(lang === "ur");

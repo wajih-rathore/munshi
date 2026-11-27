@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { ClipboardPaste, Mic, Quote, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ClipboardPaste, Mic, Quote, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
 import { ACTIONS, Button, IconLabel, SpeakOnTouch } from "@/ui";
 import { getSelfVoicing, speak } from "@/verbi/audio/tts";
@@ -37,22 +37,28 @@ export function ScamXray({ view, ctx, onAction, level }: { view: ScamView; ctx: 
       <div className="flex min-h-0 flex-1 flex-col">
         <Strip ctx={ctx} />
         <div className="flex min-h-0 flex-1 flex-col gap-6 px-6 pt-6 pb-6">
-          <div className="flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto overscroll-contain text-center">
-            <Icon aria-hidden className={`size-20 shrink-0 ${tone}`} />
+          {/* The verdict and its reasons come first; the quote takes the room left. This scrolls only if even that won't fit. */}
+          <MoreBelow className="items-center gap-4 text-center">
+            <Icon aria-hidden className={`size-16 shrink-0 ${tone}`} />
             <h1 className="text-v-lg text-balance">{t.scam.verdict[view.verdict]}</h1>
-            <figure className="flex w-full flex-col gap-3 rounded-card border-2 border-line p-5 text-left">
-              <Quote aria-hidden className="size-7 text-fg-2" />
-              <figcaption className="sr-only">{t.scam.quote}</figcaption>
-              <blockquote className="text-v-sm text-pretty break-words">{view.quote}</blockquote>
-            </figure>
-            <ul className="flex flex-col gap-3 text-left">
+            <ul className="flex flex-col gap-3 text-start">
               {view.reasons.slice(0, 2).map((r) => (
-                <li key={r} className="text-v-sm text-pretty text-fg-2">
+                <li key={r} className="text-v-sm text-pretty">
                   {r}
                 </li>
               ))}
             </ul>
-          </div>
+            {/* Private mode: the full message is in the spoken verdict, at the ear; the screen masks its numbers. */}
+            <figure className="flex min-h-26 w-full flex-col overflow-hidden rounded-card border-2 border-line text-start">
+              <figcaption className="sr-only">{t.scam.quote}</figcaption>
+              <MoreBelow className="p-4">
+                <blockquote className="text-v-sm text-pretty break-words">
+                  <Quote aria-hidden className="me-2 inline size-7 align-baseline text-fg-2" />
+                  {ctx.privacy === "open" ? view.quote : maskDigits(view.quote)}
+                </blockquote>
+              </MoreBelow>
+            </figure>
+          </MoreBelow>
           <div className="flex flex-col gap-3">
             <Button
               variant="secondary"
@@ -115,6 +121,43 @@ export function ScamXray({ view, ctx, onAction, level }: { view: ScamView; ctx: 
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Amounts and phone numbers in a quoted message, for Private mode: "Rs 25,000 to 0300-1234567" → "Rs ••• to •••". */
+export const maskDigits = (text: string) => text.replace(/\p{Nd}(?:[\p{Nd},.\-\s]*\p{Nd})?/gu, "•••");
+
+/** A scroller that shows a down-arrow cue while more is below its fold (the quote, or a verdict too long to fit). */
+function MoreBelow({ className, children }: { className: string; children: ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = scroller.current!;
+    const check = () => {
+      setScrolls(el.scrollHeight > el.clientHeight + 1);
+      setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+    };
+    const sizes = new ResizeObserver(check); // the room and the content (late fonts, language) both change it
+    for (const box of [el, ...el.children]) sizes.observe(box);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      sizes.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, []);
+  return (
+    <div className="relative flex min-h-0 w-full flex-1 flex-col">
+      {/* Focusable while it scrolls, so a keyboard can scroll it too. */}
+      <div ref={scroller} tabIndex={scrolls ? 0 : undefined} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain ${className}`}>
+        {children}
+      </div>
+      {more && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-linear-to-t from-canvas from-40% pt-8">
+          <ChevronDown className="size-10 text-fg" strokeWidth={2.5} />
+        </div>
+      )}
     </div>
   );
 }

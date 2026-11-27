@@ -71,6 +71,7 @@ const entries: [string, string, VerbiView, VerbiContext?][] = [
   ["b7-listening", "B7 Scam X-ray: hearing a voice note", { screen: "scam", state: "listening" }],
   ["b7-analysing", "B7 Scam X-ray: checking", { screen: "scam", state: "analysing" }],
   ["b7-scam", "B7 Scam X-ray: scam", { screen: "scam", state: "verdict", verdict: "scam", quote, reasons: [enCoreLib.scamReasons.aid, enCoreLib.scamReasons.secrecy] }],
+  ["b7-scam-open", "B7 Scam X-ray: scam, Open mode", { screen: "scam", state: "verdict", verdict: "scam", quote, reasons: [enCoreLib.scamReasons.aid, enCoreLib.scamReasons.secrecy] }, open],
   ["b7-suspicious", "B7 Scam X-ray: suspicious", { screen: "scam", state: "verdict", verdict: "suspicious", quote: "Your account will be blocked today. Call this number now.", reasons: [enCoreLib.scamReasons.urgency] }],
   ["b7-ok", "B7 Scam X-ray: no scam signs", { screen: "scam", state: "verdict", verdict: "ok", quote: "Ammi, I will come home at 7. Hamza", reasons: [] }],
 
