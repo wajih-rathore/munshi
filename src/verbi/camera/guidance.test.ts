@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cameraTone } from "@/verbi/audio/camera-tone";
-import { alignment, classify, createGuidance, type GuidanceOptions, type GuidanceState, type Quad } from "./guidance";
+import { cameraTone, duckGain } from "@/verbi/audio/camera-tone";
+import { alignment, classify, createGuidance, createQrSteadyWatch, smoothAlignment, type GuidanceOptions, type GuidanceState, type Quad } from "./guidance";
 import spike from "./fixtures/spike-frames.json"; // frames measured by the spike on its fake-camera video
 
 type Frame = (string | number)[];
@@ -142,5 +142,42 @@ describe("alignment score -> camera tone", () => {
     expect(tones[0].peak).toBe(0); // no page: silence
     expect(tones.slice(1, -1).every((t) => t.peak > 0 && t.gapMs >= 100)).toBe(true); // pulses, never a buzz
     expect(tones[100].gapMs).toBe(0); // ready: steady
+  });
+});
+
+describe("camera tone polish", () => {
+  const run = (scores: number[]) => {
+    const smooth = smoothAlignment();
+    return scores.map(smooth);
+  };
+
+  it("does not flip between pulses and steady on alternating 0.95 and 1", () => {
+    const out = run(Array.from({ length: 40 }, (_, i) => (i % 2 ? 1 : 0.95)));
+    expect(out.every((s) => cameraTone(s).gapMs > 0)).toBe(true); // always pulses
+    const alt = run(Array.from({ length: 40 }, (_, i) => (i % 2 ? 0.95 : 1)));
+    expect(alt.every((s) => cameraTone(s).gapMs > 0)).toBe(true); // also when it starts on 1
+  });
+
+  it("reaches steady only after a full window of ready frames, and falls back at once on a miss", () => {
+    const out = run([0.9, 1, 1, 1, 1, 1, 1, 0.9]);
+    expect(out.slice(0, 5).every((s) => s < 1)).toBe(true);
+    expect(out[5]).toBe(1);
+    expect(out[6]).toBe(1);
+    expect(out[7]).toBeLessThan(1);
+  });
+
+  it("ducks the tone about 12 dB while speaking", () => {
+    expect(duckGain(false)).toBe(1);
+    expect(20 * Math.log10(duckGain(true))).toBeCloseTo(-12, 1);
+  });
+
+  it("QR: fires after 4 s of steady tone, never on pulses, and stays fired", () => {
+    const watch = createQrSteadyWatch();
+    expect(watch(1, 0)).toBe(false);
+    expect(watch(1, 3999)).toBe(false);
+    expect(watch(0.9, 4000)).toBe(false); // the steady tone broke: the clock restarts
+    expect(watch(1, 4100)).toBe(false);
+    expect(watch(1, 8100)).toBe(true);
+    expect(watch(0.5, 8200)).toBe(true);
   });
 });

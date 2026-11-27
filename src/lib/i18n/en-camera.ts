@@ -14,6 +14,8 @@ export const enCamera = {
   },
   /** Added to the bill and QR intros when the camera tone is on. */
   toneHint: "The beeps get faster as it lines up. A steady tone means hold still.",
+  /** QR mode: spoken when the steady tone ran about 4 s and no code decoded. */
+  qrCloser: "Move a little closer to the code.",
   guidance: {
     searching: "Hold the bill in front of the camera.",
     "move left": "Move the phone a little to the left.",

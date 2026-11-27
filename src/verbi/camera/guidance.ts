@@ -69,6 +69,34 @@ export function alignment(quad: Quad | null, sharpness: number): number {
   return 0.9 * fill * (1 - 0.2 * cut);
 }
 
+const SMOOTH_FRAMES = 5; // about a quarter second of frames
+const QR_STEADY_MS = 4000; // a steady tone this long with no code decoded means the tone is following the wrong rectangle
+
+/**
+ * Moving average over the last few alignment scores, so detector jitter does not flutter the tone. The window counts
+ * as full from the start (missing frames are 0), so the result is exactly 1 only after SMOOTH_FRAMES ready frames in a row.
+ */
+export function smoothAlignment(frames = SMOOTH_FRAMES) {
+  const window: number[] = [];
+  return (score: number) => {
+    window.push(score);
+    if (window.length > frames) window.shift();
+    return window.reduce((a, b) => a + b, 0) / frames;
+  };
+}
+
+/**
+ * QR mode: feed the smoothed score each frame (t in ms). Returns true once the steady tone (score 1) has run
+ * QR_STEADY_MS without a decode (a decode ends the scan), and stays true for the rest of the run.
+ */
+export function createQrSteadyWatch(ms = QR_STEADY_MS) {
+  let since: number | undefined, fired = false;
+  return (score: number, t: number) => {
+    since = score === 1 ? (since ?? t) : undefined;
+    return (fired ||= since !== undefined && t - since >= ms);
+  };
+}
+
 export type GuidanceOptions = {
   tone?: boolean; // the camera tone is on: speak prompts less often
   capture?: boolean; // false = never auto-capture (QR mode runs guidance only to drive the tone)

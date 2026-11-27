@@ -375,6 +375,7 @@ Three columns 400 | 1fr | 600 and a red-team rail 280 high, panels split by 2 px
 | `notUnderstood` | triangle 349 · 0/110, then triangle 294 · 170/160 · 0.35 · 8 ms | `[50,150,50]` |
 | `warning` | triangle 587 · 0/160, then triangle 415 · 200/260 (tritone fall) · 0.35 · 8 ms | `[300]` |
 | hold (`startHoldTone`) | sine 330→660 **linear** over 1500 ms · 0.12 sustained · attack 40 ms; early release: gain → 0 in 60 ms | `hold` pattern below |
+| camera tone (`startCameraTone`) | sine 440→880 Hz by how lined up the page is (score 0 = silent; below 1 = 70 ms pulses every 900→120 ms, 0.12; 1 = steady, 0.10). Score is a 5-frame moving average. **Ducks to 0.25× (-12 dB) while Munshi speaks.** QR: a steady tone for 4 s with no decode drops back to pulses and says "Move a little closer to the code" | none |
 | `success` | sine 659 +2×@0.15 · 0/150, then sine 988 +2×@0.15 · 120/380 · 0.30 · 5 ms | `[100,100,300]` |
 | `failure` | triangle 233→196 glide · 0/420 ms · 0.40 · 10 ms | `[100,100,100,100,100]` |
 | `cancelled` | sine 523 · 0/80, then sine 392 · 100/120 · 0.20 · 5 ms | `[50]` |
