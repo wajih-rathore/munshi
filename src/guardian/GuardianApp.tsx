@@ -21,7 +21,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { BANK_NAME } from "@/config/app";
-import { en } from "@/lib/i18n/en";
 import { enCoreLib } from "@/lib/i18n/en-core-lib";
 import { enGuardian as t } from "@/lib/i18n/en-guardian-console";
 import { Amount, BankMark, Button, Card, Face, ListRow, Surface, ThumbprintHold } from "@/ui";
@@ -49,12 +48,14 @@ const ring = () => {
   haptic("guardianAlert");
 };
 
+/** A phone notification when the page is in the background (public/sw.js shows it; tapping opens /guardian). */
 async function notify(body: string) {
+  if (document.visibilityState === "visible") return; // the page itself is ringing
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  const options = { body, tag: "family-guard", icon: PARENT.photo };
+  // renotify: a new request buzzes again even if an old alert with the same tag is still in the tray.
+  const options = { body, tag: "family-guard", renotify: true, icon: "/icon-192.png" };
   const reg = await navigator.serviceWorker?.getRegistration();
-  if (reg) return reg.showNotification(t.alertTitle, options);
-  // shortcut: there is no service worker yet, and Android Chrome only shows notifications through one; add it with the PWA work.
+  if (reg?.active) return reg.showNotification(t.alertTitle, options);
   try {
     new Notification(t.alertTitle, options);
   } catch {}
@@ -84,7 +85,7 @@ export function GuardianApp({ dev }: { dev: boolean }) {
   const onArrive = useEffectEvent(() => {
     if (state.alert?.phase !== "incoming") return;
     ring();
-    void notify(t.notifyBody(PARENT.calledAs, en.money.rs(state.alert.intent.amount)));
+    void notify(t.notifyBody(PARENT.calledAs));
   });
   const stillWaiting = useEffectEvent(() => state.alert?.phase === "incoming");
   useEffect(() => {
