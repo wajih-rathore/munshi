@@ -33,9 +33,9 @@ export class MockBankAdapter implements BankAdapter {
   }
 
   async getSummary(): Promise<AccountSummary> {
-    const { holderName, accountTail, balance, guardianName } = await this.account();
+    const { holderName, accountTail, balance, guardianName, frozen } = await this.account();
     await logBank("balance.inquiry", { result: "ok" });
-    return { holderName, accountTail, balance, currency: "PKR", guardianName };
+    return { holderName, accountTail, balance, currency: "PKR", guardianName, frozen };
   }
 
   async listTransactions(query: TxnQuery = {}): Promise<Txn[]> {
@@ -58,6 +58,15 @@ export class MockBankAdapter implements BankAdapter {
 
   async getUsualAmount(): Promise<number> {
     return median((await this.txns()).filter((t) => t.direction === "out").map((t) => t.amount));
+  }
+
+  async isFrozen(): Promise<boolean> {
+    return (await this.account()).frozen;
+  }
+
+  async setFrozen(frozen: boolean): Promise<void> {
+    await this.store.set(BANK_KEYS.account, { ...(await this.account()), frozen });
+    await logBank(frozen ? "account.freeze" : "account.unfreeze", { result: "ok" });
   }
 
   private async inquire(consumerNumber: string, biller: string) {

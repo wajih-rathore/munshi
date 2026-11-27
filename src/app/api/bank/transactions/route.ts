@@ -12,5 +12,5 @@ const Query = z.object({
 export async function GET(req: Request) {
   const query = readQuery(req, Query);
   if (query instanceof Response) return query;
-  return Response.json({ transactions: await getBank().listTransactions(query) });
+  return Response.json(await getBank().listTransactions(query));
 }

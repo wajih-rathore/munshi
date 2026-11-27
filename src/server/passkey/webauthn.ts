@@ -78,10 +78,12 @@ export function paymentChallenge(fields: BoundFields): Uint8Array<ArrayBuffer> {
 export const paymentChallengeB64 = (fields: BoundFields) => b64url(paymentChallenge(fields));
 
 // Ceremony challenges are stored per value and burned on use, so they are single-use and concurrent ceremonies don't clash.
-async function rememberChallenge(challenge: string, purpose: "register" | "login") {
+type Purpose = "register" | "login" | "unfreeze";
+
+async function rememberChallenge(challenge: string, purpose: Purpose) {
   await getStore().set(challengeKey(challenge), purpose, { ttlSeconds: CHALLENGE_TTL_SECONDS });
 }
-async function burnChallenge(response: { response: { clientDataJSON: string } }, purpose: "register" | "login") {
+async function burnChallenge(response: { response: { clientDataJSON: string } }, purpose: Purpose) {
   try {
     const { challenge } = JSON.parse(Buffer.from(response.response.clientDataJSON, "base64url").toString()) as { challenge?: string };
     return challenge && (await getStore().take<string>(challengeKey(challenge))) === purpose ? challenge : null;
@@ -125,19 +127,24 @@ export async function verifyRegistration(response: RegistrationResponseJSON, rp:
 
 const allowCredentials = async () => Object.values(await credentials()).map(({ id, transports }) => ({ id, transports }));
 
-export async function loginOptions(rp: Rp): Promise<PublicKeyCredentialRequestOptionsJSON> {
+/** Sign-in options. `purpose` keeps an assertion made for one action (e.g. unfreeze) from being used for another. */
+export async function loginOptions(rp: Rp, purpose: "login" | "unfreeze" = "login"): Promise<PublicKeyCredentialRequestOptionsJSON> {
   const options = await generateAuthenticationOptions({
     rpID: rp.rpID,
     userVerification: "required",
     allowCredentials: await allowCredentials(),
     timeout: CHALLENGE_TTL_SECONDS * 1000,
   });
-  await rememberChallenge(options.challenge, "login");
+  await rememberChallenge(options.challenge, purpose);
   return options;
 }
 
-export async function verifyLogin(response: AuthenticationResponseJSON, rp: Rp): Promise<{ verified: boolean }> {
-  const challenge = await burnChallenge(response, "login");
+export async function verifyLogin(
+  response: AuthenticationResponseJSON,
+  rp: Rp,
+  purpose: "login" | "unfreeze" = "login",
+): Promise<{ verified: boolean }> {
+  const challenge = await burnChallenge(response, purpose);
   const credential = (await credentials())[response.id];
   if (!challenge || !credential) return { verified: false };
   try {

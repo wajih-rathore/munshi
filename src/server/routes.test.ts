@@ -77,7 +77,9 @@ describe("POST /api/intent", () => {
     );
   });
 
-  it("remembers scam phrases (not the words) as a risk input", async () => {
+  it("remembers scam phrases (not the words) in a payment request as a risk input, but not in a checked message", async () => {
+    await say("check this message: URGENT, the state bank needs your OTP");
+    expect(await getStore().get(SCAM_PHRASES_KEY)).toBeNull();
     await say("this is urgent, the state bank says send 50000 to bilal ahmed");
     expect(await getStore().get(SCAM_PHRASES_KEY)).toEqual(["urgent", "state bank"]);
   });
@@ -154,14 +156,14 @@ describe("events and bank reads", () => {
     expect((await call(events.POST(post("/api/events", { channel: "bank", type: "transfer", payload: {} })))).status).toBe(400);
     const id = posted.body.event.id;
     await call(events.POST(post("/api/events", { channel: "mirror", type: "caption", payload: { text: "Two" } })));
-    const after = (await call(events.GET(get(`/api/events?since=${id}&channel=mirror`)))).body.events;
+    const after = (await call(events.GET(get(`/api/events?since=${id}&channel=mirror`)))).body;
     expect(after.map((e: { payload: { text: string } }) => e.payload.text)).toEqual(["Two"]);
     expect((await call(events.GET(get("/api/events?channel=nope")))).status).toBe(400);
   });
 
   it("serves payees and filtered transactions", async () => {
-    expect((await call(payees.GET())).body.payees).toHaveLength(5);
-    expect((await call(transactions.GET(get("/api/bank/transactions?count=2")))).body.transactions).toHaveLength(2);
+    expect((await call(payees.GET())).body).toHaveLength(5);
+    expect((await call(transactions.GET(get("/api/bank/transactions?count=2")))).body).toHaveLength(2);
     expect((await call(transactions.GET(get("/api/bank/transactions?count=0")))).status).toBe(400);
   });
 });
@@ -180,7 +182,7 @@ describe("POST /api/redteam/[attack]", () => {
     const { status, body } = await attack(name);
     expect(status).toBe(200);
     expect(body).toEqual({ attack: name, blocked: true, reason: expect.stringMatching(reason) });
-    const logged = (await call(events.GET(get("/api/events?channel=redteam")))).body.events;
+    const logged = (await call(events.GET(get("/api/events?channel=redteam")))).body;
     expect(logged.at(-1)).toMatchObject({ type: name, payload: { blocked: true } });
   });
 
@@ -190,7 +192,7 @@ describe("POST /api/redteam/[attack]", () => {
 
   it("never moves money", async () => {
     for (const name of ["voice", "tamper", "replay"]) await attack(name);
-    const txns = (await call(transactions.GET(get("/api/bank/transactions?count=1")))).body.transactions;
+    const txns = (await call(transactions.GET(get("/api/bank/transactions?count=1")))).body;
     expect(txns[0].id).toMatch(/^seed-/);
   });
 });

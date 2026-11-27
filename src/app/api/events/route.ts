@@ -20,7 +20,7 @@ const Body = z.object({
 export async function GET(req: Request) {
   const query = readQuery(req, Query);
   if (query instanceof Response) return query;
-  return Response.json({ events: await listEvents(query.since, query.channel) });
+  return Response.json(await listEvents(query.since, query.channel));
 }
 
 export async function POST(req: Request) {

@@ -52,6 +52,7 @@ describe("seeded account", () => {
       balance: 84_350,
       currency: "PKR",
       guardianName: "Hamza Akhtar",
+      frozen: false,
     });
   });
 

@@ -17,15 +17,22 @@ const YES = /^(yes|yeah|yep|haan|ji|correct|right|that one)\b/i;
 const SCAM_MEMORY_SECONDS = 600;
 
 export async function understand(text: string, context: IntentContext = {}): Promise<IntentResult> {
-  const phrases = findScamPhrases(text);
-  // Only the matched phrases are kept, never the utterance; prepare uses them as a risk input.
-  if (phrases.length) await getStore().set(SCAM_PHRASES_KEY, phrases, { ttlSeconds: SCAM_MEMORY_SECONDS });
-
   const parsed = toIntent((await getAi().parseIntent(text, context)).intent); // provider output is untrusted
   const pending = context.pending?.type === "send_money" ? context.pending : undefined;
   // Anything the parser recognises (cancel, a new command...) replaces the question; otherwise it is the answer to it.
-  if (pending && parsed.type === "unknown") return answer(fill(pending, text, context.candidates), context.candidates, true);
-  return answer(parsed, context.candidates);
+  const answered = Boolean(pending && parsed.type === "unknown");
+  const intent = answered ? fill(pending!, text, context.candidates) : parsed;
+  if (intent.type === "send_money") await rememberScamPhrases(text);
+  return answer(intent, context.candidates, answered);
+}
+
+/**
+ * Scam phrases in her own payment request ("the bank officer said send it urgently") are a risk input for prepare.
+ * Only the matched phrases are kept, never the words; a message she asks us to check is someone else's text.
+ */
+async function rememberScamPhrases(text: string) {
+  const phrases = findScamPhrases(text);
+  if (phrases.length) await getStore().set(SCAM_PHRASES_KEY, phrases, { ttlSeconds: SCAM_MEMORY_SECONDS });
 }
 
 /** The user answered our question: a name (from the offered candidates) or an amount. */

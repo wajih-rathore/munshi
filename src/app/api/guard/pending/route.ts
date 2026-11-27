@@ -2,5 +2,5 @@
 import { pendingForGuardian } from "@/server/payments";
 
 export async function GET() {
-  return Response.json({ pending: await pendingForGuardian() });
+  return Response.json(await pendingForGuardian());
 }

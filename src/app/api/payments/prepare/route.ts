@@ -1,7 +1,7 @@
 // POST /api/payments/prepare: -> {paymentIntent, authOptions}. Runs risk rules and raises the guardian request when needed.
-// authOptions is null unless the intent can be approved now (status "pending"); "awaiting_guardian" gets it after the
-// guardian allows, "rejected" (risk: blocked) never. transfer.payeeId may be a payee id or the spoken name (names.ts);
-// an ambiguous name answers 409 with {clarify, candidates}.
+// authOptions is always returned, but only status "pending" can be approved now; "awaiting_guardian" becomes approvable
+// (same challenge) once the guardian allows; "rejected" (risk: blocked) never. 423 while the account is frozen.
+// transfer.payeeId may be a payee id or the spoken name (names.ts); an ambiguous name answers 409 {clarify, candidates}.
 import { z } from "zod";
 import { en } from "@/lib/i18n/en-server";
 import { formatPkr } from "@/lib/money";
@@ -76,6 +76,7 @@ async function toDraft(body: z.infer<typeof Body>): Promise<Draft | Response> {
 export async function POST(req: Request) {
   const body = await readJson(req, Body);
   if (body instanceof Response) return body;
+  if (await getBank().isFrozen()) return fail(423, en.account.frozen);
   const draft = await toDraft(body);
   if (draft instanceof Response) return draft;
   return Response.json(await preparePayment(draft, body.onCall ?? false, rpFromRequest(req)));

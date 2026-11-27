@@ -2,5 +2,5 @@
 import { getBank } from "@/server/bank/adapter";
 
 export async function GET() {
-  return Response.json({ payees: await getBank().listPayees() });
+  return Response.json(await getBank().listPayees());
 }

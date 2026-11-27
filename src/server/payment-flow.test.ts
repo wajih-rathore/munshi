@@ -1,14 +1,18 @@
 // End-to-end payment flow through the real route handlers, @simplewebauthn/server and a software authenticator:
-// enrol -> prepare -> passkey over the bound challenge -> confirm; tamper, replay, expiry, guardian approval and block.
+// enrol -> prepare -> passkey over the bound challenge -> confirm; tamper, replay, expiry, guardian, freeze.
+// Response shapes follow src/verbi/client/schemas.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as confirm from "@/app/api/payments/confirm/route";
-import * as prepare from "@/app/api/payments/prepare/route";
-import * as decision from "@/app/api/guard/decision/route";
-import * as pending from "@/app/api/guard/pending/route";
-import * as registerOptions from "@/app/api/passkey/register/options/route";
-import * as registerVerify from "@/app/api/passkey/register/verify/route";
+import * as freeze from "@/app/api/account/freeze/route";
+import * as unfreeze from "@/app/api/account/unfreeze/route";
 import * as summary from "@/app/api/bank/summary/route";
 import * as events from "@/app/api/events/route";
+import * as decision from "@/app/api/guard/decision/route";
+import * as pending from "@/app/api/guard/pending/route";
+import * as loginOptions from "@/app/api/passkey/login/options/route";
+import * as registerOptions from "@/app/api/passkey/register/options/route";
+import * as registerVerify from "@/app/api/passkey/register/verify/route";
+import * as confirm from "@/app/api/payments/confirm/route";
+import * as prepare from "@/app/api/payments/prepare/route";
 import { seed } from "@/server/bank/seed";
 import { createSoftAuthenticator } from "@/server/passkey/soft-authenticator";
 import { getStore } from "@/server/store/store";
@@ -27,6 +31,8 @@ const balance = async () => (await call(summary.GET())).body.balance as number;
 const prepareTransfer = (payeeId: string, amount: number, onCall = false) =>
   call(prepare.POST(post("/api/payments/prepare", { kind: "transfer", payeeId, amount, onCall })));
 const confirmWith = (intentId: string, assertion: unknown) => call(confirm.POST(post("/api/payments/confirm", { intentId, assertion })));
+const decide = (intentId: string, d: "allow" | "block") => call(decision.POST(post("/api/guard/decision", { intentId, decision: d })));
+const channel = async (c: string) => (await call(events.GET(get(`/api/events?channel=${c}`)))).body;
 
 beforeEach(async () => {
   vi.stubEnv("GROQ_API_KEY", "");
@@ -47,15 +53,15 @@ describe("payment flow", () => {
     const { status, body } = await prepareTransfer("ali-khan", 5000);
     expect(status).toBe(200);
     expect(body.paymentIntent).toMatchObject({ payeeName: "Ali Khan", amount: 5000, currency: "PKR", status: "pending" });
-    expect(body.paymentIntent.readBack).toMatch(/^Send 5000 rupees to Ali Khan\. Account name ALI KHAN, ending 4 5 2 1\..*Hold the screen to confirm\.$/);
+    expect(body.paymentIntent.readBack).toBe("Send 5000 rupees to Ali Khan. Account name ALI KHAN, ending 4 5 2 1.");
     expect(body.authOptions.allowCredentials.map((c: { id: string }) => c.id)).toEqual([device.credential.id]);
 
     const done = await confirmWith(body.paymentIntent.id, device.sign(body.authOptions.challenge, rp));
     expect(done.status).toBe(200);
-    expect(done.body).toMatchObject({ ok: true, balance: 79_350, paymentIntent: { status: "executed" }, say: "Done. 5000 rupees sent to Ali Khan." });
+    expect(done.body).toMatchObject({ ok: true, balance: 79_350, txn: { amount: 5000, counterparty: "Ali Khan" }, paymentIntent: { status: "executed" } });
     expect(await balance()).toBe(79_350);
 
-    const bankEvents = (await call(events.GET(get("/api/events?channel=bank")))).body.events;
+    const bankEvents = await channel("bank");
     expect(bankEvents.find((e: { type: string }) => e.type === "payment.authorization").payload).toMatchObject({
       payeeId: "ali-khan",
       amount: 5000,
@@ -76,7 +82,7 @@ describe("payment flow", () => {
     const signed = (await prepareTransfer("ali-khan", 5000)).body;
     const other = (await prepareTransfer("ali-khan", 50_000)).body;
     const res = await confirmWith(other.paymentIntent.id, device.sign(signed.authOptions.challenge, rp));
-    expect(res).toMatchObject({ status: 403, body: { code: "wrong_payment", error: expect.stringMatching(/different payment/) } });
+    expect(res).toMatchObject({ status: 403, body: { ok: false, code: "wrong_payment", reason: expect.stringMatching(/different payment/) } });
     expect(await balance()).toBe(84_350);
   });
 
@@ -85,7 +91,7 @@ describe("payment flow", () => {
     const assertion = device.sign(body.authOptions.challenge, rp);
     expect((await confirmWith(body.paymentIntent.id, assertion)).status).toBe(200);
     const again = await confirmWith(body.paymentIntent.id, assertion);
-    expect(again).toMatchObject({ status: 409, body: { error: expect.stringMatching(/already used/) } });
+    expect(again).toMatchObject({ status: 409, body: { ok: false, reason: expect.stringMatching(/already used/) } });
     expect(await balance()).toBe(79_350);
   });
 
@@ -94,13 +100,13 @@ describe("payment flow", () => {
     const { body } = await prepareTransfer("ali-khan", 5000);
     const assertion = device.sign(body.authOptions.challenge, rp);
     vi.setSystemTime(Date.now() + 61_000);
-    expect(await confirmWith(body.paymentIntent.id, assertion)).toMatchObject({ status: 409, body: { error: expect.stringMatching(/expired/) } });
+    expect(await confirmWith(body.paymentIntent.id, assertion)).toMatchObject({ status: 409, body: { reason: expect.stringMatching(/expired/) } });
   });
 
   it("a passkey that isn't enrolled can't approve", async () => {
     const { body } = await prepareTransfer("ali-khan", 5000);
     const res = await confirmWith(body.paymentIntent.id, createSoftAuthenticator().sign(body.authOptions.challenge, rp));
-    expect(res).toMatchObject({ status: 403, body: { code: "unknown_passkey" } });
+    expect(res).toMatchObject({ status: 403, body: { ok: false, code: "unknown_passkey" } });
   });
 
   it("pays a Kuickpay bill for exactly the amount due", async () => {
@@ -121,45 +127,74 @@ describe("Family Guard (high risk)", () => {
     return body;
   };
 
-  it("high risk needs the guardian: no approval options until the guardian allows", async () => {
+  it("high risk needs the guardian: the same signature only works after the guardian allows", async () => {
     const { paymentIntent, authOptions } = await scamPayment();
     expect(paymentIntent).toMatchObject({ status: "awaiting_guardian", risk: { level: "high", requiresGuardian: true } });
-    expect(paymentIntent.readBack).toContain("I've asked Hamza Akhtar to check this payment.");
-    expect(authOptions).toBeNull();
+    const assertion = device.sign(authOptions.challenge, rp);
+    expect(await confirmWith(paymentIntent.id, assertion)).toMatchObject({ status: 409, body: { reason: expect.stringMatching(/guardian/) } });
 
-    // Even a valid signature over this exact payment is refused while the guardian hasn't decided.
-    const early = device.sign(Buffer.from(JSON.stringify(paymentIntent)).toString("base64url"), rp);
-    expect(await confirmWith(paymentIntent.id, early)).toMatchObject({ status: 409, body: { error: expect.stringMatching(/guardian/) } });
+    expect((await channel("guardian")).at(-1)).toMatchObject({ type: "request", payload: { paymentIntent: { id: paymentIntent.id } } });
+    expect((await call(pending.GET())).body.map((p: { id: string }) => p.id)).toEqual([paymentIntent.id]);
 
-    const guardianEvents = (await call(events.GET(get("/api/events?channel=guardian")))).body.events;
-    expect(guardianEvents.at(-1)).toMatchObject({ type: "request", payload: { paymentIntent: { id: paymentIntent.id } } });
-    expect((await call(pending.GET())).body.pending.map((p: { id: string }) => p.id)).toEqual([paymentIntent.id]);
+    const allowed = await decide(paymentIntent.id, "allow");
+    expect(allowed).toMatchObject({ status: 200, body: { paymentIntent: { status: "approved", nonce: paymentIntent.nonce } } });
+    expect((await channel("guardian")).at(-1)).toMatchObject({ type: "decision", payload: { intentId: paymentIntent.id, decision: "allow" } });
+    expect((await call(pending.GET())).body).toEqual([]);
 
-    const allowed = await call(decision.POST(post("/api/guard/decision", { intentId: paymentIntent.id, decision: "allow" })));
-    expect(allowed.status).toBe(200);
-    expect(allowed.body.paymentIntent).toMatchObject({ status: "approved" });
-    expect(allowed.body.paymentIntent.nonce).not.toBe(paymentIntent.nonce); // fresh window, second hold
-    expect(allowed.body.paymentIntent.readBack).toContain("Hamza Akhtar approved this payment.");
-    expect((await call(pending.GET())).body.pending).toEqual([]);
+    expect(await confirmWith(paymentIntent.id, device.sign(authOptions.challenge, rp))).toMatchObject({ status: 200, body: { ok: true, balance: 34_350 } });
+  });
 
-    const done = await confirmWith(paymentIntent.id, device.sign(allowed.body.authOptions.challenge, rp));
-    expect(done).toMatchObject({ status: 200, body: { ok: true, balance: 34_350 } });
+  it("the guardian's wait outlives the 60 s approval window; then the user gets 60 s", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { paymentIntent, authOptions } = await scamPayment();
+    vi.setSystemTime(Date.now() + 120_000);
+    expect((await decide(paymentIntent.id, "allow")).status).toBe(200);
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(await confirmWith(paymentIntent.id, device.sign(authOptions.challenge, rp))).toMatchObject({ status: 409, body: { reason: expect.stringMatching(/expired/) } });
+  });
+
+  it("a guardian answer after 5 minutes is too late", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { paymentIntent } = await scamPayment();
+    vi.setSystemTime(Date.now() + 301_000);
+    expect(await decide(paymentIntent.id, "allow")).toMatchObject({ status: 409, body: { error: expect.stringMatching(/expired/) } });
   });
 
   it("guardian block stops it for good", async () => {
-    const { paymentIntent } = await scamPayment();
-    const blocked = await call(decision.POST(post("/api/guard/decision", { intentId: paymentIntent.id, decision: "block" })));
-    expect(blocked).toMatchObject({ status: 200, body: { paymentIntent: { status: "rejected" }, authOptions: null } });
-    expect(await call(decision.POST(post("/api/guard/decision", { intentId: paymentIntent.id, decision: "allow" })))).toMatchObject({
-      status: 409,
-    });
-    expect(await confirmWith(paymentIntent.id, device.sign("x", rp))).toMatchObject({ status: 409, body: { error: expect.stringMatching(/stopped/) } });
+    const { paymentIntent, authOptions } = await scamPayment();
+    expect(await decide(paymentIntent.id, "block")).toMatchObject({ status: 200, body: { paymentIntent: { status: "rejected" } } });
+    expect((await channel("guardian")).at(-1).payload).toMatchObject({ intentId: paymentIntent.id, decision: "block" });
+    expect((await decide(paymentIntent.id, "allow")).status).toBe(409);
+    const res = await confirmWith(paymentIntent.id, device.sign(authOptions.challenge, rp));
+    expect(res).toMatchObject({ status: 409, body: { reason: expect.stringMatching(/stopped/) } });
     expect(await balance()).toBe(84_350);
   });
 
-  it("risk 'blocked' never gets approval options", async () => {
+  it("risk 'blocked' can never be approved", async () => {
     const { body } = await prepareTransfer("ali-khan", 2_000_000);
-    expect(body).toMatchObject({ paymentIntent: { status: "rejected" }, authOptions: null });
-    expect(body.paymentIntent.readBack).toContain("I've stopped this payment");
+    expect(body.paymentIntent).toMatchObject({ status: "rejected", risk: { level: "blocked" } });
+    expect((await confirmWith(body.paymentIntent.id, device.sign(body.authOptions.challenge, rp))).status).toBe(409);
+  });
+});
+
+describe("freeze", () => {
+  it("freezing stops prepare and confirm; unfreezing needs the passkey", async () => {
+    const before = (await prepareTransfer("ali-khan", 5000)).body;
+    expect((await call(freeze.POST())).body).toEqual({ frozen: true });
+    expect(await prepareTransfer("ali-khan", 5000)).toMatchObject({ status: 423, body: { error: expect.stringMatching(/frozen/) } });
+    expect(await confirmWith(before.paymentIntent.id, device.sign(before.authOptions.challenge, rp))).toMatchObject({ status: 423 });
+
+    // A sign-in assertion can't unfreeze: the challenge must be one issued for unfreezing.
+    const login = (await call(loginOptions.POST(post("/api/passkey/login/options")))).body;
+    expect((await call(unfreeze.POST(post("/api/account/unfreeze", { assertion: device.sign(login.challenge, rp) })))).status).toBe(401);
+    const stranger = createSoftAuthenticator();
+    const opts = (await call(unfreeze.POST(post("/api/account/unfreeze", {})))).body.authOptions;
+    expect((await call(unfreeze.POST(post("/api/account/unfreeze", { assertion: stranger.sign(opts.challenge, rp) })))).status).toBe(401);
+
+    const { authOptions } = (await call(unfreeze.POST(post("/api/account/unfreeze", {})))).body;
+    expect(authOptions.userVerification).toBe("required");
+    const res = await call(unfreeze.POST(post("/api/account/unfreeze", { assertion: device.sign(authOptions.challenge, rp) })));
+    expect(res).toEqual({ status: 200, body: { frozen: false } });
+    expect((await prepareTransfer("ali-khan", 5000)).status).toBe(200);
   });
 });

@@ -5,7 +5,7 @@ import { appendEvent } from "@/server/events";
 import { getStore } from "@/server/store/store";
 import { MockBankAdapter } from "./mock-bank";
 
-export type AccountSummary = { holderName: string; accountTail: string; balance: number; currency: "PKR"; guardianName: string };
+export type AccountSummary = { holderName: string; accountTail: string; balance: number; currency: "PKR"; guardianName?: string; frozen?: boolean };
 
 /** Same filters as the `history` intent. */
 export type TxnQuery = { count?: number; day?: "today" | "yesterday"; payee?: string };
@@ -22,6 +22,9 @@ export interface BankAdapter {
   listPayees(): Promise<Payee[]>;
   /** Typical outgoing amount (risk input). */
   getUsualAmount(): Promise<number>;
+  /** Frozen accounts refuse payments until unfrozen with the passkey. */
+  isFrozen(): Promise<boolean>;
+  setFrozen(frozen: boolean): Promise<void>;
   /** Kuickpay BillInquiryV3-shaped; null when the consumer number is unknown. */
   lookupBill(consumerNumber: string, biller?: string): Promise<BillLookup | null>;
   /** Decodes the EMV payload (lib/qr/emv.ts) and fills in what the bank knows (e.g. account title). */

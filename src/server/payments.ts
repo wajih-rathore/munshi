@@ -21,6 +21,7 @@ import {
 import { getStore } from "@/server/store/store";
 
 const RECORD_TTL_SECONDS = 3600; // the intent record outlives its 60 s approval window for status lookups
+const GUARDIAN_WINDOW_SECONDS = 300; // how long the guardian has to decide
 const intentKey = (id: string) => `pay:${id}`;
 const liveKey = (id: string) => `pay:live:${id}`; // exists only while the intent may be approved; Store.take burns it
 const GUARD_QUEUE = "guard:queue";
@@ -48,7 +49,7 @@ export type Draft = { kind: PaymentIntent["kind"]; payee: Payee; amount: number 
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Exactly what Verbi speaks before the hold. */
+/** What the payment is, spoken before the hold. The client adds the risk warnings and "hold to pay" itself. */
 function readBack(i: Omit<PaymentIntent, "readBack">): string {
   const amount = amountInWords(i.amount);
   const what =
@@ -58,23 +59,8 @@ function readBack(i: Omit<PaymentIntent, "readBack">): string {
         ? en.payment.qr(amount, i.payeeName, i.accountTail)
         : en.payment.transfer(amount, i.payeeName, i.accountTitle, i.accountTail);
   const mismatch = i.kind === "transfer" && norm(i.accountTitle) !== norm(i.payeeName) ? en.payment.titleMismatch(i.accountTitle, i.payeeName) : "";
-  const reasons = i.risk.reasons.length ? en.payment.reasons(i.risk.reasons) : "";
-  const next = {
-    pending: en.payment.hold,
-    approved: `${en.guard.approved(ACCOUNT.guardianName)} ${en.payment.hold}`,
-    awaiting_guardian: en.guard.asked(ACCOUNT.guardianName),
-    rejected: en.payment.blocked,
-    executed: "",
-    expired: "",
-  }[i.status];
-  return [what, mismatch, reasons, next].filter(Boolean).join(" ");
+  return mismatch ? `${what} ${mismatch}` : what;
 }
-
-const withReadBack = (i: Omit<PaymentIntent, "readBack">): PaymentIntent => ({ ...i, readBack: readBack(i) });
-const freshWindow = () => ({
-  nonce: randomBytes(16).toString("base64url"),
-  expiresAt: new Date(Date.now() + CHALLENGE_TTL_SECONDS * 1000).toISOString(),
-});
 
 export async function getIntent(id: string) {
   return getStore().get<PaymentIntent>(intentKey(id));
@@ -82,16 +68,19 @@ export async function getIntent(id: string) {
 export async function saveIntent(intent: PaymentIntent) {
   await getStore().set(intentKey(intent.id), intent, { ttlSeconds: RECORD_TTL_SECONDS });
 }
-/** Opens the single-use approval window (until expiresAt). */
+/** Opens the single-use approval window: 60 s, never past the signed expiresAt. */
 async function arm(intent: PaymentIntent) {
-  const ttlSeconds = Math.max(1, Math.ceil((Date.parse(intent.expiresAt) - Date.now()) / 1000));
-  await getStore().set(liveKey(intent.id), 1, { ttlSeconds });
+  const untilExpiry = Math.ceil((Date.parse(intent.expiresAt) - Date.now()) / 1000);
+  await getStore().set(liveKey(intent.id), 1, { ttlSeconds: Math.max(1, Math.min(CHALLENGE_TTL_SECONDS, untilExpiry)) });
 }
 
 /** Builds, stores and (when pending) arms an intent. */
 export async function createIntent(draft: Draft, risk: RiskAssessment, status: PaymentIntent["status"]): Promise<PaymentIntent> {
   const { payee } = draft;
-  const intent = withReadBack({
+  // The client signs the challenge it got from prepare after the guardian allows, so a guardian intent's signed
+  // expiry covers the wait; its 60 s approval window opens only when the guardian allows (arm).
+  const ttl = status === "awaiting_guardian" ? GUARDIAN_WINDOW_SECONDS : CHALLENGE_TTL_SECONDS;
+  const base = {
     id: randomUUID(),
     kind: draft.kind,
     payeeId: payee.id,
@@ -99,17 +88,20 @@ export async function createIntent(draft: Draft, risk: RiskAssessment, status: P
     accountTitle: payee.accountTitle,
     accountTail: payee.accountTail,
     amount: draft.amount,
-    currency: "PKR",
-    ...freshWindow(),
+    currency: "PKR" as const,
+    nonce: randomBytes(16).toString("base64url"),
+    expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
     status,
     risk,
-  });
+  };
+  const intent: PaymentIntent = { ...base, readBack: readBack(base) };
   await saveIntent(intent);
   if (status === "pending") await arm(intent);
   return intent;
 }
 
-export type Prepared = { paymentIntent: PaymentIntent; authOptions: PublicKeyCredentialRequestOptionsJSON | null };
+/** authOptions is always present (the client schema requires it); only a pending or guardian-approved intent can use it. */
+export type Prepared = { paymentIntent: PaymentIntent; authOptions: PublicKeyCredentialRequestOptionsJSON };
 
 export async function preparePayment(draft: Draft, onCall: boolean, rp: Rp): Promise<Prepared> {
   const store = getStore();
@@ -134,7 +126,7 @@ export async function preparePayment(draft: Draft, onCall: boolean, rp: Rp): Pro
     await store.push(GUARD_QUEUE, intent.id);
     await appendEvent("guardian", "request", { holderName: ACCOUNT.holderName, paymentIntent: intent });
   }
-  return { paymentIntent: intent, authOptions: status === "pending" ? await paymentAuthOptions(intent, rp) : null };
+  return { paymentIntent: intent, authOptions: await paymentAuthOptions(intent, rp) };
 }
 
 export type Failure = { ok: false; status: number; reason: string; code?: AssertionFailure };
@@ -161,6 +153,7 @@ export async function authorize(
   const store = getStore();
   const intent = await getIntent(intentId);
   if (!intent) return { ok: false, status: 404, reason: en.payment.notFound };
+  if (await getBank().isFrozen()) return { ok: false, status: 423, reason: en.account.frozen };
   if (!(await store.take(liveKey(intentId)))) return { ok: false, status: 409, reason: notLive[intent.status] };
   const check = await verifyPaymentAssertion(intent, assertion, rp, drill?.credential);
   await logBank("payment.authorization", {
@@ -206,19 +199,21 @@ export async function pendingForGuardian(): Promise<PaymentIntent[]> {
   return intents.filter((i): i is PaymentIntent => i?.status === "awaiting_guardian");
 }
 
-/** Guardian allows (fresh 60 s window, new nonce, so a second hold + passkey) or blocks. */
-export async function decideForGuardian(intentId: string, decision: "allow" | "block", rp: Rp): Promise<Prepared | Failure> {
+/**
+ * Guardian allows (opens the 60 s approval window for the challenge the client already holds: a second hold + passkey)
+ * or blocks. The Verbi client polls the guardian channel for {intentId, decision}.
+ */
+export async function decideForGuardian(intentId: string, decision: "allow" | "block"): Promise<{ paymentIntent: PaymentIntent } | Failure> {
   const intent = await getIntent(intentId);
   if (!intent) return { ok: false, status: 404, reason: en.payment.notFound };
   if (intent.status !== "awaiting_guardian") return { ok: false, status: 409, reason: en.guard.alreadyDecided };
-  const decided = withReadBack({ ...intent, ...(decision === "allow" ? freshWindow() : {}), status: decision === "allow" ? "approved" : "rejected" });
-  await saveIntent(decided);
-  let authOptions: PublicKeyCredentialRequestOptionsJSON | null = null;
-  if (decision === "allow") {
-    await arm(decided);
-    authOptions = await paymentAuthOptions(decided, rp);
+  if (Date.now() > Date.parse(intent.expiresAt)) {
+    await saveIntent({ ...intent, status: "expired" });
+    return { ok: false, status: 409, reason: en.passkey.expired };
   }
-  // The Verbi client polls the guardian channel for this; authOptions carry no secret (the passkey is the proof).
-  await appendEvent("guardian", "decision", { intentId, decision, paymentIntent: decided, authOptions });
-  return { paymentIntent: decided, authOptions };
+  const decided: PaymentIntent = { ...intent, status: decision === "allow" ? "approved" : "rejected" };
+  await saveIntent(decided);
+  if (decision === "allow") await arm(decided);
+  await appendEvent("guardian", "decision", { intentId, decision, paymentIntent: decided });
+  return { paymentIntent: decided };
 }

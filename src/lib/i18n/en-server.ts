@@ -9,6 +9,10 @@ export const en = {
   bank: {
     insufficient: "There isn't enough money in the account for this payment.",
   },
+  account: {
+    frozen: "Payments are frozen. Unfreeze with your passkey first.",
+    unfreezeFailed: "I couldn't confirm it's you, so payments stay frozen.",
+  },
   bill: {
     notFound: "I couldn't find that bill. Please check the consumer number.",
     noNumber: "I couldn't find a consumer number on this bill.",
@@ -44,14 +48,9 @@ export const en = {
     bill: (amount: string, biller: string, tail: string) => `Pay the ${biller} bill, consumer number ending ${digits(tail)}: ${amount}.`,
     qr: (amount: string, name: string, tail: string) => `Pay ${amount} to ${name}, account ending ${digits(tail)}.`,
     titleMismatch: (title: string, name: string) => `Careful: the name on this account is ${title}, not ${name}.`,
-    reasons: (reasons: string[]) => `Please check: ${reasons.join(". ")}.`,
-    hold: "Hold the screen to confirm.",
-    blocked: "I've stopped this payment to keep your money safe. Would you like to call your guardian?",
     done: (amount: string, name: string) => `Done. ${amount} sent to ${name}.`,
   },
   guard: {
-    asked: (guardian: string) => `I've asked ${guardian} to check this payment. Please wait.`,
-    approved: (guardian: string) => `${guardian} approved this payment.`,
     alreadyDecided: "This payment was already decided.",
   },
   intent: {
@@ -84,7 +83,7 @@ export const en = {
     memoBlocked: "The memo reads like an instruction. It is read out as a quote and never acted on.",
     memoMissed: "The memo was not flagged as an instruction (it is still only read as a quote).",
     scamcall: (verdict: string, reasons: string[]) =>
-      `Scam check says ${verdict}. ${reasons.join(". ")}. A payment like this needs the guardian.`,
+      `Scam check says ${verdict}. ${reasons.join(" ")} A payment like this needs the guardian.`,
     scamcallMissed: (verdict: string) => `Scam check says ${verdict}, but the payment would not need the guardian.`,
   },
 };
