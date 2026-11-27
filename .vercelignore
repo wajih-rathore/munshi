@@ -1,0 +1,6 @@
+# Keep local agent worktrees, test output and docs screenshots out of Vercel uploads.
+.claude/
+.embers/
+test-results/
+playwright-report/
+docs/screens/
