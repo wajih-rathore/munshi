@@ -67,7 +67,7 @@ export const enConsole = {
   bystanderSr: (word: string) => `Her phone screen: black, showing only “${word}”.`,
   hears: "What she hears",
   mirrorNote: "Demo-only mirror. Never sent to the bank.",
-  quiet: "Quiet. Captions appear when she or Verbi speaks.",
+  quiet: "Quiet. Captions appear when she or Munshi speaks.",
   speakers: { user: "Ammi", verbi: APP_NAME },
 
   bankReceived: "What the bank received",

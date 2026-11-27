@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { Screens } from "./Screens";
 
-export const metadata: Metadata = { title: "Verbi screens", robots: { index: false } };
+export const metadata: Metadata = { title: "Munshi screens", robots: { index: false } };
 
 export default function DevScreensPage() {
   return <Screens />;
