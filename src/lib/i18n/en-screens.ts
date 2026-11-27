@@ -147,6 +147,7 @@ export const enScreens = {
     detail: { label: "Detail", short: "Short answers", full: "Full answers" },
     privacy: { label: "Privacy" },
     guardian: { label: "Guardian", none: "Add a guardian" },
+    cameraTone: { label: "Camera tone", on: "Camera tone on", off: "Camera tone off" },
     language: { label: "Language", value: "English", soon: "Urdu coming soon" },
     /** Spoken on touch: the setting, its value, and what a second touch does. */
     spoken: (label: string, value: string) => `${label}: ${value}. Touch again to change.`,

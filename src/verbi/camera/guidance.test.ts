@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { classify, createGuidance, type GuidanceState, type Quad } from "./guidance";
+import { cameraTone } from "@/verbi/audio/camera-tone";
+import { alignment, classify, createGuidance, type GuidanceOptions, type GuidanceState, type Quad } from "./guidance";
 import spike from "./fixtures/spike-frames.json"; // frames measured by the spike on its fake-camera video
 
 type Frame = (string | number)[];
@@ -10,8 +11,8 @@ const quadOf = ([, , , x0, y0, x1, y1]: Frame): Quad | null =>
 const segment = (s: string) => spike.frames.filter((f) => f[1] === s);
 
 /** Feeds frames at their recorded times; returns the spoken prompts, stopping at capture. */
-function play(frames: Frame[]) {
-  const next = createGuidance();
+function play(frames: Frame[], options?: GuidanceOptions) {
+  const next = createGuidance(options);
   const prompts: { t: number; prompt: GuidanceState }[] = [];
   for (const f of frames) {
     const t = +f[0] * MS_PER_FRAME;
@@ -86,5 +87,60 @@ describe("createGuidance on the recorded walkthrough", () => {
     frames[51] = [51, "S2", 5]; // three blurred frames in a row do switch
     frames[52] = [52, "S2", 5];
     expect(play(frames).map((p) => p.prompt)).toEqual(["move closer", "hold still"]);
+  });
+});
+
+describe("with the camera tone", () => {
+  it("speaks prompts half as often", () => {
+    const frames = [...hold(left, 0, 15), ...hold(far, 15, 120)];
+    const [plain, toned] = [play(frames), play(frames, { tone: true })];
+    expect(plain.map((p) => p.prompt)).toEqual(["move left", "move closer"]);
+    expect(toned.map((p) => p.prompt)).toEqual(["move left", "move closer"]);
+    expect(plain[1].t - plain[0].t).toBeLessThan(3000);
+    expect(toned[1].t - toned[0].t).toBeGreaterThanOrEqual(3000);
+  });
+
+  it("can run without capturing (QR mode only wants the tone)", () => {
+    expect(play(hold(framed, 0, 90), { capture: false }).map((p) => p.prompt)).toEqual(["hold still"]);
+  });
+});
+
+describe("alignment score -> camera tone", () => {
+  const page = (cx: number, span: number): Quad => {
+    const [x0, x1, y0, y1] = [cx - span / 2, cx + span / 2, 0.5 - span / 2, 0.5 + span / 2].map((v) => Math.min(Math.max(v, 0), 1));
+    return { tl: { x: x0, y: y0 }, tr: { x: x1, y: y0 }, br: { x: x1, y: y1 }, bl: { x: x0, y: y1 } };
+  };
+  const nonDecreasing = (xs: number[]) => xs.slice(1).forEach((x, i) => expect(x).toBeGreaterThanOrEqual(xs[i]));
+
+  it("is 0 with no page, 1 only when ready, and in between while guiding", () => {
+    expect(alignment(null, 1000)).toBe(0);
+    for (const f of segment("S3")) expect(alignment(quadOf(f), +f[2])).toBe(1);
+    for (const f of [...segment("S1"), ...segment("S2"), ...segment("S4")]) {
+      const s = alignment(quadOf(f), +f[2]);
+      expect(s).toBeGreaterThanOrEqual(0);
+      expect(s).toBeLessThan(1);
+    }
+  });
+
+  it("rises as the page comes closer and as it slides into view", () => {
+    const closer = [0.25, 0.35, 0.45, 0.55, 0.65].map((span) => alignment(page(0.5, span), 1000));
+    nonDecreasing(closer);
+    expect(closer.at(-1)).toBe(1);
+    nonDecreasing([0.2, 0.3, 0.4, 0.5].map((cx) => alignment(page(cx, 0.65), 1000)));
+  });
+
+  it("maps scores to a tone that rises monotonically and stays gentle", () => {
+    const tones = Array.from({ length: 101 }, (_, i) => cameraTone(i / 100));
+    nonDecreasing(tones.map((t) => t.hz)); // pitch rises
+    nonDecreasing(tones.map((t) => -t.gapMs)); // pulses come faster
+    for (const t of [...tones, cameraTone(-1), cameraTone(2)]) {
+      expect(t.hz).toBeGreaterThanOrEqual(300); // sine stays above 300 Hz (docs/DESIGN.md §6.1), inside 196-1050
+      expect(t.hz).toBeLessThanOrEqual(1050);
+      expect(t.peak).toBeGreaterThanOrEqual(0);
+      expect(t.peak).toBeLessThanOrEqual(0.15); // no louder than the quietest earcon (tick)
+    }
+    expect(tones[0].peak).toBe(0); // no page: silence
+    expect(tones.slice(1, -1).every((t) => t.peak > 0 && t.gapMs >= 100)).toBe(true); // pulses, never a buzz
+    expect(tones[100].gapMs).toBe(0); // ready: steady
   });
 });

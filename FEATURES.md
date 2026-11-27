@@ -13,6 +13,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 
 ## Point and pay
 - ✅ Point the camera at a paper electricity or gas bill. Munshi guides you ("move left… closer… hold still"), then reads out the company, amount and due date. One tap pays it.
+- 🧪 A soft tone guides the camera onto a bill or QR code: the beeps get faster as it lines up, and a steady tone means hold still. You can turn it off in Settings.
 - ✅ It reads bills in English and Urdu.
 - ✅ It recognises rupee notes and tells you their value.
 - ✅ It scans Raast and shop QR codes, checks the account holder's name with the bank, and tells you who you're paying.
@@ -39,7 +40,6 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - 🔜 Urdu: amounts, screens and speech ([#26](https://github.com/wajih-rathore/munshi/issues/26), [#27](https://github.com/wajih-rathore/munshi/issues/27), [#28](https://github.com/wajih-rathore/munshi/issues/28))
 - 🔜 Hold the phone to your ear to hear private answers without earphones ([#37](https://github.com/wajih-rathore/munshi/issues/37))
 - 🔜 Works smoothly with TalkBack ([#30](https://github.com/wajih-rathore/munshi/issues/30))
-- 🔜 A soft tone that guides the camera onto the bill ([#31](https://github.com/wajih-rathore/munshi/issues/31))
 - 🔜 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 
 ## Where the demo is simulated

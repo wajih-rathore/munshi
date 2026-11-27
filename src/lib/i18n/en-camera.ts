@@ -12,6 +12,8 @@ export const enCamera = {
     note: "Hold the note in front of the camera, then tap Read note.",
     qr: "Point the camera at the QR code.",
   },
+  /** Added to the bill and QR intros when the camera tone is on. */
+  toneHint: "The beeps get faster as it lines up. A steady tone means hold still.",
   guidance: {
     searching: "Hold the bill in front of the camera.",
     "move left": "Move the phone a little to the left.",
