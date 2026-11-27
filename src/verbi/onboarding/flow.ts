@@ -7,8 +7,9 @@ const PASSKEY: OnboardingView = { screen: "onboarding", step: "passkey", status:
 const CODE: OnboardingView = { screen: "onboarding", step: "guardian", pairing: "code", code: enOnboarding.demoPairingCode };
 
 /** The next view for an action, "done" when the walkthrough ends, or the same view when the action means nothing here. */
-export function advance(view: OnboardingView, action: VerbiAction): OnboardingView | "done" {
-  if (action.type === "skip") return "done";
+export function advance(view: OnboardingView, action: VerbiAction, passkeyRegistered = true): OnboardingView | "done" {
+  // Skipping before the passkey step must not leave the device without one: payments fail with "No passkeys available".
+  if (action.type === "skip") return !passkeyRegistered && (view.step === "welcome" || view.step === "listen") ? PASSKEY : "done";
   switch (view.step) {
     case "welcome":
       return action.type === "next" ? { screen: "onboarding", step: "listen" } : view;

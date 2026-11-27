@@ -2,6 +2,9 @@
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : (names[0] ?? ""));
 const digits = (tail: string) => tail.split("").join(" "); // "4521" -> "4 5 2 1" so it is read digit by digit
 
+// Bank titles are stored in capitals, which some TTS voices spell letter by letter: speak them in title case.
+const titleCase = (title: string) => title.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
 export const en = {
   error: {
     service: "The assistant service isn't answering right now. Please try again.",
@@ -44,10 +47,10 @@ export const en = {
     noPayee: (name: string) => `I couldn't find ${name} in your payees.`,
     which: (names: string[]) => `Did you mean ${list(names)}?`,
     transfer: (amount: string, name: string, title: string, tail: string) =>
-      `Send ${amount} to ${name}. Account name ${title}, ending ${digits(tail)}.`,
+      `Send ${amount} to ${name}. Account name ${titleCase(title)}, ending ${digits(tail)}.`,
     bill: (amount: string, biller: string, tail: string) => `Pay the ${biller} bill, consumer number ending ${digits(tail)}: ${amount}.`,
     qr: (amount: string, name: string, tail: string) => `Pay ${amount} to ${name}, account ending ${digits(tail)}.`,
-    titleMismatch: (title: string, name: string) => `Careful: the name on this account is ${title}, not ${name}.`,
+    titleMismatch: (title: string, name: string) => `Careful: the name on this account is ${titleCase(title)}, not ${name}.`,
     done: (amount: string, name: string) => `Done. ${amount} sent to ${name}.`,
   },
   guard: {
