@@ -1,14 +1,18 @@
 "use client";
-import { useRef, type PointerEvent, type ReactNode } from "react";
-import { TALK_HOLD_MS, releaseOf, startsTalk } from "./gestures";
+import { useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
+import { screens as t } from "@/lib/i18n/live";
+import { getSelfVoicing, subscribeSelfVoicing } from "@/verbi/audio/tts";
+import { TALK_HOLD_MS, clickToggles, releaseOf, startsTalk } from "./gestures";
 import type { OnAction } from "./view";
 
 /**
  * The whole-screen talk target (docs/DESIGN.md §3.3): hold to talk, tap to toggle, two-finger tap to repeat,
- * horizontal swipe for the menu. Keyboard and screen-reader activation toggle listening.
+ * horizontal swipe for the menu. Keyboard and screen-reader activation toggle listening. In screen-reader mode it
+ * is named "Talk": TalkBack's double-tap anywhere on it starts listening, and again stops.
  */
 export function TalkSurface({ label, onAction, className = "", children }: { label: string; onAction: OnAction; className?: string; children?: ReactNode }) {
-  const press = useRef({ x: 0, y: 0, t: 0, dx: 0, dy: 0, talking: false, twoFinger: false, timer: 0, pointers: new Set<number>() });
+  const selfVoicing = useSyncExternalStore(subscribeSelfVoicing, getSelfVoicing, () => true);
+  const press = useRef({ x: 0, y: 0, t: 0, dx: 0, dy: 0, talking: false, twoFinger: false, timer: 0, pointers: new Set<number>(), afterPointer: false });
 
   function down(e: PointerEvent<HTMLButtonElement>) {
     const p = press.current;
@@ -18,7 +22,7 @@ export function TalkSurface({ label, onAction, className = "", children }: { lab
       return window.clearTimeout(p.timer);
     }
     e.currentTarget.setPointerCapture(e.pointerId); // a talking thumb may slide; keep the hold
-    Object.assign(p, { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, talking: false, twoFinger: false });
+    Object.assign(p, { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, talking: false, twoFinger: false, afterPointer: true });
     p.timer = window.setTimeout(() => {
       if (!startsTalk({ dx: p.dx, dy: p.dy, ms: TALK_HOLD_MS, twoFinger: p.twoFinger })) return;
       p.talking = true;
@@ -42,7 +46,7 @@ export function TalkSurface({ label, onAction, className = "", children }: { lab
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={selfVoicing ? label : t.home.talk}
       className={`touch-none select-none ${className}`}
       onPointerDown={down}
       onPointerMove={(e) => {
@@ -53,7 +57,11 @@ export function TalkSurface({ label, onAction, className = "", children }: { lab
       onPointerUp={(e) => up(e)}
       onPointerCancel={(e) => up(e, true)}
       onContextMenu={(e) => e.preventDefault()} // Android long-press menu
-      onClick={(e) => e.detail === 0 && onAction({ type: "talk_toggle" })} // pointer taps are handled above
+      onClick={(e) => {
+        const afterPointer = press.current.afterPointer; // pointer taps are handled on release
+        press.current.afterPointer = false;
+        if (clickToggles(e.detail, afterPointer)) onAction({ type: "talk_toggle" });
+      }}
     >
       {children}
     </button>

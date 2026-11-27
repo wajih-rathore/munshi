@@ -33,6 +33,13 @@ export const enScreens = {
         "Choose your language. Touch a choice to hear it. Touch it again to pick it.\n" +
         "اپنی زبان چنیں۔ سننے کے لیے چھوئیں۔ چننے کے لیے دوبارہ چھوئیں۔",
     },
+    // Yes: Munshi stops speaking its own screens and controls, and its answers go to the screen reader.
+    reader: {
+      title: "Do you use TalkBack or another screen reader?",
+      yes: "Yes",
+      no: "No",
+      arrive: "Do you use TalkBack or another screen reader? Touch a choice to hear it. Touch it again to pick it.",
+    },
     welcome: {
       title: `Welcome to ${APP_NAME}`,
       hint: "Hold anywhere to start",
@@ -84,6 +91,7 @@ export const enScreens = {
   home: {
     title: APP_NAME,
     surface: `Talk to ${APP_NAME}. Hold, or tap once, then speak.`,
+    talk: "Talk", // the surface's name in screen-reader mode: double-tap to start listening, again to stop
     word: { listening: "Listening", thinking: "Thinking", speaking: "Speaking", error: "Didn't catch that" },
     hint: {
       idle: "Hold anywhere to talk",
@@ -170,6 +178,7 @@ export const enScreens = {
       unclear: "I could not hear the beeps, so I cannot use your ear on this phone. Use earphones to hear private things. To try again, turn the volume up first.",
     },
     language: { label: "Language", value: "English" },
+    screenReader: { label: "Screen reader", on: "Screen reader: on", off: "Screen reader: off" },
     /** Spoken on touch: the setting, its value, and what a second touch does. */
     spoken: (label: string, value: string) => `${label}: ${value}. Touch again to change.`,
     arrive: "Settings. Touch a setting to hear it. Touch it again to change it.",

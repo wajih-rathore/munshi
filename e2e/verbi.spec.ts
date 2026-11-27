@@ -125,6 +125,39 @@ test("(b) in Urdu: balance, send five thousand to Ali Khan, thumbprint, paid", a
   expect(await balance(page)).toBe(84_350 - 5000);
 });
 
+// TalkBack (screen-reader mode, #30): Munshi stays silent, its lines reach TalkBack through live regions, and the
+// thumbprint takes the events TalkBack sends: a double-tap (a short touch, then a click) and a double-tap and hold
+// (contextmenu).
+test("(b) with TalkBack: answers in live regions, no speech of its own, thumbprint by double-tap and by long press", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("verbi.selfVoicing", "off"));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Talk", exact: true })).toBeVisible();
+  const told = (text: string) => expect(page.getByRole("status").filter({ hasText: text })).toHaveCount(1, { timeout: 15_000 });
+
+  await say(page, "what's my balance");
+  await told("You have eighty four thousand three hundred fifty rupees.");
+  await say(page, "send five thousand to Ali Khan");
+  await told("Send five thousand rupees to Ali Khan.");
+  await expect(page.getByRole("heading", { name: "Confirm payment?" })).toBeVisible();
+  const thumb = page.getByRole("button", { name: /hold your thumb here/i });
+  await expect(thumb).toHaveAccessibleDescription(/double-tap twice to sign/i);
+  await thumb.tap(); // TalkBack's double-tap, delivered as a short touch plus a click: arms
+  await expect(page.getByRole("button", { name: "Press again to sign" })).toBeVisible();
+  await page.getByRole("button", { name: "Press again to sign" }).tap(); // the second one signs, then the passkey
+  await expect(page.getByRole("heading", { name: "Sent" })).toBeVisible();
+  await told("Done. five thousand rupees paid to Ali Khan.");
+  expect(await balance(page)).toBe(84_350 - 5000);
+
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await say(page, "send five thousand to Ali Khan");
+  await expect(thumb).toBeVisible({ timeout: 20_000 });
+  await expect(thumb).not.toHaveAttribute("aria-disabled", "true");
+  await thumb.dispatchEvent("contextmenu"); // TalkBack's double-tap and hold
+  await expect(page.getByRole("heading", { name: "Sent" })).toBeVisible();
+  expect(await balance(page)).toBe(84_350 - 10_000);
+  expect(await spoken(page)).toEqual([]); // no double speech: Munshi never used its own voice
+});
+
 test("(d) send fifty thousand to Bilal Ahmed on a call: guard pause, the guardian blocks it on their phone", async ({ page, browser }) => {
   await page.getByLabel("On a call").check();
   await say(page, "send fifty thousand to Bilal Ahmed");

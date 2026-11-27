@@ -1,8 +1,10 @@
 "use client";
-import { AudioLines, Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, Smartphone, UserPlus, type LucideIcon } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { AudioLines, Ear, Eye, EyeOff, Gauge, Languages, ListCollapse, Smartphone, Speech, UserPlus, type LucideIcon } from "lucide-react";
 import { currentLang } from "@/lib/i18n/lang";
 import { screens as t, strings } from "@/lib/i18n/live";
 import { Face, IconLabel, SpeakOnTouch } from "@/ui";
+import { getSelfVoicing, subscribeSelfVoicing } from "@/verbi/audio/tts";
 import { PagedScreen, rowClass } from "./Menu";
 import type { Detail, OnAction, Privacy, SpeechRate, VerbiContext } from "./view";
 
@@ -24,7 +26,7 @@ function Setting({ name, value, icon, onActivate }: { name: string; value: strin
   );
 }
 
-/** B8: speech rate, detail, privacy | guardian, camera tone, language | ear mode. Three per view, like the menu. */
+/** B8: speech rate, detail, privacy | guardian, camera tone, language | screen reader, ear mode. Three per view, like the menu. */
 export function Settings({
   rate,
   detail,
@@ -42,6 +44,7 @@ export function Settings({
   onAction: OnAction;
   page?: number;
 }) {
+  const screenReader = !useSyncExternalStore(subscribeSelfVoicing, getSelfVoicing, () => true);
   const s = t.settings;
   const g = ctx.guardian;
   const guardianValue = g ? strings.status.guardianOn(g.name) : s.guardian.none;
@@ -83,7 +86,13 @@ export function Settings({
         onActivate={() => onAction({ type: "set_lang", lang: currentLang() === "ur" ? "en" : "ur" })}
       />
     </ul>,
-    <ul key="ear" className="flex flex-col gap-3">
+    <ul key="hearing" className="flex flex-col gap-3">
+      <Setting
+        name={s.screenReader.label}
+        value={screenReader ? s.screenReader.on : s.screenReader.off}
+        icon={Speech}
+        onActivate={() => onAction({ type: "set_screen_reader", on: !screenReader })}
+      />
       <Setting name={s.ear.label} value={ear ? s.ear.on : s.ear.off} icon={Smartphone} onActivate={() => onAction({ type: "set_ear", on: !ear })} />
     </ul>,
   ];

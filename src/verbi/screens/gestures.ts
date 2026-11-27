@@ -20,3 +20,9 @@ export function releaseOf(p: Press): Release {
   if (Math.hypot(p.dx, p.dy) < SLOP_PX && p.ms < TALK_HOLD_MS) return "talk_toggle";
   return null; // a drag that was neither: ignore
 }
+
+/**
+ * Does a click toggle listening? Pointer taps were handled on release, so their click is ignored. A click with no
+ * pointer before it is keyboard or a screen reader (TalkBack's double-tap may report detail 1).
+ */
+export const clickToggles = (detail: number, afterPointer: boolean) => detail === 0 || !afterPointer;
