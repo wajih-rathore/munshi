@@ -32,7 +32,9 @@ export const names = {
       .filter((c) => c.score > 0)
       .sort((a, b) => b.score - a.score);
     const [a, b] = candidates;
-    return { candidates, confidence: a ? a.score - (b?.score ?? 0) : 0 };
+    const confidence = a ? a.score - (b?.score ?? 0) : 0;
+    const status = !a ? "none" : confidence >= 0.6 ? "match" : "ambiguous";
+    return { status, candidates: candidates.map((c) => ({ ...c, titleMismatch: false })), confidence };
   },
 };
 

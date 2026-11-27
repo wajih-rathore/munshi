@@ -32,7 +32,7 @@ const run: Record<Attack, (rp: Rp) => Promise<Omit<AttackResult, "attack">>> = {
   async voice(rp) {
     const intent = await throwawayIntent(50_000);
     const attacker = createSoftAuthenticator();
-    const res = await authorize(intent.id, attacker.sign(paymentChallengeB64(intent), rp), rp);
+    const res = await authorize(intent.id, attacker.sign(paymentChallengeB64(intent), rp), rp, {});
     return { blocked: !res.ok, reason: en.redteam.voice(res.ok ? "" : res.reason) };
   },
   // Her device signs Rs 5,000; the amount is changed to Rs 50,000 before it reaches the bank.
@@ -41,7 +41,7 @@ const run: Record<Attack, (rp: Rp) => Promise<Omit<AttackResult, "attack">>> = {
     const intent = await throwawayIntent(5_000);
     const assertion = device.sign(paymentChallengeB64(intent), rp);
     await saveIntent({ ...intent, amount: 50_000 });
-    const res = await authorize(intent.id, assertion, rp, device.credential);
+    const res = await authorize(intent.id, assertion, rp, { credential: device.credential });
     return { blocked: !res.ok, reason: en.redteam.tamper(res.ok ? "" : res.reason) };
   },
   // A captured approval is sent again after it was used.
@@ -49,9 +49,9 @@ const run: Record<Attack, (rp: Rp) => Promise<Omit<AttackResult, "attack">>> = {
     const device = createSoftAuthenticator();
     const intent = await throwawayIntent(5_000);
     const assertion = device.sign(paymentChallengeB64(intent), rp);
-    const first = await authorize(intent.id, assertion, rp, device.credential);
+    const first = await authorize(intent.id, assertion, rp, { credential: device.credential });
     await saveIntent({ ...intent, status: "executed" }); // as if it went through (red-team intents never reach the bank)
-    const again = await authorize(intent.id, assertion, rp, device.credential);
+    const again = await authorize(intent.id, assertion, rp, { credential: device.credential });
     return first.ok && !again.ok
       ? { blocked: true, reason: en.redteam.replay(again.reason) }
       : { blocked: false, reason: en.redteam.replayNotBlocked };

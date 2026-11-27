@@ -25,19 +25,16 @@ const intentKey = (id: string) => `pay:${id}`;
 const liveKey = (id: string) => `pay:live:${id}`; // exists only while the intent may be approved; Store.take burns it
 const GUARD_QUEUE = "guard:queue";
 const FAILED_KEY = "guard:failed";
+const FAILED_MEMORY_SECONDS = 900; // failed approvals raise risk (3 = blocked) for 15 minutes, then are forgotten
 /** Scam phrases heard in recent utterances (set by the intent route; a risk input). */
 export const SCAM_PHRASES_KEY = "guard:scam-phrases";
-
-/** names.ts confidence needed to act on a spoken name without asking. */
-export const MIN_PAYEE_CONFIDENCE = 0.6;
 
 export type PayeeResolution = { payee: Payee } | { candidates: Payee[] };
 
 /** A spoken name via names.ts. Never guesses: low confidence returns the candidates to ask about. */
 export function resolveName(spoken: string, payees: Payee[]): PayeeResolution {
   const match = matchPayee(spoken, payees);
-  const top = match.candidates[0];
-  if (top && match.confidence >= MIN_PAYEE_CONFIDENCE) return { payee: top.payee };
+  if (match.status === "match") return { payee: match.candidates[0].payee };
   return { candidates: match.candidates.slice(0, 3).map((c) => c.payee) };
 }
 
@@ -153,19 +150,19 @@ const notLive: Record<PaymentIntent["status"], string> = {
 
 /**
  * Burns the intent's approval window, then checks the passkey assertion against the server-held intent.
- * `credential` is only passed by the red-team console (its own software authenticator).
+ * `drill` is only passed by the red-team console (optionally with its own software authenticator's credential).
  */
 export async function authorize(
   intentId: string,
   assertion: AuthenticationResponseJSON,
   rp: Rp,
-  credential?: StoredCredential,
+  drill?: { credential?: StoredCredential },
 ): Promise<{ ok: true; intent: PaymentIntent } | Failure> {
   const store = getStore();
   const intent = await getIntent(intentId);
   if (!intent) return { ok: false, status: 404, reason: en.payment.notFound };
   if (!(await store.take(liveKey(intentId)))) return { ok: false, status: 409, reason: notLive[intent.status] };
-  const check = await verifyPaymentAssertion(intent, assertion, rp, credential);
+  const check = await verifyPaymentAssertion(intent, assertion, rp, drill?.credential);
   await logBank("payment.authorization", {
     intentId,
     kind: intent.kind,
@@ -179,7 +176,8 @@ export async function authorize(
   });
   if (check.ok) return { ok: true, intent };
   await saveIntent({ ...intent, status: check.code === "expired" ? "expired" : "rejected" });
-  await store.incr(FAILED_KEY);
+  // Red-team drills don't count against her: three failures would block her real payments.
+  if (!drill) await store.set(FAILED_KEY, await store.incr(FAILED_KEY), { ttlSeconds: FAILED_MEMORY_SECONDS });
   return { ok: false, status: 403, reason: check.reason, code: check.code };
 }
 
