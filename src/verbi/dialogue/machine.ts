@@ -113,7 +113,7 @@ function handle(s: State, e: DialogueEvent): Step {
     case "spoken":
       if (s.phase !== "speaking") return same(s);
       // A question has been said: open the mic so she can answer without holding. Voice still never authorises a payment.
-      if (e.listen && s.expectsAnswer) return { state: { ...s, phase: "listening", expectsAnswer: false }, effects: [{ type: "listen", on: true }, ...cue("listenStart")] };
+      if (e.listen && s.expectsAnswer) return { state: { ...s, phase: "listening", expectsAnswer: false }, effects: [{ type: "listen", on: true, auto: true }, ...cue("listenStart")] };
       return { state: { ...s, phase: "idle", expectsAnswer: false }, effects: [] };
     case "heard":
       return heard(s, e.text);
@@ -200,7 +200,7 @@ function handle(s: State, e: DialogueEvent): Step {
     case "dismiss": {
       if (f.kind === "signing") return cancel(s); // too late to leave: the result is on its way
       const step = MONEY_FLOWS.has(f.kind) ? cancel(s) : { state: { ...s, flow: NONE }, effects: [] };
-      return { state: { ...step.state, screen: "home" }, effects: step.effects };
+      return { state: { ...step.state, screen: "home" }, effects: [...micOff(s), ...step.effects] };
     }
     case "set_on_call":
       return same({ ...s, onCall: e.onCall });
@@ -238,7 +238,8 @@ function heard(s: State, text: string): Step {
     case "ask_amount": {
       const amount = parseAmount(text);
       if (amount && amount > 0) return withAmount({ ...s, misses: 0 }, f.to, amount);
-      return { state: { ...s, screen: "amount_picker" }, effects: [...cue("notUnderstood"), say(s, T(s).countLikeCash)] };
+      if (s.misses + 1 >= 2) return menuMode(s, T(s).menuMode); // noise must not reopen the mic forever
+      return { state: { ...s, misses: s.misses + 1, screen: "amount_picker" }, effects: [...cue("notUnderstood"), say(s, T(s).countLikeCash)] };
     }
     case "ask_payee":
       return answerPayee(s, text, f);
@@ -298,11 +299,14 @@ function intent(s0: State, i: Intent): Step {
   }
 }
 
+// An auto-opened mic must not outlive Cancel and transcribe Munshi's own "Cancelled".
+const micOff = (s: State): Effect[] => (s.phase === "listening" ? [{ type: "listen", on: false }] : []);
+
 function cancel(s: State): Step {
   const f = s.flow;
   if (f.kind === "signing") return { state: s, effects: [say(s, T(s).tooLateToCancel)] }; // the signed request is already with the bank
   const stopTimer: Effect[] = f.kind === "cancel_window" ? [{ type: "timer_stop" }] : [];
-  const effects: Effect[] = [{ type: "silence" }, ...stopTimer, ...cue("cancelled")];
+  const effects: Effect[] = [...micOff(s), { type: "silence" }, ...stopTimer, ...cue("cancelled")];
   if (f.kind === "cancel_window" || f.kind === "guardian" || f.kind === "confirm") return done(s, "cancelled", f.prepared, [...effects, say(s, T(s).cancelled)]);
   const line = MONEY_FLOWS.has(f.kind) ? T(s).cancelled : T(s).stopped;
   return { state: { ...s, flow: NONE, screen: "home" }, effects: [...effects, say(s, line)] };

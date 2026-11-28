@@ -3,7 +3,38 @@
 import { currentLang, type Lang } from "@/lib/i18n/lang";
 import type { Recogniser } from "./index";
 
+const AUTO_CAP_MS = 8000;
+const PAUSE_MS = 1500;
+const SPEECH_RMS = 0.02;
+
 type Session = { stopped: boolean; aborted: boolean; rec?: MediaRecorder };
+
+// Auto-opened mic: stop after PAUSE_MS of quiet following speech, or at the hard cap (a silent clip then fails STT -> no_speech).
+function autoStop(stream: MediaStream, session: Session, rec: MediaRecorder) {
+  const Ctx = globalThis.AudioContext;
+  const ctx = Ctx ? new Ctx() : undefined;
+  const stop = () => {
+    clearTimeout(cap);
+    clearInterval(poll);
+    void ctx?.close();
+    if (!session.aborted && rec.state === "recording") rec.stop();
+  };
+  const cap = setTimeout(stop, AUTO_CAP_MS);
+  if (!ctx) return; // shortcut: without AudioContext only the cap ends it
+  const analyser = ctx.createAnalyser();
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  let spoke = false;
+  let quietSince = Date.now();
+  const poll = setInterval(() => {
+    analyser.getFloatTimeDomainData(buf);
+    const rms = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
+    if (rms > SPEECH_RMS) {
+      spoke = true;
+      quietSince = Date.now();
+    } else if (spoke && Date.now() - quietSince >= PAUSE_MS) stop();
+  }, 100);
+}
 
 /** Null when the browser cannot record audio. */
 export function createRecorder(stt: (audio: Blob, lang: Lang) => Promise<string>): Recogniser | null {
@@ -49,6 +80,7 @@ export function createRecorder(stt: (audio: Blob, lang: Lang) => Promise<string>
             }
           };
           rec.start();
+          if (h.endOnPause) autoStop(stream, session, rec);
         },
         (err: unknown) => {
           if (session.aborted) return;

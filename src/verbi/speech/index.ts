@@ -12,6 +12,8 @@ export type RecogniserHandlers = {
   onNoSpeech(): void;
   onError(error: SpeechError): void;
   onInterim?(text: string): void;
+  /** Mic opened by Munshi (no finger to release): end by itself after an answer, or give up (no speech) after a hard cap. */
+  endOnPause?: boolean;
 };
 
 export interface Recogniser {

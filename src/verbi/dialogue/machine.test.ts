@@ -222,6 +222,25 @@ describe("auto-listen after a question", () => {
     expect(listening(run(confirm.s, { type: "spoken", listen: true }).effects)).toBe(false);
   });
 
+  it("opens the mic as auto, so it can end itself", () => {
+    const after = run(run(PRIVATE, ...send("Ali", 5000)).s, { type: "spoken", listen: true });
+    expect(after.effects).toContainEqual({ type: "listen", on: true, auto: true });
+  });
+
+  it("Cancel and dismiss close an auto-opened mic", () => {
+    const open = run(run(PRIVATE, ...send("Ali", 5000)).s, { type: "spoken", listen: true }).s;
+    expect(run(open, { type: "heard", text: "cancel" }).effects).toContainEqual({ type: "listen", on: false });
+    expect(run(open, { type: "dismiss" }).effects).toContainEqual({ type: "listen", on: false });
+  });
+
+  it("unparseable amounts count as misses, then fall to the menu", () => {
+    const asked = run(PRIVATE, ...send("Ali Khan", 0)).s;
+    const first = run(asked, heard("blah"));
+    expect(first.s.misses).toBe(1);
+    expect(first.s.flow.kind).toBe("ask_amount");
+    expect(run(first.s, heard("blah")).s).toMatchObject({ screen: "menu", misses: 0 });
+  });
+
   it("stops after silence, and when the question is cancelled", () => {
     const asked = run(PRIVATE, ...send("Ali", 5000)).s;
     expect(reduce(asked, { type: "no_speech" }).state.expectsAnswer).toBe(false);

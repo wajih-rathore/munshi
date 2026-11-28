@@ -51,6 +51,23 @@ describe("webspeech", () => {
     expect(h.onFinal).toHaveBeenCalledExactlyOnceWith("send five thousand to Ali");
   });
 
+  it("auto-opened: not continuous, ends itself on the first final, and gives up at the cap", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("SpeechRecognition", FakeRecognition);
+    const h = { ...handlers(), endOnPause: true };
+    createWebSpeech()!.start(h);
+    expect(FakeRecognition.last.continuous).toBe(false);
+    FakeRecognition.last.say(["five thousand", true]);
+    FakeRecognition.last.onend?.(); // the browser ends a non-continuous session after the final
+    expect(h.onFinal).toHaveBeenCalledExactlyOnceWith("five thousand");
+    const quiet = { ...handlers(), endOnPause: true };
+    createWebSpeech()!.start(quiet);
+    vi.advanceTimersByTime(8000);
+    expect(FakeRecognition.last.stop).toHaveBeenCalled();
+    expect(quiet.onNoSpeech).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
   it("listens in ur-PK when the app is in Urdu, checked at each press", () => {
     vi.stubGlobal("SpeechRecognition", FakeRecognition);
     const rec = createWebSpeech()!;

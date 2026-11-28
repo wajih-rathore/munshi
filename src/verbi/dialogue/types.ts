@@ -54,7 +54,7 @@ export type Effect =
   | { type: "earcon"; name: EarconName } // playEarcon(name)
   | { type: "vibrate"; name: HapticName } // haptic(name)
   | { type: "navigate"; screen: Screen }
-  | { type: "listen"; on: boolean }
+  | { type: "listen"; on: boolean; auto?: boolean } // auto: opened by Munshi after a question, so it ends itself
   | { type: "timer"; seconds: number } // runtime sends one `tick` per second until `timer_stop`
   | { type: "timer_stop" }
   | ({ type: "api" } & ApiCall);
