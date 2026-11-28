@@ -14,7 +14,7 @@ Munshi lives inside a bank's app as a "Talk to your bank" button (shown here in 
 
 **Point and pay:** the camera reads paper bills, rupee notes and QR codes aloud.
 
-**Protection built in:** your fingerprint approves every payment; a scam call mid-payment makes Munshi stop and ask, and family can block it.
+**Protection built in:** your fingerprint approves every payment; a large payment to someone new, scam phrases, or paying during a phone call raise the risk, Munshi pauses and asks, and high-risk payments wait for a family member.
 
 **Private by design:** in Private mode, names and amounts go only into your earphones.
 
@@ -26,7 +26,7 @@ Munshi lives inside a bank's app as a "Talk to your bank" button (shown here in 
 
 **Proof it works:** [live app](https://askmunshi.vercel.app); 1136 unit tests, 21 end-to-end tests; 14 real-phone scenarios in [TESTING.md](TESTING.md).
 
-**Why it's different:** voice proposes, fingerprint decides (passkey signs each payee and amount); a scam pause during calls; Urdu throughout.
+**Why it's different:** voice proposes, fingerprint decides (passkey signs each payee and amount); a scam pause when the risk is high (new payee, big amount, scam phrases, a call); Urdu throughout.
 
 **Viability:** banks are the customer; SBP circulars require accessible authentication; we have applied to the SBP Regulatory Sandbox (cohort 2).
 
@@ -53,7 +53,7 @@ Full list, with what is live and what is still being tested: [FEATURES.md](FEATU
 
 **Protection built in**
 - Your voice can't move money. Every payment needs a fingerprint signed for that exact person and amount.
-- Scam pause: a large payment to someone new during a phone call makes Munshi stop and ask. Scam X-ray explains a suspicious message.
+- Scam pause: a large payment to someone new, scam phrases, or paying during a phone call raise the risk; Munshi pauses and asks, and high-risk payments wait for a family member. Scam X-ray explains a suspicious message.
 - Family Guard: a trusted relative approves or blocks risky transfers on their own phone. Nothing is approved automatically.
 
 **Private by design**
@@ -107,6 +107,8 @@ Open https://askmunshi.vercel.app on any smartphone (Android with Chrome works b
 
 ## Why a simulated bank, and the SBP Regulatory Sandbox
 
+Munshi never listens to calls. Inside a bank's native app, the phone's call state (Android TelephonyCallback, iPhone CallKit CXCallObserver) says only whether a call is active; in this web prototype that signal is simulated.
+
 - Real customer accounts and payment rails are open only to licensed banks and payment providers, and rightly so. A student team should not, and cannot, touch real customers' money or data.
 - Munshi is built to plug in. It talks to the bank only through one interface, `BankAdapter` ([src/server/bank/adapter.ts](src/server/bank/adapter.ts)).
 - The demo bank (Sahulat Bank) uses the shapes of real Pakistani payment APIs (Raast transfers, bill payments). A licensed partner connects by implementing one adapter, not by rebuilding Munshi.
@@ -119,7 +121,7 @@ Open https://askmunshi.vercel.app on any smartphone (Android with Chrome works b
 
 | Criterion | Evidence |
 |---|---|
-| **Innovation & Creativity** | Voice and camera banking inside the bank's own app, in Urdu and English. A scam pause during phone calls, [Family Guard](FEATURES.md) approvals from a relative's phone, and Private mode (names and amounts only in earphones). Payment notes that try to give orders are read out, never obeyed. |
+| **Innovation & Creativity** | Voice and camera banking inside the bank's own app, in Urdu and English. A risk-based scam pause (new payee, big amount, scam phrases, an active call), [Family Guard](FEATURES.md) approvals from a relative's phone, and Private mode (names and amounts only in earphones). Payment notes that try to give orders are read out, never obeyed. |
 | **Technical Execution & Functionality** | [Live app](https://askmunshi.vercel.app). 1136 unit tests (Vitest, 45 files) and 21 end-to-end browser tests (Playwright, `e2e/`). Passkey (WebAuthn) signing per payee and amount. AI via Groq with a mock fallback when no key is set. On-device OCR and vision (Tesseract.js, OpenCV.js). Real-phone checks: [TESTING.md](TESTING.md). |
 | **Real-World Impact & Viability** | [The problem numbers](#the-problem): 4.3 million Pakistanis have difficulty seeing, and 58.3% of surveyed blind people were denied digital banking. Banks are the customers: Munshi plugs into a bank's app through one adapter. Backed by SBP's accessibility circulars and the SBP Regulatory Sandbox application (cohort 2). Runs on any smartphone, nothing to install. |
 | **Presentation, UI/UX & Pitch Clarity** | [Demo video](https://youtu.be/xKc9KiSpgVA) (1:41, under the 2-minute limit) and [pitch deck (PDF)](docs/pitch/deck/Munshi-pitch-deck.pdf). Every screen speaks itself and works by touch, hold and voice. Accessible design: [docs/DESIGN.md](docs/DESIGN.md). |

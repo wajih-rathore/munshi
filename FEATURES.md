@@ -25,7 +25,8 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 ## Protection built in
 - ✅ Your voice can't move money on its own. Every payment needs a thumbprint hold and your phone's fingerprint lock, signed for that exact person and amount.
 - ✅ Tamper-proof: if anyone changes the amount, swaps the person or reuses an old approval, the bank rejects it.
-- ✅ Scam pause: a large payment to someone new while you're on a phone call makes Munshi stop and ask, "Is someone on the phone asking you to do this?"
+- ✅ Scam pause: a large payment to someone new, scam phrases, or paying during a phone call raise the risk; Munshi pauses and asks, "Is someone on the phone asking you to do this?", and high-risk payments wait for a family member.
+  - In the web demo, 'on a call' is simulated; a bank's native app reads the phone's call state, never the call itself.
 - ✅ Family Guard: risky transfers wait for a trusted family member to approve on their own phone. They can block it with one tap, and nothing is ever approved automatically.
 - 🧪 Family Guard alerts arrive as a phone notification, even when the family member's Family Guard page is in the background. It never shows the amount or who the money is for, and tapping it opens the alert ([#46](https://github.com/wajih-rathore/munshi/issues/46)).
 - ✅ Family Guard: set who your guardian is from the bank app. A sighted family member picks the guardian's name and face and the phone number the guardian page calls, in the bank app's Family Guard card. Munshi shows that guardian, and no typing is ever needed in Munshi. The demo guardian stays Wajih until someone changes it.
