@@ -14,6 +14,7 @@ export class UpliftProvider implements TtsProvider {
       method: "POST",
       headers: { Authorization: `Bearer ${this.key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ voiceId: this.voice, text, outputFormat: "MP3_22050_32" }),
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) throw new Error(`uplift tts ${res.status}`);
     return { audio: new Uint8Array(await res.arrayBuffer()), mime: "audio/mpeg" };

@@ -39,7 +39,7 @@ pnpm install
 pnpm dev                 # http://localhost:3000 (/bank is the host bank app, /verbi is Munshi)
 ```
 
-No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored). See `.env.example`. To have Munshi speak Urdu on every device, set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID`; without them it uses the device's own Urdu voice.
+No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored). See `.env.example`. To have Munshi speak Urdu on every device, set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID`; without them it uses the device's own Urdu voice. `TTS_DAILY_LIMIT` (default 300) caps provider calls per day; over it the device voice is used.
 
 The product is called Munshi. The code paths still say `verbi` (folders, the `/verbi` route, storage keys).
 

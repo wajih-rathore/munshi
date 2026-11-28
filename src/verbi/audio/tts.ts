@@ -47,18 +47,32 @@ let generation = 0;
 let tail: Promise<void> = Promise.resolve();
 let current: { audio: HTMLAudioElement; stop: () => void } | null = null;
 const urlCache = new Map<string, string>(); // text -> object URL, so repeats in a session do not refetch
+const URL_CACHE_MAX = 50;
+let queued = 0; // lines queued or playing in this generation
+let noServer = false; // the server said 501 (no provider): skip /api/tts for the rest of the session
+
+/** True when no line is queued, fetching or playing. The session waits on this (and the synth) before "spoken". */
+export const speechIdle = () => queued === 0;
 
 async function serverAudioUrl(text: string): Promise<string | null> {
   const cached = urlCache.get(text);
   if (cached) return cached;
+  if (noServer) return null;
   try {
     const res = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, lang: "ur" }),
+      signal: AbortSignal.timeout(5000),
     });
+    if (res.status === 501) noServer = true; // 502/503/429 are not remembered: they may pass
     if (!res.ok) return null;
     const url = URL.createObjectURL(await res.blob());
+    if (urlCache.size >= URL_CACHE_MAX) {
+      const [oldText, oldUrl] = urlCache.entries().next().value!;
+      urlCache.delete(oldText);
+      URL.revokeObjectURL(oldUrl);
+    }
     urlCache.set(text, url);
     return url;
   } catch {
@@ -70,7 +84,9 @@ async function serverAudioUrl(text: string): Promise<string | null> {
 function playUrl(url: string): Promise<boolean> {
   return new Promise((resolve) => {
     const audio = new Audio(url);
+    let safety: ReturnType<typeof setTimeout> | undefined;
     const done = (ok: boolean) => {
+      clearTimeout(safety);
       if (current?.audio === audio) current = null;
       resolve(ok);
     };
@@ -79,6 +95,11 @@ function playUrl(url: string): Promise<boolean> {
     audio.ontimeupdate = () => void (lastWord = performance.now());
     audio.onended = () => done(true);
     audio.onerror = () => done(false);
+    audio.onpause = () => done(true);
+    // A lost `onended` must not block the queue: give up a little after the audio should have finished.
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration)) safety = setTimeout(() => done(true), (audio.duration * 1000) / rate + 2000);
+    };
     audio.play().catch(() => done(false)); // autoplay block or decode failure
   });
 }
@@ -108,15 +129,20 @@ export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise
   if (!text || (!urdu && !synth())) return Promise.resolve();
   if (opts.interrupt) cancelSpeech();
   const mine = generation;
+  queued++;
   const run = tail.then(async () => {
-    if (mine !== generation) return;
-    if (urdu) {
-      const url = await serverAudioUrl(text);
+    try {
       if (mine !== generation) return;
-      if (url && (await playUrl(url))) return;
-      if (mine !== generation) return;
+      if (urdu) {
+        const url = await serverAudioUrl(text);
+        if (mine !== generation) return;
+        if (url && (await playUrl(url))) return;
+        if (mine !== generation) return;
+      }
+      await speakOnDevice(text);
+    } finally {
+      if (mine === generation) queued--; // cancelSpeech already zeroed the count for older generations
     }
-    await speakOnDevice(text);
   });
   tail = run.catch(() => undefined);
   return tail;
@@ -124,6 +150,8 @@ export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise
 
 export function cancelSpeech() {
   generation++;
+  queued = 0;
+  tail = Promise.resolve(); // an interrupting line must not wait for an in-flight fetch
   current?.stop();
   synth()?.cancel();
 }

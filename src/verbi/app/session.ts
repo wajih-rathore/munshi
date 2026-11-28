@@ -7,7 +7,7 @@ import { EAR } from "@/verbi/audio/ear/detector";
 import { playClips } from "@/verbi/audio/ear/playback";
 import { audioOut, playEarcon } from "@/verbi/audio/earcons";
 import { haptic } from "@/verbi/audio/haptics";
-import { cancelSpeech, getSelfVoicing, lastWordAt, speak } from "@/verbi/audio/tts";
+import { cancelSpeech, getSelfVoicing, lastWordAt, speak, speechIdle } from "@/verbi/audio/tts";
 import type { VerbiApi } from "@/verbi/client";
 import { createDialogue, type CameraResult, type DialogueEvent, type Effect, type PrivacyMode } from "@/verbi/dialogue";
 import { pickRecogniser, type Recogniser } from "@/verbi/speech";
@@ -26,7 +26,7 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode, ear = false) 
   // cancel() without an end event, so counting our own utterances would stall.
   const drained = () => {
     const s = typeof speechSynthesis === "undefined" ? null : speechSynthesis;
-    if (!s?.speaking && !s?.pending && !line) dialogue.dispatch({ type: "spoken" });
+    if (!s?.speaking && !s?.pending && speechIdle() && !line) dialogue.dispatch({ type: "spoken" });
   };
 
   // Screen-reader mode: Munshi's lines go to TalkBack through live regions (VerbiApp renders them), never to speech.

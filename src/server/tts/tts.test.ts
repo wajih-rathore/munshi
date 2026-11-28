@@ -41,9 +41,21 @@ describe("POST /api/tts", () => {
     expect((await call({ text: "hello", lang: "en" })).status).toBe(400);
   });
 
-  it("answers 503 with no provider", async () => {
+  it("answers 501 with no provider", async () => {
     vi.stubEnv("TTS_PROVIDER", "");
-    expect((await call({ text: UR, lang: "ur" })).status).toBe(503);
+    expect((await call({ text: UR, lang: "ur" })).status).toBe(501);
+  });
+
+  it("answers 429 over the daily limit, counting provider calls only", async () => {
+    vi.stubEnv("TTS_DAILY_LIMIT", "2");
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([1])));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await call({ text: "ایک", lang: "ur" })).status).toBe(200);
+    expect((await call({ text: "ایک", lang: "ur" })).status).toBe(200); // cache hit, free
+    expect((await call({ text: "دو", lang: "ur" })).status).toBe(200);
+    expect((await call({ text: "تین", lang: "ur" })).status).toBe(429);
+    expect((await call({ text: "ایک", lang: "ur" })).status).toBe(200); // cached lines still play
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("calls Uplift once and serves repeats from the cache", async () => {

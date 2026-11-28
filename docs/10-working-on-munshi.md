@@ -8,7 +8,7 @@ pnpm install
 pnpm dev                 # http://localhost:3000 (/bank is the host bank app, /verbi is Munshi)
 pnpm lint && pnpm typecheck && pnpm test   # what CI runs; all three must pass
 ```
-- No keys needed: without `GROQ_API_KEY` the server uses `MockProvider` (keyword intent parser, canned vision answers for the bundled demo bills). With a key, it calls Groq. Put keys in `.env.local` (gitignored); never commit or print them. Urdu speech is optional the same way: set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID` (all three, no default voice) and `/api/tts` speaks Urdu from the server; otherwise it answers 503 and the device voice is used.
+- No keys needed: without `GROQ_API_KEY` the server uses `MockProvider` (keyword intent parser, canned vision answers for the bundled demo bills). With a key, it calls Groq. Put keys in `.env.local` (gitignored); never commit or print them. Urdu speech is optional the same way: set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID` (all three, no default voice) and `/api/tts` speaks Urdu from the server; otherwise it answers 501 and the device voice is used. `TTS_DAILY_LIMIT` (default 300) caps provider calls per day (cache hits are free); over it the route answers 429 and the device voice is used.
 - Storage is in memory locally (`STORE=memory`). Production uses Upstash Redis.
 - This Next.js version has breaking changes: read `AGENTS.md` and `node_modules/next/dist/docs/` before using an unfamiliar Next API.
 

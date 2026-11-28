@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cancelSpeech, speak } from "./tts";
+import { cancelSpeech, speak, speechIdle } from "./tts";
 
 const UR = "آپ کا بیلنس پانچ ہزار روپے ہے";
 const UR2 = "شکریہ";
@@ -10,6 +10,8 @@ class FakeAudio {
   onended: (() => void) | null = null;
   onerror: (() => void) | null = null;
   ontimeupdate: (() => void) | null = null;
+  onloadedmetadata: (() => void) | null = null;
+  onpause: (() => void) | null = null;
   paused = false;
   constructor(public src: string) {
     FakeAudio.all.push(this);
@@ -36,12 +38,14 @@ beforeEach(() => {
   vi.stubGlobal("window", { speechSynthesis: synthesis });
   vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
   vi.stubGlobal("Audio", FakeAudio);
-  vi.stubGlobal("URL", { createObjectURL: () => `blob:${Math.random()}` });
+  vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:${Math.random()}`);
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 });
 
 afterEach(() => {
   cancelSpeech();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const ok = () => new Response(new Uint8Array([1]));
@@ -82,5 +86,72 @@ describe("speak with server Urdu audio", () => {
     expect(FakeAudio.all).toHaveLength(1); // the queued Urdu line never started
     expect(spoken).toEqual(["hello"]);
     expect(cancels).toBeGreaterThan(0);
+  });
+
+  it("is not idle while a line is fetching or playing, and idle again after cancel", async () => {
+    let release: (r: Response) => void = () => {};
+    const fetchMock = vi.fn(() => new Promise<Response>((res) => (release = res)));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(speechIdle()).toBe(true);
+    const p = speak("ایک ہزار");
+    expect(speechIdle()).toBe(false); // the fetch gap
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    release(ok());
+    await vi.waitFor(() => expect(FakeAudio.all).toHaveLength(1));
+    expect(speechIdle()).toBe(false); // playing
+    FakeAudio.all[0].onended?.();
+    await p;
+    expect(speechIdle()).toBe(true);
+    void speak("دو ہزار");
+    expect(speechIdle()).toBe(false);
+    cancelSpeech();
+    expect(speechIdle()).toBe(true);
+  });
+
+  it("an interrupting line does not wait for a stuck fetch", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})));
+    void speak(UR);
+    await speak("hello", { interrupt: true });
+    expect(spoken).toEqual(["hello"]);
+  });
+
+  it("a lost onended does not block the queue", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(async () => ok()));
+    const p = speak(UR);
+    await vi.waitFor(() => expect(FakeAudio.all).toHaveLength(1));
+    Object.assign(FakeAudio.all[0], { duration: 3 });
+    FakeAudio.all[0].onloadedmetadata?.();
+    await vi.advanceTimersByTimeAsync(5000 / 0.95 + 100);
+    await p;
+    vi.useRealTimers();
+    expect(speechIdle()).toBe(true);
+  });
+
+  it("remembers 501 for the session but not 503, and caps the url cache at 50", async () => {
+    vi.resetModules();
+    const tts = await import("./tts");
+    const fetchMock = vi.fn(async () => new Response("", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await tts.speak(UR);
+    await tts.speak(UR);
+    expect(fetchMock).toHaveBeenCalledTimes(2); // 503 is retried
+    fetchMock.mockImplementation(async () => new Response("", { status: 501 }));
+    await tts.speak(UR);
+    await tts.speak(UR);
+    expect(fetchMock).toHaveBeenCalledTimes(3); // one 501, then skipped
+    expect(spoken).toHaveLength(4);
+
+    vi.stubGlobal("fetch", vi.fn(async () => ok()));
+    vi.resetModules();
+    const fresh = await import("./tts");
+    const revoke = vi.mocked(URL.revokeObjectURL);
+    for (let i = 0; i < 51; i++) {
+      const p = fresh.speak(`لائن ${i}`);
+      await vi.waitFor(() => expect(FakeAudio.all).toHaveLength(i + 1));
+      FakeAudio.all[i].onended?.();
+      await p;
+    }
+    expect(revoke).toHaveBeenCalledTimes(1);
   });
 });
