@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { deviceVoiceOnly } from "./device-voice";
 
 // Run with a server already up: E2E_BASE_URL=http://localhost:3150 PW_CHROMIUM_PATH=/usr/bin/chromium pnpm e2e signin-onboarding
 test.use({ baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000" });
 
 // A CTAP2 platform authenticator with user verification, standing in for the phone's fingerprint sensor.
 async function withFingerprint(page: Page) {
+  await deviceVoiceOnly(page.context());
   await page.addInitScript(() => localStorage.getItem("verbi.selfVoicing") ?? localStorage.setItem("verbi.selfVoicing", "off"));
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("WebAuthn.enable");

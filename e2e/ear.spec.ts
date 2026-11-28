@@ -2,6 +2,7 @@
 // plays there from the recorded clips, and stops when the phone is lowered. AT EAR is simulated with a wide touch
 // and an upright DeviceOrientation; the real-phone check is issue #36.
 import { type Page, expect, test } from "@playwright/test";
+import { deviceVoiceOnly } from "./device-voice";
 
 test.use({ viewport: { width: 390, height: 844 }, baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000" });
 
@@ -13,6 +14,7 @@ declare global {
 }
 
 test.beforeEach(async ({ context, request }) => {
+  await deviceVoiceOnly(context);
   await context.addInitScript(() => {
     window.__spoken = [];
     speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
