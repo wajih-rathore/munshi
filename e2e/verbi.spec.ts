@@ -2,6 +2,7 @@
 // passkeys (CDP virtual authenticator), utterances typed through ?dev=1. Speech is stubbed to record what Verbi says.
 // SHOTS=1 also writes screenshots to docs/screens/integration/.
 import { type BrowserContext, type Locator, type Page, expect, test } from "@playwright/test";
+import { deviceVoiceOnly } from "./device-voice";
 import { urDialogue } from "../src/lib/i18n/ur-dialogue";
 import { amountInWordsUr } from "../src/lib/money";
 
@@ -17,6 +18,7 @@ declare global {
 
 /** Records every utterance instead of speaking; each "ends" after 20 ms. */
 async function stubSpeech(context: BrowserContext) {
+  await deviceVoiceOnly(context);
   await context.addInitScript(() => {
     window.__spoken = [];
     speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
