@@ -59,7 +59,7 @@ describe("seeded account", () => {
 
   it("has the four team members, the shop and the new scam payee", async () => {
     const payees = await getBank().listPayees();
-    expect(payees.map((p) => p.nickname)).toEqual(["Ali Aan", "Sagar Mehmood", "Akif Jawad", "Wajih Rathore", "Madina General Store", "Bilal Ahmed"]);
+    expect(payees.map((p) => p.nickname)).toEqual(["Akif Jawad", "Wajih Rathore", "Ali Aan", "Sagar Mehmood", "Madina General Store", "Bilal Ahmed"]);
     expect(payees.find((p) => p.nickname === "Bilal Ahmed")).toMatchObject({ accountTitle: "BILAL AHMED", accountTail: "9032", isNew: true });
   });
 

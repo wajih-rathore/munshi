@@ -21,10 +21,10 @@ export const FACES: Record<string, string> = {
 };
 
 const PAYEES: Payee[] = [
-  { id: "ali-aan", nickname: "Ali Aan", accountTitle: "ALI AAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
-  { id: "sagar-mehmood", nickname: "Sagar Mehmood", accountTitle: "SAGAR MEHMOOD", bank: "Roshan Bank", accountTail: "7781", isNew: false },
   { id: "akif-jawad", nickname: "Akif Jawad", accountTitle: "AKIF JAWAD", bank: "Barkat Bank", accountTail: "3390", isNew: false },
   { id: "wajih-rathore", nickname: "Wajih Rathore", accountTitle: "WAJIH RATHORE", bank: "Sahulat Bank", accountTail: "6154", isNew: false },
+  { id: "ali-aan", nickname: "Ali Aan", accountTitle: "ALI AAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
+  { id: "sagar-mehmood", nickname: "Sagar Mehmood", accountTitle: "SAGAR MEHMOOD", bank: "Roshan Bank", accountTail: "7781", isNew: false },
   { id: "madina-store", nickname: "Madina General Store", accountTitle: "MADINA GENERAL STORE", bank: "Mobile wallet", accountTail: "1188", isNew: false },
   { id: "bilal-ahmed", nickname: "Bilal Ahmed", accountTitle: "BILAL AHMED", bank: "Mobile wallet", accountTail: "9032", isNew: true },
 ];
