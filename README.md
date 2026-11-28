@@ -1,6 +1,6 @@
 # Munshi
 
-<img src="docs/screenshots/bank-home-phone.png" width="230" align="right" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay: Akif, Wajih, Ali Aan, Sagar">
+<img src="docs/screenshots/bank-home-phone.png" width="230" align="right" hspace="28" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay: Akif, Wajih, Ali Aan, Sagar">
 
 **A banking companion for blind, low-vision and elderly people, and anyone who can't read a screen.** Talk to your bank in Urdu or English, point your camera at a bill, and approve with your fingerprint.
 
@@ -8,10 +8,14 @@
 
 Munshi lives inside a bank's app as a "Talk to your bank" button (shown here in a demo bank, Sahulat Bank). It is for blind and low-vision people, people who can't read, elderly customers, and the families who look after them.
 
-**At a glance**  
-**Just say it:** "Send five thousand to Ali Aan." Munshi reads it back before anything moves.<br>
-**Point and pay:** the camera reads paper bills, rupee notes and QR codes aloud.<br>
-**Protection built in:** your fingerprint approves every payment; a scam call mid-payment makes Munshi stop and ask, and family can block it.<br>
+### At a glance
+
+**Just say it:** "Send five thousand to Ali Aan." Munshi reads it back before anything moves.
+
+**Point and pay:** the camera reads paper bills, rupee notes and QR codes aloud.
+
+**Protection built in:** your fingerprint approves every payment; a scam call mid-payment makes Munshi stop and ask, and family can block it.
+
 **Private by design:** in Private mode, names and amounts go only into your earphones.
 
 <br clear="right">
