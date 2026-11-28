@@ -12,6 +12,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - 🧪 Choose Urdu when you start, or later in Settings: every Munshi screen shows Urdu script (the menu, balance, sending money, "count it like cash", the scam pause, Scam X-ray, bills, freeze and lock), and Munshi answers in Urdu with amounts in Urdu words, spoken aloud on any device (a server voice, with the device's own Urdu voice as backup). The Urdu wording still needs a native speaker's review.
 - ✅ Before any money moves, it reads back exactly what will happen: amount, name, and the last four digits of the account.
 - ✅ Every screen speaks itself. Touch anything to hear what it is, and hold to use it. Nothing needs typing.
+- 🧪 Munshi's English sounds like a person, not a robot, on every phone and laptop (a natural server voice, with the device voice as backup).
 - ✅ If speaking doesn't work, you build the amount by tapping rupee notes, the way you count cash.
 
 ## Point and pay
