@@ -39,7 +39,7 @@ pnpm install
 pnpm dev                 # http://localhost:3000 (/bank is the host bank app, /verbi is Munshi)
 ```
 
-No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored). See `.env.example`. To have Munshi speak Urdu on every device, set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID`; without them it uses the device's own Urdu voice. `TTS_DAILY_LIMIT` (default 300) caps provider calls per day; over it the device voice is used.
+No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored). See `.env.example`. To have Munshi speak Urdu on every device, set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID`; without them it uses the device's own Urdu voice. `TTS_DAILY_LIMIT` (default 300) caps provider calls per day; over it the device voice is used. English lines are spoken with a natural Microsoft Edge neural voice by default, with no key (`TTS_PROVIDER_EN=off` turns it off; see docs/10-working-on-munshi.md).
 
 The product is called Munshi. The code paths still say `verbi` (folders, the `/verbi` route, storage keys).
 
@@ -62,6 +62,7 @@ Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) 
 | Groq API: `qwen/qwen3.8-27b` | Reading bills and notes | Service, terms at https://groq.com/terms-of-use |
 | Groq API: `meta-llama/llama-prompt-guard-2-86m` | Prompt-injection checks | Service, terms at https://groq.com/terms-of-use |
 | [Uplift AI](https://upliftai.org) (Orator text to speech) | Speaking Urdu lines on devices that have no Urdu voice | Service, terms at https://upliftai.org |
+| [msedge-tts](https://www.npmjs.com/package/msedge-tts) (Microsoft Edge read-aloud neural voices) | Speaking English lines in a natural voice | MIT package; the Microsoft service behind it is unofficial and unsupported, so it may change or stop, and the device voice then takes over |
 | [Upstash Redis](https://upstash.com) (via the Vercel Marketplace) | State storage | Service, terms at https://upstash.com/trust/terms.pdf |
 | [Vercel](https://vercel.com) | Hosting | Service, terms at https://vercel.com/legal/terms |
 | [Next.js](https://nextjs.org) (`next`) | App framework | MIT |
@@ -97,6 +98,7 @@ Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) 
 
 - No audio or transcripts are stored.
 - Urdu lines Munshi speaks (including balances and names in Private mode) are sent to the text-to-speech provider (Uplift AI) as text, and the generated audio is cached on the server. No audio of the user's voice is involved.
+- English lines Munshi speaks (including names and amounts) are sent as text to Microsoft's Edge read-aloud service, and the generated audio is cached on the server for 30 days.
 - The bank receives structured payment fields only.
 - In Private mode, names and amounts are never shown on Munshi screens.
 - The guardian-decision and demo-reset routes are unauthenticated because this is a demo.

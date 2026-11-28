@@ -49,6 +49,9 @@ afterEach(() => {
 });
 
 const ok = () => new Response(new Uint8Array([1]));
+// Urdu goes through `urdu`, English lines get 503 and fall back to the device voice.
+const byLang = (urdu: () => Promise<Response>) => async (_url: string, init: RequestInit) =>
+  JSON.parse(init.body as string).lang === "ur" ? urdu() : new Response("", { status: 503 });
 
 describe("speak with server Urdu audio", () => {
   it("falls back to the device voice when the server fails", async () => {
@@ -76,7 +79,7 @@ describe("speak with server Urdu audio", () => {
   });
 
   it("interrupt cancels the playing and queued lines", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ok()));
+    vi.stubGlobal("fetch", vi.fn(byLang(async () => ok())));
     const first = speak(UR);
     const queued = speak(UR2);
     await vi.waitFor(() => expect(FakeAudio.all).toHaveLength(1));
@@ -109,7 +112,7 @@ describe("speak with server Urdu audio", () => {
   });
 
   it("an interrupting line does not wait for a stuck fetch", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})));
+    vi.stubGlobal("fetch", vi.fn(byLang(() => new Promise<Response>(() => {}))));
     void speak(UR);
     await speak("hello", { interrupt: true });
     expect(spoken).toEqual(["hello"]);
@@ -153,5 +156,32 @@ describe("speak with server Urdu audio", () => {
       await p;
     }
     expect(revoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("speaks English from the server too, and remembers 501 per language", async () => {
+    vi.resetModules();
+    const tts = await import("./tts");
+    const fetchMock = vi.fn(async () => new Response("", { status: 501 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await tts.speak("Hello");
+    await tts.speak("Hello");
+    expect(fetchMock).toHaveBeenCalledTimes(1); // English 501 remembered
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).lang).toBe("en");
+    await tts.speak(UR); // Urdu is still tried
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(spoken).toEqual(["Hello", "Hello", UR]);
+    fetchMock.mockImplementation(async () => ok());
+    const p = tts.speak("Thanks"); // other English text is skipped too
+    await p;
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("plays server audio for English", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ok()));
+    const p = speak("Your balance is five thousand rupees");
+    await vi.waitFor(() => expect(FakeAudio.all).toHaveLength(1));
+    FakeAudio.all[0].onended?.();
+    await p;
+    expect(spoken).toEqual([]);
   });
 });

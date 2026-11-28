@@ -41,7 +41,7 @@ let lastWord = -Infinity;
 /** performance.now() of the last word boundary or audio tick spoken (drives the Line while speaking; some voices send none). */
 export const lastWordAt = () => lastWord;
 
-// Urdu lines come from the server (POST /api/tts) because many devices have no Urdu voice. Any failure falls back to the
+// Lines come from the server (POST /api/tts): many devices have no Urdu voice and the device English voice is robotic. Any failure falls back to the
 // device voice. One queue serves both paths so lines keep their order; `generation` invalidates everything queued by cancel.
 let generation = 0;
 let tail: Promise<void> = Promise.resolve();
@@ -49,23 +49,23 @@ let current: { audio: HTMLAudioElement; stop: () => void } | null = null;
 const urlCache = new Map<string, string>(); // text -> object URL, so repeats in a session do not refetch
 const URL_CACHE_MAX = 50;
 let queued = 0; // lines queued or playing in this generation
-let noServer = false; // the server said 501 (no provider): skip /api/tts for the rest of the session
+const noServer = new Set<SpeechLanguage>(); // languages the server answered 501 for (no provider): skip /api/tts for them this session
 
 /** True when no line is queued, fetching or playing. The session waits on this (and the synth) before "spoken". */
 export const speechIdle = () => queued === 0;
 
-async function serverAudioUrl(text: string): Promise<string | null> {
+async function serverAudioUrl(text: string, lang: SpeechLanguage): Promise<string | null> {
   const cached = urlCache.get(text);
   if (cached) return cached;
-  if (noServer) return null;
+  if (noServer.has(lang)) return null;
   try {
     const res = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang: "ur" }),
+      body: JSON.stringify({ text, lang }),
       signal: AbortSignal.timeout(5000),
     });
-    if (res.status === 501) noServer = true; // 502/503/429 are not remembered: they may pass
+    if (res.status === 501) noServer.add(lang); // 502/503/429 are not remembered: they may pass
     if (!res.ok) return null;
     const url = URL.createObjectURL(await res.blob());
     if (urlCache.size >= URL_CACHE_MAX) {
@@ -125,16 +125,17 @@ function speakOnDevice(text: string): Promise<void> {
  * Resolves when this utterance ends (or immediately when speech is unavailable). Never rejects.
  */
 export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise<void> {
-  const urdu = speechLanguage(text) === "ur" && typeof Audio !== "undefined";
-  if (!text || (!urdu && !synth())) return Promise.resolve();
+  const lang = speechLanguage(text);
+  const server = typeof Audio !== "undefined" && !noServer.has(lang);
+  if (!text || (!server && !synth())) return Promise.resolve();
   if (opts.interrupt) cancelSpeech();
   const mine = generation;
   queued++;
   const run = tail.then(async () => {
     try {
       if (mine !== generation) return;
-      if (urdu) {
-        const url = await serverAudioUrl(text);
+      if (server) {
+        const url = await serverAudioUrl(text, lang);
         if (mine !== generation) return;
         if (url && (await playUrl(url))) return;
         if (mine !== generation) return;

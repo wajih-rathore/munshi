@@ -38,7 +38,7 @@ describe("POST /api/tts", () => {
   it("rejects bad input with 400", async () => {
     expect((await call({ text: "x".repeat(301), lang: "ur" })).status).toBe(400);
     expect((await call({ text: "", lang: "ur" })).status).toBe(400);
-    expect((await call({ text: "hello", lang: "en" })).status).toBe(400);
+    expect((await call({ text: "hello", lang: "fr" })).status).toBe(400);
   });
 
   it("answers 501 with no provider", async () => {
