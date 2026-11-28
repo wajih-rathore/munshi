@@ -32,18 +32,81 @@ let rate = 0.95;
 
 export function setRate(next: number) {
   rate = clampRate(next);
+  if (current) current.audio.playbackRate = rate;
 }
 
 const synth = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 
-/**
- * Speak `text`. Utterances queue in order; `interrupt` cancels whatever is speaking or queued first.
- * Resolves when this utterance ends (or immediately when speech is unavailable). Never rejects.
- */
-export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise<void> {
+let lastWord = -Infinity;
+/** performance.now() of the last word boundary or audio tick spoken (drives the Line while speaking; some voices send none). */
+export const lastWordAt = () => lastWord;
+
+// Urdu lines come from the server (POST /api/tts) because many devices have no Urdu voice. Any failure falls back to the
+// device voice. One queue serves both paths so lines keep their order; `generation` invalidates everything queued by cancel.
+let generation = 0;
+let tail: Promise<void> = Promise.resolve();
+let current: { audio: HTMLAudioElement; stop: () => void } | null = null;
+const urlCache = new Map<string, string>(); // text -> object URL, so repeats in a session do not refetch
+const URL_CACHE_MAX = 50;
+let queued = 0; // lines queued or playing in this generation
+let noServer = false; // the server said 501 (no provider): skip /api/tts for the rest of the session
+
+/** True when no line is queued, fetching or playing. The session waits on this (and the synth) before "spoken". */
+export const speechIdle = () => queued === 0;
+
+async function serverAudioUrl(text: string): Promise<string | null> {
+  const cached = urlCache.get(text);
+  if (cached) return cached;
+  if (noServer) return null;
+  try {
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang: "ur" }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.status === 501) noServer = true; // 502/503/429 are not remembered: they may pass
+    if (!res.ok) return null;
+    const url = URL.createObjectURL(await res.blob());
+    if (urlCache.size >= URL_CACHE_MAX) {
+      const [oldText, oldUrl] = urlCache.entries().next().value!;
+      urlCache.delete(oldText);
+      URL.revokeObjectURL(oldUrl);
+    }
+    urlCache.set(text, url);
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+/** Plays the server audio; resolves true when it played to the end or was cancelled, false when it could not play. */
+function playUrl(url: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const audio = new Audio(url);
+    let safety: ReturnType<typeof setTimeout> | undefined;
+    const done = (ok: boolean) => {
+      clearTimeout(safety);
+      if (current?.audio === audio) current = null;
+      resolve(ok);
+    };
+    current = { audio, stop: () => (audio.pause(), done(true)) };
+    audio.playbackRate = rate;
+    audio.ontimeupdate = () => void (lastWord = performance.now());
+    audio.onended = () => done(true);
+    audio.onerror = () => done(false);
+    audio.onpause = () => done(true);
+    // A lost `onended` must not block the queue: give up a little after the audio should have finished.
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration)) safety = setTimeout(() => done(true), (audio.duration * 1000) / rate + 2000);
+    };
+    audio.play().catch(() => done(false)); // autoplay block or decode failure
+  });
+}
+
+function speakOnDevice(text: string): Promise<void> {
   const s = synth();
-  if (!s || !text) return Promise.resolve();
-  if (opts.interrupt) s.cancel();
+  if (!s) return Promise.resolve();
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
     const language = speechLanguage(text);
@@ -57,11 +120,39 @@ export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise
   });
 }
 
-let lastWord = -Infinity;
-/** performance.now() of the last word boundary spoken (drives the Line while speaking; some voices send none). */
-export const lastWordAt = () => lastWord;
+/**
+ * Speak `text`. Utterances queue in order; `interrupt` cancels whatever is speaking or queued first.
+ * Resolves when this utterance ends (or immediately when speech is unavailable). Never rejects.
+ */
+export function speak(text: string, opts: { interrupt?: boolean } = {}): Promise<void> {
+  const urdu = speechLanguage(text) === "ur" && typeof Audio !== "undefined";
+  if (!text || (!urdu && !synth())) return Promise.resolve();
+  if (opts.interrupt) cancelSpeech();
+  const mine = generation;
+  queued++;
+  const run = tail.then(async () => {
+    try {
+      if (mine !== generation) return;
+      if (urdu) {
+        const url = await serverAudioUrl(text);
+        if (mine !== generation) return;
+        if (url && (await playUrl(url))) return;
+        if (mine !== generation) return;
+      }
+      await speakOnDevice(text);
+    } finally {
+      if (mine === generation) queued--; // cancelSpeech already zeroed the count for older generations
+    }
+  });
+  tail = run.catch(() => undefined);
+  return tail;
+}
 
 export function cancelSpeech() {
+  generation++;
+  queued = 0;
+  tail = Promise.resolve(); // an interrupting line must not wait for an in-flight fetch
+  current?.stop();
   synth()?.cancel();
 }
 

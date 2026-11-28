@@ -1,5 +1,5 @@
 // Storage seam. A small Redis-shaped key-value API so MemoryStore (dev/tests) and UpstashStore (Vercel, before the demo)
-// are drop-in swaps. Each module owns its key prefix: "bank:", "passkey:", "pay:", "guard:", "events:".
+// are drop-in swaps. Each module owns its key prefix: "bank:", "passkey:", "pay:", "guard:", "events:", "tts:".
 import { MemoryStore } from "./memory";
 import { UpstashStore } from "./upstash";
 
