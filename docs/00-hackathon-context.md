@@ -68,4 +68,4 @@ Stated by the user during the session.
 - **Language:** English first. **Urdu is an add-on later. Punjabi is skipped.**
 - **Microphone, earphones and vibration** behaviour depends on the environment and is not a concern for now. The focus is whether the app can achieve what it promises.
 - Plenty of open-source components exist, so **reuse them instead of writing from scratch**.
-- **Registered track:** asked twice, still unknown. Track 5 or Track 3 likely.
+- **Registered track:** Track 3, FinTech & Financial Inclusion.
