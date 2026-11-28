@@ -8,8 +8,8 @@ import { VerbiShell } from "@/verbi/screens/VerbiShell";
 import type { AudioRoute, OnboardingView, Person, VerbiAction } from "@/verbi/screens/view";
 import { advance, hearingPrefs, START } from "./flow";
 
-// Hamza is the demo guardian (docs/07 seed data); the real pairing flow replaces the fixed code.
-const HAMZA: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
+// Wajih is the demo guardian (docs/07 seed data); the real pairing flow replaces the fixed code.
+const WAJIH: Person = { name: "Wajih", photo: DEMO_FACES.wajih };
 const CODE_SHOWN_MS = 10_000; // long enough to hear the spoken code once
 
 /**
@@ -50,7 +50,7 @@ export function VerbiOnboarding({ onDone }: { onDone: () => void }) {
   return (
     <VerbiShell
       view={view}
-      ctx={{ privacy: "private", audio, guardian: view.step === "guardian" && view.pairing === "paired" ? HAMZA : null, frozen: false }}
+      ctx={{ privacy: "private", audio, guardian: view.step === "guardian" && view.pairing === "paired" ? WAJIH : null, frozen: false }}
       onAction={(a) => {
         if (a.type === "hold_complete") void hold();
         else {

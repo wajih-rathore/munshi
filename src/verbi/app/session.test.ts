@@ -53,7 +53,7 @@ describe("session: one owner of speech", () => {
 
   it("opens the mic after a question has been spoken (Verbi speaking itself)", async () => {
     const { session, posted } = setup();
-    session.inject({ type: "heard", text: "send five thousand to Ali" });
+    session.inject({ type: "heard", text: "send five thousand to Zainab" });
     await vi.waitFor(() => expect(session.dialogue.getState().flow.kind).toBe("ask_payee"));
     // No recogniser in node: the mic request fails at once, but the listen-start sound proves it was opened.
     await vi.waitFor(() => expect(posted.mock.calls.some(([type, p]) => type === "earcon" && (p as { name: string }).name === "listenStart")).toBe(true));
@@ -63,7 +63,7 @@ describe("session: one owner of speech", () => {
     vi.stubGlobal("localStorage", { getItem: () => "off" });
     try {
       const { session } = setup();
-      session.inject({ type: "heard", text: "send five thousand to Ali" });
+      session.inject({ type: "heard", text: "send five thousand to Zainab" });
       await vi.waitFor(() => expect(session.dialogue.getState().flow.kind).toBe("ask_payee"));
       await vi.waitFor(() => expect(session.dialogue.getState().phase).toBe("idle"));
     } finally {

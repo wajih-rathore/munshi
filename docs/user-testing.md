@@ -11,7 +11,7 @@ Automated tests cover the logic. These checks need a person and a real Android p
 - Media volume up.
 - **Mono audio off:** Settings → Accessibility → Audio.
 
-**Laptop = Hamza (the guardian) and the presenter view.** Open these tabs in Chrome:
+**Laptop = Wajih (the guardian) and the presenter view.** Open these tabs in Chrome:
 1. **Console:** https://askmunshi.vercel.app/console. It's the projector view for the pitch, not part of the app:
    - "What a bystander sees": Ammi's screen, which only ever shows the screen's name.
    - "What she hears": captions of what Munshi says into her earphones (demo only).
@@ -49,8 +49,8 @@ Automated tests cover the logic. These checks need a person and a real Android p
    - Pass: you hear "eighty four thousand three hundred fifty rupees".
 4. Say **"send five thousand to Ali Aan"**. Listen to the read-back, hold the thumbprint, then your fingerprint.
    - Pass: you hear "Done", and the bank home shows **Rs 79,350**.
-5. Say **"send 5000 to Ali"**.
-   - Pass: it asks **"Ali Aan or Ali Raza?"** Answer it, then say "cancel".
+5. Say **"send money to Ali"**.
+   - Pass: it asks **"How much should I send?"** Answer it, then say "cancel".
 6. Say **"what did I spend yesterday"**.
    - Pass: it reads a recent payment.
 7. Repeat steps 3–4 in a **noisy room** and in a **quiet room**.
@@ -67,12 +67,12 @@ Automated tests cover the logic. These checks need a person and a real Android p
    - Pass: a notification appears with **no amount and no name**.
    - Click it. Pass: the guardian alert opens.
 5. Click **Block transfer**.
-   - Pass: the phone says Hamza stopped it, and the balance is unchanged.
+   - Pass: the phone says Wajih stopped it, and the balance is unchanged.
 6. Repeat steps 3–4, but this time **press and hold "Hold to allow"** on the laptop.
    - Pass: the phone asks for the thumbprint and your fingerprint, then pays.
 7. Check the console.
    - Pass: it shows **"Audio received: none"** and **"Transcript received: none"**.
-8. **Optional (needs a second Android phone as Hamza):** open /guardian there, turn on alerts, **lock that phone**, and repeat step 3.
+8. **Optional (needs a second Android phone as Wajih):** open /guardian there, turn on alerts, **lock that phone**, and repeat step 3.
    - Pass: its notification arrives within about 30 seconds. Note the delay.
 
 ## T3. Camera: bill and QR codes (5 min) → [#33](https://github.com/wajih-rathore/munshi/issues/33), [#31](https://github.com/wajih-rathore/munshi/issues/31)

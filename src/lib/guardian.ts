@@ -16,8 +16,8 @@ export const GuardianSchema = z.object({
 });
 export type Guardian = z.infer<typeof GuardianSchema>;
 
-/** The demo guardian, until someone sets another in the bank app (a demo reset puts Hamza back). */
-export const DEFAULT_GUARDIAN: Guardian = { name: "Hamza", face: "f2", phone: null };
+/** The demo guardian, until someone sets another in the bank app (a demo reset puts Wajih back). */
+export const DEFAULT_GUARDIAN: Guardian = { name: "Wajih", face: "f2", phone: null };
 
 /** What the bank app sends: the phone may be typed with spaces or dashes, or left empty. */
 export const GuardianInputSchema = GuardianSchema.extend({

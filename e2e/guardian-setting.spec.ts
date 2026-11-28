@@ -4,9 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 test.use({ viewport: { width: 390, height: 844 }, baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000" });
 
 // The demo account is shared with the specs running in parallel (never reset it here), so the saved guardian is put
-// back to Hamza at once and the Munshi and guardian-page checks read a stubbed GET instead of the shared server state.
-const HAMZA = { name: "Hamza", face: "f2", phone: "" };
-const restore = (page: Page) => page.request.post("/api/account/guardian", { data: HAMZA });
+// back to Wajih at once and the Munshi and guardian-page checks read a stubbed GET instead of the shared server state.
+const WAJIH = { name: "Wajih", face: "f2", phone: "" };
+const restore = (page: Page) => page.request.post("/api/account/guardian", { data: WAJIH });
 
 test("a family member sets the guardian in the bank app; Munshi and the guardian page use it", async ({ page }) => {
   await page.addInitScript(() => {

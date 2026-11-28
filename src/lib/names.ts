@@ -1,11 +1,11 @@
-// Payee fuzzy/phonetic matching ("ali" -> Ali Aan, Ali Raza). Returns ranked candidates and a confidence;
+// Payee fuzzy/phonetic matching ("ali" -> Ali Aan, "sagar ko" -> Sagar Mehmood). Returns ranked candidates and a confidence;
 // callers ask a question when it is ambiguous, never guess. Pure and isomorphic; unit-tested.
 import type { Payee } from "@/lib/contracts";
 
 export type PayeeCandidate = {
   payee: Payee;
   score: number; // 0..1
-  /** The bank's account title does not look like the name that was said (e.g. "Bilal" -> MUHAMMAD BILAL TRADERS):
+  /** The bank's account title does not look like the name that was said (e.g. "Zahid" -> MUHAMMAD ZAHID TRADERS):
    *  read the title aloud and warn before paying. */
   titleMismatch: boolean;
 };
@@ -48,7 +48,7 @@ function urduLetter(c: string, afterConsonant: boolean, end: boolean): [string, 
   return c in UR_CONSONANTS ? [UR_CONSONANTS[c], false] : undefined;
 }
 
-/** Urdu drops short vowels, so an "a" goes between two consonants ("بلال" -> "balal"); the phonetic key ignores vowels. */
+/** Urdu drops short vowels, so an "a" goes between two consonants ("ساگر" -> "sagar"); the phonetic key ignores vowels. */
 function urduToLatin(text: string): string {
   return text.normalize("NFC").replace(/[\u0600-\u06ff]+/g, (word) => {
     const letters = [...word.replace(/[\u064b-\u065f\u0670]/g, "")]; // optional vowel marks
@@ -131,7 +131,7 @@ function scoreTokens(spoken: string[], target: string[]): number {
       const sim = tokenSimilarity(s, t);
       if (sim > best) [best, bestAt] = [sim, i];
     });
-    if (bestAt < 0) return 0; // a spoken word that names nobody here: "Ali Aan" is not "Ali Raza"
+    if (bestAt < 0) return 0; // a spoken word that names nobody here: "Ali Aan" is not "Ali Qureshi"
     sum += best;
     used.add(bestAt);
   }

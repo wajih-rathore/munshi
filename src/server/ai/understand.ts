@@ -1,5 +1,5 @@
 // POST /api/intent core: provider parse -> zod -> deterministic resolution (names.ts, money.ts) -> spoken reply or a question.
-// Ambiguity produces a question ("Did you mean Ali Aan or Ali Raza?"), never a guess.
+// Ambiguity produces a question ("Did you mean Ali Aan or Ali Qureshi?"), never a guess.
 import type { Intent, Txn } from "@/lib/contracts";
 import { en } from "@/lib/i18n/en-server";
 import type { Lang } from "@/lib/i18n/lang";
@@ -77,7 +77,7 @@ async function sendMoney(t: typeof en, intent: SendMoney, offered: string[], ans
   if (!said) return { intent, clarify: t.intent.whoTo };
   const payees = await getBank().listPayees();
   const offeredPayees = payees.filter((p) => offered.includes(p.nickname));
-  // Answering "Bilal or Bilal Ahmed?" with exactly "Bilal" must pick Bilal, even though the names stay close.
+  // Answering "Kamran or Kamran Shah?" with exactly "Kamran" must pick Kamran, even though the names stay close.
   const exact = offeredPayees.find((p) => p.nickname.toLowerCase() === said.toLowerCase());
   const found = exact ? { payee: exact } : resolveName(said, answered && offeredPayees.length ? offeredPayees : payees);
   if ("candidates" in found) {

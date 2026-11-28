@@ -58,8 +58,8 @@ async function fromPasskey(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByText("Say a number").click();
   await expect(page.getByText("472 915")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /hamza/i })).toBeVisible({ timeout: 15_000 }); // the demo code pairs by itself
-  await expect(page.getByRole("img", { name: /hamza/i }).or(page.getByText("Hamza").first())).toBeVisible();
+  await expect(page.getByRole("heading", { name: /wajih/i })).toBeVisible({ timeout: 15_000 }); // the demo code pairs by itself
+  await expect(page.getByRole("img", { name: /wajih/i }).or(page.getByText("Wajih").first())).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Play the sounds" }).click();
   await page.getByRole("button", { name: "Finish" }).click({ timeout: 20_000 });

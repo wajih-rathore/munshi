@@ -13,7 +13,7 @@ Installed PWA on **Android Chrome**, portrait phone (390×844 baseline), plus a 
 ## Users
 
 - **Primary: people for whom text is a barrier.** Blind and low-vision people (4.3M in Pakistan), people who can't read (37% of people aged 10+, 56% of rural women) and elderly parents (13.5M aged 60+). They bring cash habits, digits, colours, voices, faces and the thumbprint. Many have never used a banking app and hand their PIN to a stranger today.
-- **Guardian:** a son or daughter ("Hamza") who watches over big transfers from their own phone and decides Block / Call / Allow.
+- **Guardian:** a son or daughter ("Wajih") who watches over big transfers from their own phone and decides Block / Call / Allow.
 - **Audience at the demo:** hackathon judges watching a projector; a judge plays the guardian on a second phone.
 
 ## Product Purpose
@@ -65,7 +65,7 @@ Voice expresses intent and never authorises. Money moves only after a **hold on 
 
 ## Evidence on Hand
 
-- Seed data specified in `docs/07-architecture.md` (implementation pending in `src/server/bank/seed.ts`): Nasreen "Ammi" Akhtar, Rs 84,350; guardian Hamza; payees Ali Aan, Ali Raza, Bilal / MUHAMMAD BILAL TRADERS, grocery, LESCO; scam payee Bilal Ahmed.
+- Seed data specified in `docs/07-architecture.md` (implementation pending in `src/server/bank/seed.ts`): Nasreen "Ammi" Akhtar, Rs 84,350; guardian Wajih; payees Ali Aan, Sagar Mehmood, Akif Jawad, Wajih Rathore, grocery, LESCO; scam payee Bilal Ahmed.
 - Synthetic LESCO bills (`~/scratch/verbi-spikes/camera-ocr/out/bills/`, to be copied to `public/demo/`).
 - Demo faces: CC0 cartoon avatars of the fictional payees in `public/demo/faces/` (see its README); test Raast/merchant QR codes in `public/demo/qr/`. Never use photos of real people.
 

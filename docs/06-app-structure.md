@@ -65,7 +65,7 @@ Priority:
 ## How the screens connect (demo path)
 1. **Bill:** A1 Bank home → (Munshi button) → B2 Home → "pay my electricity bill" → B4 Camera (bill) → B3 Confirm → success receipt. D1 mirrors it the whole time.
 2. **Note and QR:** B2 → "what note is this?" → B4 (note). Then "scan to pay" → B4 (QR) → B3.
-3. **Scam:** B2 → "send fifty thousand to Bilal" → B5 Guard pause → **C1 Alert on phone 2** → guardian taps Block → B5 says "Blocked. Your guardian stopped this."
+3. **Scam:** B2 → "send fifty thousand to Bilal Ahmed" → B5 Guard pause → **C1 Alert on phone 2** → guardian taps Block → B5 says "Blocked. Your guardian stopped this."
 4. **Attacks:** D3 buttons → results on D3 and D2. The voice attack stops at B3 because there's no hold and no passkey.
 
 ## Count

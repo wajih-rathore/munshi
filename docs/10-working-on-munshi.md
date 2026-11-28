@@ -32,7 +32,7 @@ pnpm lint && pnpm typecheck && pnpm test   # what CI runs; all three must pass
 ## Test hooks
 - `/verbi?dev=1` shows a bar to type what you would say, plus an "On a call" box. Set `localStorage["verbi.onboarded"]="1"` to skip onboarding.
 - `/dev/screens` (every Munshi screen state), `/dev/ui`, `/dev/onboarding`, `/dev/camera/screen?mode=bill|note|qr`.
-- `POST /api/demo/reset` reseeds the demo bank. Seed: Nasreen (Ammi), Rs 84,350; payees Ali Aan, Ali Raza, Bilal (title MUHAMMAD BILAL TRADERS); new payee Bilal Ahmed; guardian Hamza.
+- `POST /api/demo/reset` reseeds the demo bank. Seed: Nasreen (Ammi), Rs 84,350; payees Ali Aan, Sagar Mehmood, Akif Jawad, Wajih Rathore (the four team members) and Madina General Store; new payee Bilal Ahmed (the scam); guardian Wajih.
 - E2E (Playwright, system Chromium, CDP virtual authenticator for passkeys):
   ```bash
   pnpm build && pnpm start -p 3000 &      # or let playwright.config.ts start it

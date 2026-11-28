@@ -14,6 +14,8 @@ import * as stt from "@/app/api/stt/route";
 import * as vision from "@/app/api/vision/route";
 import { urServer } from "@/lib/i18n/ur-server";
 import { amountInWordsUr } from "@/lib/money";
+import type { Payee } from "@/lib/contracts";
+import { BANK_KEYS, PAYEES } from "@/server/bank/seed";
 import { SCAM_PHRASES_KEY } from "@/server/payments";
 import { getStore } from "@/server/store/store";
 import { call, get, post } from "@/server/testing/http";
@@ -30,6 +32,11 @@ beforeEach(async () => {
   expect((await call(reset.POST())).body).toEqual({ ok: true });
 });
 
+// The team in the seed has one of each first name, so the "which one?" rules run against made-up look-alikes added per test.
+const made = (id: string, nickname: string, isNew = false): Payee =>
+  ({ id, nickname, accountTitle: nickname.toUpperCase(), bank: "Sahulat Bank", accountTail: "2468", isNew });
+const withPayees = (...extra: Payee[]) => getStore().set(BANK_KEYS.payees, [...PAYEES, ...extra]);
+
 const say = (text: string, context?: object) => call(intent.POST(post("/api/intent", { text, context })));
 
 describe("POST /api/intent", () => {
@@ -40,24 +47,31 @@ describe("POST /api/intent", () => {
   it("answers in Urdu when asked to, with Urdu amount words", async () => {
     const ur = (text: string) => call(intent.POST(post("/api/intent", { text, lang: "ur" })));
     expect((await ur("what's my balance")).body).toEqual({ intent: { type: "balance" }, say: urServer.intent.balance(amountInWordsUr(84350)) });
-    expect((await ur("send 5000 to ali")).body).toMatchObject({ clarify: urServer.payment.which(["Ali Aan", "Ali Raza"]) });
+    await withPayees(made("ali-qureshi", "Ali Qureshi"));
+    expect((await ur("send 5000 to ali")).body).toMatchObject({ clarify: urServer.payment.which(["Ali Aan", "Ali Qureshi"]) });
   });
 
   it("asks instead of guessing between similar names, then resolves the answer", async () => {
+    await withPayees(made("ali-qureshi", "Ali Qureshi"));
     const first = (await say("send 5000 to ali")).body;
     expect(first).toEqual({
       intent: { type: "send_money", payee: "Ali", amount: 5000 },
-      clarify: "Did you mean Ali Aan or Ali Raza?",
-      candidates: ["Ali Aan", "Ali Raza"],
+      clarify: "Did you mean Ali Aan or Ali Qureshi?",
+      candidates: ["Ali Aan", "Ali Qureshi"],
     });
-    const second = (await say("Ali Raza", { pending: first.intent, candidates: first.candidates })).body;
-    expect(second).toEqual({ intent: { type: "send_money", payee: "Ali Raza", amount: 5000 }, payeeId: "ali-raza" });
+    const second = (await say("Ali Qureshi", { pending: first.intent, candidates: first.candidates })).body;
+    expect(second).toEqual({ intent: { type: "send_money", payee: "Ali Qureshi", amount: 5000 }, payeeId: "ali-qureshi" });
   });
 
-  it("an exact answer picks among close names (Bilal vs Bilal Ahmed)", async () => {
-    const first = (await say("send 3000 to bilal")).body;
-    expect(first.candidates).toEqual(["Bilal", "Bilal Ahmed"]);
-    expect((await say("Bilal", { pending: first.intent, candidates: first.candidates })).body.payeeId).toBe("bilal");
+  it("a team member's first name is one match, so no question", async () => {
+    expect((await say("sagar ko 5000 bhejo")).body).toEqual({ intent: { type: "send_money", payee: "Sagar Mehmood", amount: 5000 }, payeeId: "sagar-mehmood" });
+  });
+
+  it("an exact answer picks among close names (Zahid vs Zahid Shah)", async () => {
+    await withPayees(made("zahid", "Zahid"), made("zahid-shah", "Zahid Shah", true));
+    const first = (await say("send 3000 to zahid")).body;
+    expect(first.candidates).toEqual(["Zahid", "Zahid Shah"]);
+    expect((await say("Zahid", { pending: first.intent, candidates: first.candidates })).body.payeeId).toBe("zahid");
   });
 
   it("asks for a missing amount, then takes the answer", async () => {
@@ -102,9 +116,10 @@ describe("POST /api/intent", () => {
 describe("POST /api/payments/prepare (refusals)", () => {
   const prep = (body: object) => call(prepare.POST(post("/api/payments/prepare", body)));
   it("answers a question for an ambiguous name and a plain error for an unknown one", async () => {
+    await withPayees(made("ali-qureshi", "Ali Qureshi"));
     expect(await prep({ kind: "transfer", payeeId: "ali", amount: 500 })).toMatchObject({
       status: 409,
-      body: { clarify: "Did you mean Ali Aan or Ali Raza?", candidates: ["Ali Aan", "Ali Raza"] },
+      body: { clarify: "Did you mean Ali Aan or Ali Qureshi?", candidates: ["Ali Aan", "Ali Qureshi"] },
     });
     expect(await prep({ kind: "transfer", payeeId: "Ali Aan", amount: 500 })).toMatchObject({ status: 200, body: { paymentIntent: { payeeId: "ali-aan" } } });
     expect(await prep({ kind: "transfer", payeeId: "Zainab", amount: 500 })).toMatchObject({ status: 404 });
@@ -181,7 +196,7 @@ describe("events and bank reads", () => {
   });
 
   it("serves payees and filtered transactions", async () => {
-    expect((await call(payees.GET())).body).toHaveLength(5);
+    expect((await call(payees.GET())).body).toHaveLength(6);
     expect((await call(transactions.GET(get("/api/bank/transactions?count=2")))).body).toHaveLength(2);
     expect((await call(transactions.GET(get("/api/bank/transactions?count=0")))).status).toBe(400);
   });

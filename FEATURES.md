@@ -6,7 +6,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 
 ## Just say it
 - ✅ Hold anywhere on the screen and speak in plain words: "What's my balance?", "What did I spend yesterday?", "Send five thousand to Ali Aan."
-- ✅ It asks instead of guessing: "Did you mean Ali Aan or Ali Raza?", "How much should I send?"
+- ✅ It asks instead of guessing: "How much should I send?"
 - 🧪 After it asks one of those questions, it starts listening by itself once it has finished speaking, so you just answer (not with TalkBack on) ([#86](https://github.com/wajih-rathore/munshi/issues/86))
 - 🧪 Speak Urdu or Roman Urdu: "mera balance kitna hai", "Ali Aan ko paanch hazaar bhej do", "ruk jao". Names said in Urdu ("علی آن") find the right person.
 - 🧪 Choose Urdu when you start, or later in Settings: every Munshi screen shows Urdu script (the menu, balance, sending money, "count it like cash", the scam pause, Scam X-ray, bills, freeze and lock), and Munshi answers in Urdu with amounts in Urdu words, spoken aloud on any device (a server voice, with the device's own Urdu voice as backup). The Urdu wording still needs a native speaker's review.
@@ -28,7 +28,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - ✅ Scam pause: a large payment to someone new while you're on a phone call makes Munshi stop and ask, "Is someone on the phone asking you to do this?"
 - ✅ Family Guard: risky transfers wait for a trusted family member to approve on their own phone. They can block it with one tap, and nothing is ever approved automatically.
 - 🧪 Family Guard alerts arrive as a phone notification, even when the family member's Family Guard page is in the background. It never shows the amount or who the money is for, and tapping it opens the alert ([#46](https://github.com/wajih-rathore/munshi/issues/46)).
-- ✅ Family Guard: set who your guardian is from the bank app. A sighted family member picks the guardian's name and face and the phone number the guardian page calls, in the bank app's Family Guard card. Munshi shows that guardian, and no typing is ever needed in Munshi. The demo guardian stays Hamza until someone changes it.
+- ✅ Family Guard: set who your guardian is from the bank app. A sighted family member picks the guardian's name and face and the phone number the guardian page calls, in the bank app's Family Guard card. Munshi shows that guardian, and no typing is ever needed in Munshi. The demo guardian stays Wajih until someone changes it.
 - ✅ Scam X-ray: read out a suspicious message ("your account is blocked, share your OTP") and Munshi tells you it's a scam and why.
 - ✅ Booby-trapped notes don't work: payment notes that try to give orders are read out as quotes and never obeyed.
 - ✅ Freeze your account by voice. Unfreezing needs your fingerprint.
@@ -52,7 +52,7 @@ Automated tests cover the logic, but these can only be judged by a person, on a 
 
 | What to try | What counts as a pass | Issue |
 |---|---|---|
-| The whole demo on two phones: fingerprint sign-in, speaking to it, paying Ali Aan, "Ali Aan or Ali Raza?", the scam pause with the guardian blocking and allowing, a printed bill, both printed QR codes, Scam X-ray, freeze and unfreeze | Every step works without help; the balance changes only after the fingerprint | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
+| The whole demo on two phones: fingerprint sign-in, speaking to it, paying Ali Aan, the scam pause with the guardian blocking and allowing, a printed bill, both printed QR codes, Scam X-ray, freeze and unfreeze | Every step works without help; the balance changes only after the fingerprint | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
 | Speaking to it in a noisy room and a quiet one | It hears you right, or asks again instead of guessing | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
 | Family Guard notification with the guardian page in the background or the screen locked | The notification arrives, shows no amount or name, and tapping it opens the alert | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
 | Installing it to the home screen | It opens full screen with the Munshi icon | [#33](https://github.com/wajih-rathore/munshi/issues/33) |

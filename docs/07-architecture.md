@@ -83,7 +83,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
    - It is single-use, expires in 60 s, and requires user verification.
 2. **AI output is never trusted.**
    - The LLM must return a tool call or JSON. It is validated with zod, then a deterministic resolver handles payee matching and amount normalisation.
-   - Ambiguity produces a question ("Ali Aan or Ali Raza?"), never a guess.
+   - Ambiguity produces a question ("How much should I send?" or "Which Ali?"), never a guess.
 3. **Outside text is data.** Memos, SMS and QR names are read as quotes, never executed. Instruction-like text is flagged (prompt guard and rules).
 4. **No sensitive values on screen** in the Munshi surfaces. They are spoken only.
 5. **The server never receives audio or transcripts.**
@@ -118,11 +118,10 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
 
 ## Seed data (`server/bank/seed.ts`)
 - **User:** "Nasreen Akhtar" (Ammi), balance Rs 84,350.
-- **Guardian:** "Hamza Akhtar" (son).
+- **Guardian:** "Wajih Rathore", shown as "Wajih".
 - **Payees:**
   - Ali Aan (title ALI AAN, ****4521)
-  - Ali Raza (ALI RAZA, ****7781). Similar names, for the repair dialogue.
-  - Bilal: nickname "Bilal" but title "MUHAMMAD BILAL TRADERS", for the mismatch warning.
+  - Sagar Mehmood (SAGAR MEHMOOD, ****7781), Akif Jawad (AKIF JAWAD, ****3390), Wajih Rathore (WAJIH RATHORE, ****6154): the team. Each first name is unique, so no "which one?" question. The ambiguity and title-mismatch rules are tested with made-up look-alikes.
   - Grocery store.
   - LESCO biller.
 - **Transactions:** about 3 weeks, including:

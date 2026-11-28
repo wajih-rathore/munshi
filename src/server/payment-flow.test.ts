@@ -13,7 +13,7 @@ import * as registerOptions from "@/app/api/passkey/register/options/route";
 import * as registerVerify from "@/app/api/passkey/register/verify/route";
 import * as confirm from "@/app/api/payments/confirm/route";
 import * as prepare from "@/app/api/payments/prepare/route";
-import { seed } from "@/server/bank/seed";
+import { BANK_KEYS, PAYEES, seed } from "@/server/bank/seed";
 import { createSoftAuthenticator } from "@/server/passkey/soft-authenticator";
 import { getStore } from "@/server/store/store";
 import { call, get, ORIGIN, post } from "@/server/testing/http";
@@ -74,8 +74,10 @@ describe("payment flow", () => {
   });
 
   it("warns when the account title doesn't match the name she said", async () => {
-    const { body } = await prepareTransfer("bilal", 1000);
-    expect(body.paymentIntent.readBack).toContain("Careful: the name on this account is Muhammad Bilal Traders, not Bilal.");
+    const zahid = { id: "zahid", nickname: "Zahid", accountTitle: "MUHAMMAD ZAHID TRADERS", bank: "Sahulat Bank", accountTail: "2468", isNew: false };
+    await getStore().set(BANK_KEYS.payees, [...PAYEES, zahid]); // the seed has no title mismatch: add a made-up one
+    const { body } = await prepareTransfer("zahid", 1000);
+    expect(body.paymentIntent.readBack).toContain("Careful: the name on this account is Muhammad Zahid Traders, not Zahid.");
   });
 
   it("tamper: an approval signed for Rs 5,000 can't execute a Rs 50,000 intent", async () => {

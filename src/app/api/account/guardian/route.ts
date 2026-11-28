@@ -1,4 +1,4 @@
-// GET /api/account/guardian -> {name, face, phone}: who guards this account (Hamza until changed).
+// GET /api/account/guardian -> {name, face, phone}: who guards this account (Wajih until changed).
 // POST {name, face, phone} -> the saved guardian. phone is a Pakistani mobile (03XXXXXXXXX or +923XXXXXXXXX) or "".
 // The number is never logged or put in a bank event.
 import { DEFAULT_GUARDIAN, GuardianInputSchema, type Guardian } from "@/lib/guardian";

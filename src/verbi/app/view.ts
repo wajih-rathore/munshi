@@ -12,8 +12,9 @@ import type { AudioRoute, ConfirmView, Detail, Person, SpeechRate, VerbiContext,
 // shortcut: faces for the seeded payees only (public/demo/faces); a real bank would send a photo URL with the payee.
 const FACES: Record<string, string> = {
   "ali-aan": DEMO_FACES.aliAan,
-  "ali-raza": DEMO_FACES.aliRaza,
-  bilal: DEMO_FACES.bilalTraders,
+  "sagar-mehmood": DEMO_FACES.sagar,
+  "akif-jawad": DEMO_FACES.akif,
+  "wajih-rathore": DEMO_FACES.wajih,
   "madina-store": DEMO_FACES.groceryStore,
   "bilal-ahmed": DEMO_FACES.bilalAhmed,
   "bill:LESCO": DEMO_FACES.lesco,

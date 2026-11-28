@@ -7,10 +7,10 @@ File names are neutral IDs, never a person's name: an image address shows up in 
 | File | Who | Used for |
 |---|---|---|
 | `f1.svg` | Nasreen Akhtar (Ammi, the user) | profile, Verbi home |
-| `f2.svg` | Hamza Akhtar (son, guardian) | Family Guard alert |
+| `f2.svg` | Wajih Rathore (guardian, and a payee) | Family Guard alert, payee |
 | `f3.svg` | Ali Aan (glasses, light skin, blue) | payee |
-| `f4.svg` | Ali Raza (curly hair, beard, dark skin, orange) | payee; must not be confused with Ali Aan |
-| `f5.svg` | "Bilal" / MUHAMMAD BILAL TRADERS (grey beard, green) | payee with a title mismatch |
+| `f4.svg` | Sagar Mehmood (curly hair, beard, dark skin, orange) | payee |
+| `f5.svg` | Akif Jawad (grey beard, green) | payee |
 | `f6.svg` | Bilal Ahmed (purple) | new payee in the scam scenario |
 | `f7.svg` | Grocery store | payee |
 | `f8.svg` | LESCO | biller |

@@ -111,7 +111,7 @@ test("(b) in Urdu: balance, send five thousand to Ali Aan, thumbprint, paid", as
   await expect(surface).toHaveAttribute("lang", "ur");
   await expect(surface).toHaveAttribute("dir", "rtl");
   // Only names, "Munshi", "Rs" and the guardian may be in Latin script on a Munshi screen.
-  const english = async () => (await page.locator("main").innerText()).replace(/Munshi|Hamza|Ali Aan|Rs/g, "").match(/[A-Za-z]{2,}/g);
+  const english = async () => (await page.locator("main").innerText()).replace(/Munshi|Wajih|Ali Aan|Rs/g, "").match(/[A-Za-z]{2,}/g);
 
   await say(page, "mera balance kitna hai");
   await heardSay(page, new RegExp(`^${urDialogue.balance(amountInWordsUr(84_350))}$`));
@@ -167,14 +167,14 @@ test("(d) send fifty thousand to Bilal Ahmed on a call: guard pause, the guardia
   await expect(page.getByRole("heading", { name: /on the phone asking you/i })).toBeVisible();
   await shot(page, "b5-guard-asking");
   await page.getByRole("button", { name: "No, it is my choice" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "Asking Hamza" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Asking Wajih" })).toBeVisible();
   await shot(page, "b5-guard-waiting");
 
   const son = await browser.newPage();
   await son.goto("/guardian");
   await son.getByRole("button", { name: /block transfer/i }).click({ timeout: 15_000 });
   await heardSay(page, /^Your guardian stopped this payment\. No money was sent\.$/);
-  await expect(page.getByRole("heading", { name: "Hamza stopped this" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Wajih stopped this" })).toBeVisible();
   await shot(page, "b5-guard-blocked");
   expect(await balance(page)).toBe(84_350);
   await son.close();
@@ -196,7 +196,7 @@ test("(d) the guardian's phone, page in the background: a notification with no a
   await page.getByLabel("On a call").check();
   await say(page, "send fifty thousand to Bilal Ahmed");
   await page.getByRole("button", { name: "No, it is my choice" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "Asking Hamza" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Asking Wajih" })).toBeVisible();
 
   await expect.poll(() => son.evaluate(() => window.__notes), { timeout: 15_000 }).toHaveLength(1);
   const [note] = await son.evaluate(() => window.__notes);

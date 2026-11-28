@@ -49,7 +49,7 @@ const readBackLine = (s: State, p: Prepared) => say(s, p.paymentIntent.readBack,
 const api = (c: ApiCall): Effect => ({ type: "api", ...c });
 const same = (s: State): Step => ({ state: s, effects: [] });
 const names = (ps: Payee[]) => ps.map((p) => p.nickname);
-/** "MUHAMMAD BILAL TRADERS" -> "Muhammad Bilal Traders": some TTS voices spell out all-caps words. */
+/** "MUHAMMAD NADEEM TRADERS" -> "Muhammad Nadeem Traders": some TTS voices spell out all-caps words. */
 const speakName = (x: string) => (x === x.toUpperCase() ? x.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) : x);
 const sentences = (reasons: string[]) => reasons.filter(Boolean).map((r) => r.trim().replace(/([^.!?۔؟])$/, "$1.")).join(" ");
 /** Server reasons arrive in English (the guardian's app matches on them). */
