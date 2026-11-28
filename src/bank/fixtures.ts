@@ -12,7 +12,7 @@ const now = Date.now();
 export const FACES: Record<string, string> = {
   "Nasreen Akhtar": DEMO_FACES.nasreen,
   "Hamza Akhtar": DEMO_FACES.hamza,
-  "Ali Khan": DEMO_FACES.aliKhan,
+  "Ali Aan": DEMO_FACES.aliAan,
   "Ali Raza": DEMO_FACES.aliRaza,
   Bilal: DEMO_FACES.bilalTraders,
   "Bilal Ahmed": DEMO_FACES.bilalAhmed,
@@ -21,7 +21,7 @@ export const FACES: Record<string, string> = {
 };
 
 const PAYEES: Payee[] = [
-  { id: "ali-khan", nickname: "Ali Khan", accountTitle: "ALI KHAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
+  { id: "ali-aan", nickname: "Ali Aan", accountTitle: "ALI AAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
   { id: "ali-raza", nickname: "Ali Raza", accountTitle: "ALI RAZA", bank: "Sahulat Bank", accountTail: "7781", isNew: false },
   { id: "bilal", nickname: "Bilal", accountTitle: "MUHAMMAD BILAL TRADERS", bank: "Sahulat Bank", accountTail: "3390", isNew: false },
   { id: "madina-store", nickname: "Madina General Store", accountTitle: "MADINA GENERAL STORE", bank: "Mobile wallet", accountTail: "1188", isNew: false },
@@ -42,7 +42,7 @@ const ROWS: Row[] = [
   [10 * DAY, "out", 2_800, "Madina General Store"],
   [12 * DAY, "out", 2_000, "Ali Raza"],
   [13 * DAY, "out", 2_340, "SNGPL", "Gas bill"],
-  [15 * DAY, "out", 5_000, "Ali Khan"],
+  [15 * DAY, "out", 5_000, "Ali Aan"],
   [17 * DAY, "in", 10_000, "Hamza Akhtar", "For medicines"],
   [19 * DAY, "out", 3_450, "Madina General Store"],
   [20 * DAY, "out", 9_870, "LESCO", "Electricity bill"],

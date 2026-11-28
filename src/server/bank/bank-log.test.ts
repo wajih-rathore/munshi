@@ -22,7 +22,7 @@ beforeEach(async () => {
 describe("QR title fetch", () => {
   it("names a P2P code by its IBAN's account title, logging only the last 4 digits", async () => {
     const qr = await getBank().resolveQr(P2P_ALI_KHAN);
-    expect(qr).toMatchObject({ valid: true, kind: "p2p", payeeName: "Ali Khan" });
+    expect(qr).toMatchObject({ valid: true, kind: "p2p", payeeName: "Ali Aan" });
     const fetch = (await bankEvents()).find((e) => e.type === "title.fetch");
     expect(fetch?.payload).toMatchObject({ accountTail: "4521", result: "found" });
     expect(JSON.stringify(await bankEvents())).not.toContain("PK98SAHL");

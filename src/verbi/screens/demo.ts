@@ -6,7 +6,7 @@ import pairQr from "./demo-pair-qr.svg";
 import type { Person, VerbiContext, VerbiView } from "./view";
 
 export const DEMO_PEOPLE = {
-  ali: { name: "Ali Khan", photo: DEMO_FACES.aliKhan, tone: 0 },
+  ali: { name: "Ali Aan", photo: DEMO_FACES.aliAan, tone: 0 },
   bilalSaid: { name: "Bilal" }, // what she said: no photo, an initials face
   bilalTraders: { name: "MUHAMMAD BILAL TRADERS", photo: DEMO_FACES.bilalTraders },
   bilalAhmed: { name: "Bilal Ahmed", photo: DEMO_FACES.bilalAhmed },

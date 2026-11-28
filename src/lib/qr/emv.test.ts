@@ -75,7 +75,7 @@ describe("parseEmvQr", () => {
     const merchant =
       "00020101021226560012com.p2pqrpay0108SAHLPKKA0224PK69SAHL010023450000911752045411530358654071200.005802PK5915Al-Madina Store6006Lahore62120108INV-00426304CE50";
     const person =
-      "00020101021126560012com.p2pqrpay0108SAHLPKKA0224PK98SAHL01002345000045215204000053035865802PK5908Ali Khan6006Lahore6304DB6C";
+      "00020101021126560012com.p2pqrpay0108SAHLPKKA0224PK98SAHL01002345000045215204000053035865802PK5907Ali Aan6006Lahore630474DC";
     expect(parseEmvQr(merchant)).toMatchObject({
       kind: "merchant",
       payeeName: "Al-Madina Store",
@@ -85,7 +85,7 @@ describe("parseEmvQr", () => {
       valid: true,
     });
     // EMV merchant format (tag 00 = 01), so kind is "merchant" even though it pays a person.
-    expect(parseEmvQr(person)).toMatchObject({ payeeName: "Ali Khan", iban: "PK98SAHL0100234500004521", valid: true });
+    expect(parseEmvQr(person)).toMatchObject({ payeeName: "Ali Aan", iban: "PK98SAHL0100234500004521", valid: true });
   });
 
   it("round-trips a built merchant code with amount, IBAN and Raast ID", () => {

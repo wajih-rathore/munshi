@@ -3,7 +3,7 @@
 export const DEMO_FACES = {
   nasreen: "/demo/faces/f1.svg",
   hamza: "/demo/faces/f2.svg",
-  aliKhan: "/demo/faces/f3.svg",
+  aliAan: "/demo/faces/f3.svg",
   aliRaza: "/demo/faces/f4.svg",
   bilalTraders: "/demo/faces/f5.svg",
   bilalAhmed: "/demo/faces/f6.svg",

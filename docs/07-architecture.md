@@ -83,7 +83,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
    - It is single-use, expires in 60 s, and requires user verification.
 2. **AI output is never trusted.**
    - The LLM must return a tool call or JSON. It is validated with zod, then a deterministic resolver handles payee matching and amount normalisation.
-   - Ambiguity produces a question ("Ali Khan or Ali Raza?"), never a guess.
+   - Ambiguity produces a question ("Ali Aan or Ali Raza?"), never a guess.
 3. **Outside text is data.** Memos, SMS and QR names are read as quotes, never executed. Instruction-like text is flagged (prompt guard and rules).
 4. **No sensitive values on screen** in the Munshi surfaces. They are spoken only.
 5. **The server never receives audio or transcripts.**
@@ -120,7 +120,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
 - **User:** "Nasreen Akhtar" (Ammi), balance Rs 84,350.
 - **Guardian:** "Hamza Akhtar" (son).
 - **Payees:**
-  - Ali Khan (title ALI KHAN, ****4521)
+  - Ali Aan (title ALI AAN, ****4521)
   - Ali Raza (ALI RAZA, ****7781). Similar names, for the repair dialogue.
   - Bilal: nickname "Bilal" but title "MUHAMMAD BILAL TRADERS", for the mismatch warning.
   - Grocery store.
@@ -152,7 +152,7 @@ export type VerbiEvent = { id: number; ts: string; channel: 'mirror' | 'guardian
 - `?dev=1` on `/verbi` shows a small text box that injects utterances as if spoken, plus a fake "on a call" toggle. Used by E2E and the emulator.
 - **Unit tests:** money, names, the qr/emv parser, risk, bound challenges.
 - **E2E (Playwright, virtual authenticator):**
-  - enrol, then "send 5000 to Ali Khan", hold, success;
+  - enrol, then "send 5000 to Ali Aan", hold, success;
   - tamper rejected;
   - the scam flow, with the guardian page approving or blocking in a second page.
 

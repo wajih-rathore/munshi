@@ -30,7 +30,7 @@ describe("camera read-backs", () => {
     expect(qrReadBack({ ...base, payeeName: "Al-Madina Store", amount: 1200 })).toBe(
       "This code is for Al-Madina Store, one thousand two hundred rupees.",
     );
-    expect(qrReadBack({ ...base, kind: "p2p", payeeName: "Ali Khan" })).toBe("This code is for Ali Khan.");
+    expect(qrReadBack({ ...base, kind: "p2p", payeeName: "Ali Aan" })).toBe("This code is for Ali Aan.");
     expect(qrReadBack(base)).toBe("This code has no name on it.");
   });
 });

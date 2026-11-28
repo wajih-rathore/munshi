@@ -15,13 +15,13 @@ describe("MockProvider: Roman Urdu and Urdu", () => {
     ["میرا بیلنس کتنا ہے؟", { type: "balance" }],
     ["baqaya kitna hai", { type: "balance" }],
     ["mere paas kitne paise hain", { type: "balance" }],
-    ["Ali Khan ko paanch hazaar bhej do", { type: "send_money", payee: "Ali Khan", amount: 5000 }],
-    ["علی خان کو پانچ ہزار بھیج دو", { type: "send_money", payee: "علی خان", amount: 5000 }],
+    ["Ali Aan ko paanch hazaar bhej do", { type: "send_money", payee: "Ali Aan", amount: 5000 }],
+    ["علی آن کو پانچ ہزار بھیج دو", { type: "send_money", payee: "علی آن", amount: 5000 }],
     ["Ali ko 5000 bhejo.", { type: "send_money", payee: "Ali", amount: 5000 }],
     ["paanch hazaar Bilal ko bhej dein", { type: "send_money", payee: "Bilal", amount: 5000 }],
     ["بلال کو دو ہزار بھیجو", { type: "send_money", payee: "بلال", amount: 2000 }],
     ["Ali Raza ko 2.5 lakh send kar do", { type: "send_money", payee: "Ali Raza", amount: 250_000 }],
-    ["Ali Khan ko paise bhej do", { type: "send_money", payee: "Ali Khan", amount: 0 }],
+    ["Ali Aan ko paise bhej do", { type: "send_money", payee: "Ali Aan", amount: 0 }],
     ["paise bhejo", { type: "send_money", payee: "", amount: 0 }],
     ["bijli ka bill dena hai", { type: "pay_bill" }],
     ["بجلی کا بل", { type: "pay_bill" }],
@@ -50,29 +50,29 @@ describe("POST /api/intent in Urdu (keyless)", () => {
     expect((await say("mera balance kitna hai")).intent).toEqual({ type: "balance" });
   });
 
-  it.each(["Ali Khan ko paanch hazaar bhej do", "علی خان کو پانچ ہزار بھیج دو"])("%s -> 5000 to Ali Khan", async (text) => {
-    expect(await say(text)).toEqual({ intent: { type: "send_money", payee: "Ali Khan", amount: 5000 }, payeeId: "ali-khan" });
+  it.each(["Ali Aan ko paanch hazaar bhej do", "علی آن کو پانچ ہزار بھیج دو"])("%s -> 5000 to Ali Aan", async (text) => {
+    expect(await say(text)).toEqual({ intent: { type: "send_money", payee: "Ali Aan", amount: 5000 }, payeeId: "ali-aan" });
   });
 
-  it("Ali ko 5000 bhejo asks Ali Khan or Ali Raza, and an Urdu answer picks one", async () => {
+  it("Ali ko 5000 bhejo asks Ali Aan or Ali Raza, and an Urdu answer picks one", async () => {
     const first = await say("Ali ko 5000 bhejo");
-    expect(first).toMatchObject({ intent: { type: "send_money", payee: "Ali", amount: 5000 }, candidates: ["Ali Khan", "Ali Raza"] });
+    expect(first).toMatchObject({ intent: { type: "send_money", payee: "Ali", amount: 5000 }, candidates: ["Ali Aan", "Ali Raza"] });
     expect(first.clarify).toEqual(expect.any(String));
     const second = await say("علی رضا", { pending: first.intent, candidates: first.candidates });
     expect(second).toEqual({ intent: { type: "send_money", payee: "Ali Raza", amount: 5000 }, payeeId: "ali-raza" });
   });
 
   it("ruk jao cancels a pending question", async () => {
-    const first = await say("Ali Khan ko paise bhej do");
-    expect(first).toMatchObject({ payeeId: "ali-khan", clarify: expect.any(String) }); // how much?
+    const first = await say("Ali Aan ko paise bhej do");
+    expect(first).toMatchObject({ payeeId: "ali-aan", clarify: expect.any(String) }); // how much?
     expect(await say("ruk jao", { pending: first.intent })).toEqual({ intent: { type: "cancel" } });
   });
 
   it("an amount answered in Urdu fills the pending payment", async () => {
-    const first = await say("Ali Khan ko paise bhej do");
+    const first = await say("Ali Aan ko paise bhej do");
     expect(await say("پانچ ہزار روپے", { pending: first.intent })).toEqual({
-      intent: { type: "send_money", payee: "Ali Khan", amount: 5000 },
-      payeeId: "ali-khan",
+      intent: { type: "send_money", payee: "Ali Aan", amount: 5000 },
+      payeeId: "ali-aan",
     });
   });
 });

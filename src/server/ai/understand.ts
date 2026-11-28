@@ -1,5 +1,5 @@
 // POST /api/intent core: provider parse -> zod -> deterministic resolution (names.ts, money.ts) -> spoken reply or a question.
-// Ambiguity produces a question ("Did you mean Ali Khan or Ali Raza?"), never a guess.
+// Ambiguity produces a question ("Did you mean Ali Aan or Ali Raza?"), never a guess.
 import type { Intent, Txn } from "@/lib/contracts";
 import { en } from "@/lib/i18n/en-server";
 import type { Lang } from "@/lib/i18n/lang";

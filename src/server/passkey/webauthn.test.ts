@@ -21,9 +21,9 @@ const rp = { rpID: "localhost", origin: "http://localhost:3000" };
 const intent = (over: Partial<PaymentIntent> = {}): PaymentIntent => ({
   id: "i1",
   kind: "transfer",
-  payeeId: "ali-khan",
-  payeeName: "Ali Khan",
-  accountTitle: "ALI KHAN",
+  payeeId: "ali-aan",
+  payeeName: "Ali Aan",
+  accountTitle: "ALI AAN",
   accountTail: "4521",
   amount: 5000,
   currency: "PKR",
@@ -51,7 +51,7 @@ describe("bound payment challenge", () => {
     const i = intent({ amount: 5000.5 });
     const shuffled = { expiresAt: i.expiresAt, nonce: i.nonce, currency: i.currency, amount: i.amount, payeeName: i.payeeName, payeeId: i.payeeId };
     expect(canonicalPayment(shuffled)).toBe(
-      `{"payeeId":"ali-khan","payeeName":"Ali Khan","amount":"5000.50","currency":"PKR","nonce":"nonce-1","expiresAt":"${i.expiresAt}"}`,
+      `{"payeeId":"ali-aan","payeeName":"Ali Aan","amount":"5000.50","currency":"PKR","nonce":"nonce-1","expiresAt":"${i.expiresAt}"}`,
     );
   });
 

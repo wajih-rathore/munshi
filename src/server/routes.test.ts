@@ -40,15 +40,15 @@ describe("POST /api/intent", () => {
   it("answers in Urdu when asked to, with Urdu amount words", async () => {
     const ur = (text: string) => call(intent.POST(post("/api/intent", { text, lang: "ur" })));
     expect((await ur("what's my balance")).body).toEqual({ intent: { type: "balance" }, say: urServer.intent.balance(amountInWordsUr(84350)) });
-    expect((await ur("send 5000 to ali")).body).toMatchObject({ clarify: urServer.payment.which(["Ali Khan", "Ali Raza"]) });
+    expect((await ur("send 5000 to ali")).body).toMatchObject({ clarify: urServer.payment.which(["Ali Aan", "Ali Raza"]) });
   });
 
   it("asks instead of guessing between similar names, then resolves the answer", async () => {
     const first = (await say("send 5000 to ali")).body;
     expect(first).toEqual({
       intent: { type: "send_money", payee: "Ali", amount: 5000 },
-      clarify: "Did you mean Ali Khan or Ali Raza?",
-      candidates: ["Ali Khan", "Ali Raza"],
+      clarify: "Did you mean Ali Aan or Ali Raza?",
+      candidates: ["Ali Aan", "Ali Raza"],
     });
     const second = (await say("Ali Raza", { pending: first.intent, candidates: first.candidates })).body;
     expect(second).toEqual({ intent: { type: "send_money", payee: "Ali Raza", amount: 5000 }, payeeId: "ali-raza" });
@@ -61,16 +61,16 @@ describe("POST /api/intent", () => {
   });
 
   it("asks for a missing amount, then takes the answer", async () => {
-    const first = (await say("send money to Ali Khan")).body;
-    expect(first).toMatchObject({ payeeId: "ali-khan", clarify: "How much should I send to Ali Khan?" });
+    const first = (await say("send money to Ali Aan")).body;
+    expect(first).toMatchObject({ payeeId: "ali-aan", clarify: "How much should I send to Ali Aan?" });
     expect((await say("5000 rupees", { pending: first.intent })).body).toEqual({
-      intent: { type: "send_money", payee: "Ali Khan", amount: 5000 },
-      payeeId: "ali-khan",
+      intent: { type: "send_money", payee: "Ali Aan", amount: 5000 },
+      payeeId: "ali-aan",
     });
   });
 
   it("cancel replaces a pending question", async () => {
-    const first = (await say("send money to Ali Khan")).body;
+    const first = (await say("send money to Ali Aan")).body;
     expect((await say("cancel", { pending: first.intent })).body).toEqual({ intent: { type: "cancel" } });
   });
 
@@ -104,17 +104,17 @@ describe("POST /api/payments/prepare (refusals)", () => {
   it("answers a question for an ambiguous name and a plain error for an unknown one", async () => {
     expect(await prep({ kind: "transfer", payeeId: "ali", amount: 500 })).toMatchObject({
       status: 409,
-      body: { clarify: "Did you mean Ali Khan or Ali Raza?", candidates: ["Ali Khan", "Ali Raza"] },
+      body: { clarify: "Did you mean Ali Aan or Ali Raza?", candidates: ["Ali Aan", "Ali Raza"] },
     });
-    expect(await prep({ kind: "transfer", payeeId: "Ali Khan", amount: 500 })).toMatchObject({ status: 200, body: { paymentIntent: { payeeId: "ali-khan" } } });
+    expect(await prep({ kind: "transfer", payeeId: "Ali Aan", amount: 500 })).toMatchObject({ status: 200, body: { paymentIntent: { payeeId: "ali-aan" } } });
     expect(await prep({ kind: "transfer", payeeId: "Zainab", amount: 500 })).toMatchObject({ status: 404 });
-    expect((await prep({ kind: "transfer", payeeId: "ali-khan", amount: -5 })).status).toBe(400);
+    expect((await prep({ kind: "transfer", payeeId: "ali-aan", amount: -5 })).status).toBe(400);
   });
 
   it("reads the payment back in Urdu when asked to", async () => {
-    const { body } = await prep({ kind: "transfer", payeeId: "ali-khan", amount: 5000, lang: "ur" });
-    expect(body.paymentIntent.readBack).toMatch(new RegExp(`^Ali Khan کو ${amountInWordsUr(5000)} بھیجیں۔ اکاؤنٹ کا نام .*، آخری نمبر( \\d){4}۔$`));
-    expect((await prep({ kind: "transfer", payeeId: "ali-khan", amount: 5000, lang: "fr" })).status).toBe(400);
+    const { body } = await prep({ kind: "transfer", payeeId: "ali-aan", amount: 5000, lang: "ur" });
+    expect(body.paymentIntent.readBack).toMatch(new RegExp(`^Ali Aan کو ${amountInWordsUr(5000)} بھیجیں۔ اکاؤنٹ کا نام .*، آخری نمبر( \\d){4}۔$`));
+    expect((await prep({ kind: "transfer", payeeId: "ali-aan", amount: 5000, lang: "fr" })).status).toBe(400);
   });
 
   it("QR: refuses invalid codes, uses a fixed amount, asks when there is none", async () => {

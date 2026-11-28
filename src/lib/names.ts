@@ -1,4 +1,4 @@
-// Payee fuzzy/phonetic matching ("ali" -> Ali Khan, Ali Raza). Returns ranked candidates and a confidence;
+// Payee fuzzy/phonetic matching ("ali" -> Ali Aan, Ali Raza). Returns ranked candidates and a confidence;
 // callers ask a question when it is ambiguous, never guess. Pure and isomorphic; unit-tested.
 import type { Payee } from "@/lib/contracts";
 
@@ -19,7 +19,7 @@ export type PayeeMatch = {
 
 const MIN_SCORE = 0.6;
 const AMBIGUITY_GAP = 0.05; // candidates this close to the best one make the match ambiguous
-const PARTIAL = 0.9; // "Ali" for "Ali Khan" is good, but an exact full name beats it
+const PARTIAL = 0.9; // "Ali" for "Ali Aan" is good, but an exact full name beats it
 
 // Spoken honorifics and fillers that never identify a payee.
 const STOP = new Set(["mr", "mrs", "ms", "miss", "mister", "dr", "sahib", "sahab", "saab", "sb", "bhai", "ji", "jee",
@@ -30,13 +30,13 @@ const BUSINESS = new Set(["traders", "trader", "trading", "enterprises", "enterp
   "mart", "company", "co", "pvt", "private", "ltd", "limited", "corporation", "corp", "industries", "services",
   "agency", "agencies", "brothers", "bros", "sons", "associates", "international", "electronics", "motors"]);
 
-// Urdu script -> Latin letters, so "علی خان" meets "Ali Khan" in the same fuzzy and phonetic match.
+// Urdu script -> Latin letters, so "علی آن" meets "Ali Aan" in the same fuzzy and phonetic match.
 const UR_CONSONANTS: Record<string, string> = {
   "ب": "b", "پ": "p", "ت": "t", "ٹ": "t", "ث": "s", "ج": "j", "چ": "ch", "ح": "h", "خ": "kh", "د": "d", "ڈ": "d",
   "ذ": "z", "ر": "r", "ڑ": "r", "ز": "z", "ژ": "zh", "س": "s", "ش": "sh", "ص": "s", "ض": "z", "ط": "t", "ظ": "z",
   "غ": "gh", "ف": "f", "ق": "q", "ک": "k", "ك": "k", "گ": "g", "ل": "l", "م": "m", "ن": "n", "ں": "n",
 };
-const UR_VOWELS: Record<string, string> = { "ا": "a", "آ": "a", "ع": "a", "ے": "e", "ئ": "", "ء": "" };
+const UR_VOWELS: Record<string, string> = { "ا": "a", "آ": "aa", "ع": "a", "ے": "e", "ئ": "", "ء": "" };
 
 /** One Urdu letter -> [latin, isVowel]. و and ی are vowels after a consonant or at the end of a word (o, i), else
  *  consonants (w, y); a final ہ after a consonant is "a" (مدینہ = madina). */
@@ -121,7 +121,7 @@ function tokenSimilarity(a: string, b: string): number {
 /** How well the spoken tokens name this target (a nickname or an account title). */
 function scoreTokens(spoken: string[], target: string[]): number {
   if (!target.length) return 0;
-  if (spoken.join("") === target.join("")) return 1; // also catches ASR merging "alikhan"
+  if (spoken.join("") === target.join("")) return 1; // also catches ASR merging "aliaan"
   const used = new Set<number>();
   let sum = 0;
   for (const s of spoken) {
@@ -131,7 +131,7 @@ function scoreTokens(spoken: string[], target: string[]): number {
       const sim = tokenSimilarity(s, t);
       if (sim > best) [best, bestAt] = [sim, i];
     });
-    if (bestAt < 0) return 0; // a spoken word that names nobody here: "Ali Khan" is not "Ali Raza"
+    if (bestAt < 0) return 0; // a spoken word that names nobody here: "Ali Aan" is not "Ali Raza"
     sum += best;
     used.add(bestAt);
   }

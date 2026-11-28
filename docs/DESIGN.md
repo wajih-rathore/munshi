@@ -129,7 +129,7 @@ Tokens: `note-10` … `note-5000`. A note's red or green is the note's own colou
 
 ### 2.5 Faces (people)
 
-`<Face name photo?>`: a photo (demo avatars live in `public/demo/faces/<id>.svg`, neutral IDs mapped in `src/ui/faces.ts` so no name reaches an image address), else a circle in one of six deep tones with white initials (first letter of the first and last word). Tones are picked by a hash of the name, or pinned with `tone` when two similar names must differ (Ali Khan `tone=0`, Ali Raza `tone=3`). Tones: `#934C3A` brick, `#876125` ochre, `#526D34` olive, `#2E6D7F` slate, `#6C5594` plum, `#396F64` pine (white initials 5.6–6.3:1; circle on `void` ≥ 3.2:1). Sizes 40 / 56 / 72 / 96 px. Deep tones keep faces from being read as action tiles (light) or notes (rectangles).
+`<Face name photo?>`: a photo (demo avatars live in `public/demo/faces/<id>.svg`, neutral IDs mapped in `src/ui/faces.ts` so no name reaches an image address), else a circle in one of six deep tones with white initials (first letter of the first and last word). Tones are picked by a hash of the name, or pinned with `tone` when two similar names must differ (Ali Aan `tone=0`, Ali Raza `tone=3`). Tones: `#934C3A` brick, `#876125` ochre, `#526D34` olive, `#2E6D7F` slate, `#6C5594` plum, `#396F64` pine (white initials 5.6–6.3:1; circle on `void` ≥ 3.2:1). Sizes 40 / 56 / 72 / 96 px. Deep tones keep faces from being read as action tiles (light) or notes (rectangles).
 
 ### 2.6 Typography
 
@@ -266,9 +266,9 @@ Component rules:
 │ ╰──────────────────────────────────╯ │
 │  [Send]  [Pay bill]  [Scan]  [Balance]│  IconLabel stack md in buttons, top-aligned (labels may wrap)
 │ People                               │  text-title
-│ (AK) (AR) (B) (G)                    │  Face md + first name under, horizontal row
+│ (AA) (AR) (B) (G)                    │  Face md + first name under, horizontal row
 │ Recent activity              See all │
-│ (AK) Ali Khan      12 Nov  −Rs 2,000 │  ListRow + Amount; credit green only on "+"
+│ (AA) Ali Aan      12 Nov  −Rs 2,000 │  ListRow + Amount; credit green only on "+"
 │ [ Home ] [ Payments ] [ Cards ] [More]│  64 bottom nav, icon + label, active = cobalt
 └──────────────────────────────────────┘
 ```

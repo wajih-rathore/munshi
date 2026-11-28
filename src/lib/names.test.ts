@@ -8,7 +8,7 @@ const payee = (id: string, nickname: string, accountTitle: string, isNew = false
 
 // Mirrors the docs/07 seed.
 const PAYEES = [
-  payee("ali-khan", "Ali Khan", "ALI KHAN"),
+  payee("ali-aan", "Ali Aan", "ALI AAN"),
   payee("ali-raza", "Ali Raza", "ALI RAZA"),
   payee("bilal", "Bilal", "MUHAMMAD BILAL TRADERS"),
   payee("grocery", "Grocery store", "AL-MADINA GENERAL STORE"),
@@ -53,18 +53,18 @@ describe("normalizeName", () => {
 
 describe("matchPayee", () => {
   it("exact full name is a confident match", () => {
-    const m = matchPayee("Ali Khan", PAYEES);
+    const m = matchPayee("Ali Aan", PAYEES);
     expect(m.status).toBe("match");
-    expect(m.candidates[0].payee.id).toBe("ali-khan");
+    expect(m.candidates[0].payee.id).toBe("ali-aan");
     expect(m.confidence).toBe(1);
     expect(m.candidates[0].titleMismatch).toBe(false);
-    expect(ids("Ali Khan")).not.toContain("ali-raza"); // "khan" names nobody in Ali Raza
+    expect(ids("Ali Aan")).not.toContain("ali-raza"); // "aan" names nobody in Ali Raza
   });
 
   it("a shared first name is ambiguous with both candidates and low confidence", () => {
     const m = matchPayee("Ali", PAYEES);
     expect(m.status).toBe("ambiguous");
-    expect(ids("Ali").sort()).toEqual(["ali-khan", "ali-raza"]);
+    expect(ids("Ali").sort()).toEqual(["ali-aan", "ali-raza"]);
     expect(m.confidence).toBeLessThan(0.1);
   });
 
@@ -84,9 +84,9 @@ describe("matchPayee", () => {
   });
 
   it.each([
-    ["ali kahn", "ali-khan"], // misspelling / ASR transposition
+    ["ali aaan", "ali-aan"], // misspelling / ASR transposition
     ["Ali Raza sahib", "ali-raza"],
-    ["alikhan", "ali-khan"], // ASR merged the words
+    ["aliaan", "ali-aan"], // ASR merged the words
     ["ALI RAZA", "ali-raza"],
     ["reza", "ali-raza"],
     ["Bilaal", "bilal"],
@@ -121,16 +121,16 @@ describe("matchPayee", () => {
 
 describe("Urdu-script names", () => {
   it("transliterate to the Latin tokens, honorifics still dropped", () => {
-    expect(normalizeName("علی خان")).toEqual(["ali", "khan"]);
+    expect(normalizeName("علی آن")).toEqual(["ali", "aan"]);
     expect(normalizeName("علي خان صاحب")).toEqual(["ali", "khan"]); // Arabic-keyboard ي, and sahib
     expect(normalizeName("بھائی")).toEqual(["bhai"]);
-    expect(normalizeName("علی خان کو")).toEqual(["ali", "khan"]); // a model that leaves the Urdu "to" on the name
-    expect(normalizeName("Ali Khan ko")).toEqual(["ali", "khan"]);
+    expect(normalizeName("علی آن کو")).toEqual(["ali", "aan"]); // a model that leaves the Urdu "to" on the name
+    expect(normalizeName("Ali Aan ko")).toEqual(["ali", "aan"]);
   });
 
   // Every payee in the demo seed, as Urdu speech recognition writes them.
   const URDU: Record<string, string[]> = {
-    "ali-khan": ["علی خان", "ali khan"],
+    "ali-aan": ["علی آن", "ali aan"],
     "ali-raza": ["علی رضا"],
     bilal: ["بلال", "محمد بلال"],
     "madina-store": ["مدینہ جنرل سٹور", "مدینہ"],
@@ -145,10 +145,10 @@ describe("Urdu-script names", () => {
     expect(m.candidates[0].payee.id).toBe(id);
   });
 
-  it("علی alone still asks: Ali Khan or Ali Raza?", () => {
+  it("علی alone still asks: Ali Aan or Ali Raza?", () => {
     const m = matchPayee("علی", SEED);
     expect(m.status).toBe("ambiguous");
-    expect(m.candidates.map((c) => c.payee.nickname).sort()).toEqual(["Ali Khan", "Ali Raza"]);
+    expect(m.candidates.map((c) => c.payee.nickname).sort()).toEqual(["Ali Aan", "Ali Raza"]);
   });
 
   it.each(["حمزہ", "علی حسن", "زینب"])("%s matches nobody", (spoken) => {

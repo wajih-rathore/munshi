@@ -46,8 +46,8 @@ describe("session: one owner of speech", () => {
   it("speaks a QR name the bank added (the camera could only say 'no name'), then asks the amount", () => {
     const { session, captions } = setup();
     session.dialogue.dispatch({ type: "intent", intent: { type: "scan", mode: "qr" } });
-    session.handOver({ mode: "qr", qr: { kind: "p2p", payeeName: "Ali Khan", valid: true, raw: "0002" } }, false);
-    expect(captions()).toEqual([t.qrFor("Ali Khan"), t.howMuchShop]);
+    session.handOver({ mode: "qr", qr: { kind: "p2p", payeeName: "Ali Aan", valid: true, raw: "0002" } }, false);
+    expect(captions()).toEqual([t.qrFor("Ali Aan"), t.howMuchShop]);
     expect(session.dialogue.getState().screen).toBe("home");
   });
 

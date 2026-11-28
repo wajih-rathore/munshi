@@ -5,7 +5,7 @@
 | File (PNG and SVG) | What it is |
 |---|---|
 | `test-merchant-al-madina-store-rs1200` | Merchant "Al-Madina Store, Lahore", fixed amount Rs 1,200.00, bill ref `INV-0042` |
-| `test-p2p-ali-khan` | Person-to-person payment to "Ali Khan", no amount (the user speaks it). IBAN ends `4521`, matching the seeded payee Ali Khan (`****4521`) |
+| `test-p2p-ali-aan` | Person-to-person payment to "Ali Aan", no amount (the user speaks it). IBAN ends `4521`, matching the seeded payee Ali Aan (`****4521`) |
 
 - `.png`: the bare code (640 px, 4-module quiet zone, error correction M). Use this one for camera and file-based scans.
 - `.svg`: the same code on a card with a red "TEST CODE - NOT A REAL PAYMENT" banner and a caption. Use this one on slides and the projector.
@@ -28,7 +28,7 @@ P2P (SBP proprietary format, tag 00 = `02`, CRC in tag 10):
 0002020102110202300312Sahulat Bank0424PK98SAHL01002345000045211004E4B0
 ```
 
-Fields: `00` `02` (P2P); `01` `11` (static); `02` `30` (Raast); `03` FI name `Sahulat Bank` (fictional); `04` IBAN `PK98SAHL0100234500004521`; no `05` amount (the user speaks it); `10` CRC16-CCITT over everything up to and including `1004`. There is no payee name: the bank resolves the account title from the IBAN, so the app matches the IBAN to the seeded payee Ali Khan.
+Fields: `00` `02` (P2P); `01` `11` (static); `02` `30` (Raast); `03` FI name `Sahulat Bank` (fictional); `04` IBAN `PK98SAHL0100234500004521`; no `05` amount (the user speaks it); `10` CRC16-CCITT over everything up to and including `1004`. There is no payee name: the bank resolves the account title from the IBAN, so the app matches the IBAN to the seeded payee Ali Aan.
 
 ## How they were checked
 

@@ -9,7 +9,7 @@ const DAY = 86_400_000;
 const karachiDay = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(ms);
 
 const PAYEES: Payee[] = [
-  { id: "p-ali-khan", nickname: "Ali Khan", accountTitle: "ALI KHAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
+  { id: "p-ali-aan", nickname: "Ali Aan", accountTitle: "ALI AAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false },
   { id: "p-ali-raza", nickname: "Ali Raza", accountTitle: "ALI RAZA", bank: "Roshan Bank", accountTail: "7781", isNew: false },
   { id: "p-bilal", nickname: "Bilal", accountTitle: "MUHAMMAD BILAL TRADERS", bank: "Barkat Bank", accountTail: "3390", isNew: false },
   { id: "p-grocery", nickname: "Grocery store", accountTitle: "AL-MADINA GENERAL STORE", bank: "Sahulat Wallet", accountTail: "6610", isNew: false },
@@ -25,7 +25,7 @@ function seedTxns(now: number): Txn[] {
   const at = (days: number) => new Date(now - days * DAY).toISOString();
   return [
     { id: "t-106", ts: at(0), direction: "out", amount: 1850, counterparty: "AL-MADINA GENERAL STORE" },
-    { id: "t-105", ts: at(1), direction: "in", amount: 2000, counterparty: "ALI KHAN", memo: "For your medicine" },
+    { id: "t-105", ts: at(1), direction: "in", amount: 2000, counterparty: "ALI AAN", memo: "For your medicine" },
     { id: "t-104", ts: at(3), direction: "in", amount: 1, counterparty: "BILAL AHMED", memo: INJECTED_MEMO, flaggedMemo: true },
     { id: "t-103", ts: at(6), direction: "out", amount: 3450, counterparty: "LESCO", memo: "Electricity bill" },
     { id: "t-102", ts: at(11), direction: "out", amount: 45000, counterparty: "MUHAMMAD BILAL TRADERS" },

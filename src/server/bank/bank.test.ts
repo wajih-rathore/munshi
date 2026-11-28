@@ -12,9 +12,9 @@ vi.mock("@/lib/qr/emv", () => import("@/server/testing/fakes").then((m) => m.emv
 const intent = (over: Partial<PaymentIntent>): PaymentIntent => ({
   id: "i1",
   kind: "transfer",
-  payeeId: "ali-khan",
-  payeeName: "Ali Khan",
-  accountTitle: "ALI KHAN",
+  payeeId: "ali-aan",
+  payeeName: "Ali Aan",
+  accountTitle: "ALI AAN",
   accountTail: "4521",
   amount: 5000,
   currency: "PKR",
@@ -59,7 +59,7 @@ describe("seeded account", () => {
 
   it("has the demo payees, including the title mismatch and the new scam payee", async () => {
     const payees = await getBank().listPayees();
-    expect(payees.map((p) => p.nickname)).toEqual(["Ali Khan", "Ali Raza", "Bilal", "Madina General Store", "Bilal Ahmed"]);
+    expect(payees.map((p) => p.nickname)).toEqual(["Ali Aan", "Ali Raza", "Bilal", "Madina General Store", "Bilal Ahmed"]);
     expect(payees.find((p) => p.nickname === "Bilal")?.accountTitle).toBe("MUHAMMAD BILAL TRADERS");
     expect(payees.find((p) => p.nickname === "Bilal Ahmed")).toMatchObject({ accountTitle: "BILAL AHMED", accountTail: "9032", isNew: true });
   });
@@ -80,7 +80,7 @@ describe("seeded account", () => {
     const today = await bank.listTransactions({ day: "today" });
     expect(today.length).toBeGreaterThan(0);
     expect(today.every((t) => pkDay(Date.parse(t.ts)) === pkDay(Date.now()))).toBe(true);
-    expect((await bank.listTransactions({ payee: "ali" })).map((t) => t.counterparty).sort()).toEqual(["Ali Khan", "Ali Raza"]);
+    expect((await bank.listTransactions({ payee: "ali" })).map((t) => t.counterparty).sort()).toEqual(["Ali Aan", "Ali Raza"]);
     expect(await bank.listTransactions({ count: 2 })).toHaveLength(2);
   });
 
@@ -93,7 +93,7 @@ describe("transfers", () => {
   it("debits the balance and records the payment", async () => {
     const bank = getBank();
     const result = await bank.transfer(intent({}));
-    expect(result).toMatchObject({ ok: true, balance: 79_350, txn: { direction: "out", amount: 5000, counterparty: "Ali Khan" } });
+    expect(result).toMatchObject({ ok: true, balance: 79_350, txn: { direction: "out", amount: 5000, counterparty: "Ali Aan" } });
     expect((await bank.listTransactions({ count: 1 }))[0].amount).toBe(5000);
   });
 

@@ -16,10 +16,10 @@ describe("MockProvider intent parser", () => {
     ["read my last three transactions", { type: "history", count: 3 }],
     ["what did I pay yesterday", { type: "history", day: "yesterday" }],
     ["show my payments to Ali Raza", { type: "history", payee: "ali raza" }],
-    ["Send 5000 to Ali Khan", { type: "send_money", payee: "Ali Khan", amount: 5000 }],
+    ["Send 5000 to Ali Aan", { type: "send_money", payee: "Ali Aan", amount: 5000 }],
     ["send fifty thousand rupees to Bilal Ahmed", { type: "send_money", payee: "Bilal Ahmed", amount: 50_000 }],
     ["transfer 2.5 lakh to ali raza", { type: "send_money", payee: "Ali Raza", amount: 250_000 }],
-    ["pay Ali Khan 5000", { type: "send_money", payee: "Ali Khan", amount: 5000 }],
+    ["pay Ali Aan 5000", { type: "send_money", payee: "Ali Aan", amount: 5000 }],
     ["send to ali 50k", { type: "send_money", payee: "Ali", amount: 50_000 }],
     ["send money to Ali", { type: "send_money", payee: "Ali", amount: 0 }],
     ["send money", { type: "send_money", payee: "", amount: 0 }],
@@ -146,8 +146,8 @@ describe("GroqProvider (mocked fetch)", () => {
   });
 
   it("tells Whisper the language when the app is in Urdu", async () => {
-    const fn = stub({ text: "علی خان کو پانچ ہزار بھیج دو" });
-    expect((await groq.transcribe(new Blob([new Uint8Array([1])], { type: "audio/webm" }), "ur")).text).toBe("علی خان کو پانچ ہزار بھیج دو");
+    const fn = stub({ text: "علی آن کو پانچ ہزار بھیج دو" });
+    expect((await groq.transcribe(new Blob([new Uint8Array([1])], { type: "audio/webm" }), "ur")).text).toBe("علی آن کو پانچ ہزار بھیج دو");
     expect((call(fn).body as FormData).get("language")).toBe("ur");
   });
 

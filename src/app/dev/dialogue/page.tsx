@@ -24,7 +24,7 @@ const CAMERA: Record<string, DialogueEvent> = {
   },
   "QR: no amount": {
     type: "camera_result",
-    result: { mode: "qr", qr: { kind: "p2p", payeeName: "Ali Khan", valid: true, raw: "000201-p2p" } },
+    result: { mode: "qr", qr: { kind: "p2p", payeeName: "Ali Aan", valid: true, raw: "000201-p2p" } },
   },
   "QR: damaged": { type: "camera_result", result: { mode: "qr", qr: { kind: "merchant", valid: false, raw: "garbage" } } },
 };

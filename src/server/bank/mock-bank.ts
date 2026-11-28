@@ -17,7 +17,7 @@ const median = (xs: number[]) => {
   return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0;
 };
 
-/** "ALI KHAN" -> "Ali Khan": some speech voices spell out all-caps words. */
+/** "ALI AAN" -> "Ali Aan": some speech voices spell out all-caps words. */
 const titleCase = (title: string) => title.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 export class MockBankAdapter implements BankAdapter {

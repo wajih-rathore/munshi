@@ -16,7 +16,7 @@ const amountOf = (words: string) => {
   return cleaned ? parseAmount(cleaned) : null;
 };
 
-/** "fifty thousand to bilal ahmed", "ali khan 5000", "to ali 5000" -> payee + amount (0 / "" when not said). */
+/** "fifty thousand to bilal ahmed", "ali aan 5000", "to ali 5000" -> payee + amount (0 / "" when not said). */
 const titleCase = (name: string) => name.replace(/\s+/g, " ").trim().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 function sendMoney(rest: string): Intent {
@@ -34,7 +34,7 @@ function sendMoney(rest: string): Intent {
   return { type: "send_money", payee: titleCase(payee.replace(FILLER, " ")), amount: amount ?? 0 };
 }
 
-/** "ali khan 5000" -> {payee: "ali khan", amount: 5000}; the longest trailing run that parses as an amount wins. */
+/** "ali aan 5000" -> {payee: "ali aan", amount: 5000}; the longest trailing run that parses as an amount wins. */
 function splitTrailingAmount(text: string): { payee: string; amount: number | null } {
   const words = text.trim().split(/\s+/);
   for (let i = 0; i < words.length; i++) {
@@ -63,7 +63,7 @@ const UR_BALANCE = /(?<!\S)(baqaya|baqiya|بقایا|بیلنس|kitne paise|کت
 const UR_SEND = /^(.*?)\s*(?:bhej(?:o|\s+do|\s+dein)|send\s+kar(?:o|\s*do|\s*dein)|بھیج(?:و|\s+دو|\s+دیں))$/;
 const UR_DROP = new Set(["ko", "کو", "paise", "paisay", "pese", "پیسے"]);
 
-/** "ali khan ko paanch hazaar" or "5000 ali ko" (the verb already cut off) -> payee + amount (0 / "" when not said). */
+/** "ali aan ko paanch hazaar" or "5000 ali ko" (the verb already cut off) -> payee + amount (0 / "" when not said). */
 function sendMoneyUr(rest: string): Intent {
   const words = rest.split(" ").filter((w) => w && !UR_DROP.has(w));
   // The longest run at either end that parses as an amount.
