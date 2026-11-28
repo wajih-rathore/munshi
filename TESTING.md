@@ -6,6 +6,7 @@ Automated tests cover the logic. These checks need a person and a real Android p
 
 **Phone (Nasreen, the user)**
 - Android with Chrome, a screen lock and a fingerprint set up, signed in to a Google account (passkeys need it).
+  Have an iPhone? Run scenarios 1–3 in Safari too and note what differs (no vibration is expected).
 - Media volume up. **Mono audio off:** Settings > Accessibility > Audio.
 - Earphones (wired or Bluetooth).
 
@@ -82,7 +83,7 @@ Automated tests cover the logic. These checks need a person and a real Android p
 
 ## 4. Guardian notification, screen locked (5 min)
 
-**You need:** a second Android phone as Wajih, plus the first phone.
+**You need:** a second phone (any phone) as Wajih, plus the first phone.
 
 **Steps**
 1. On the second phone open `/guardian`, tap **Turn on alerts**, allow notifications, then **lock the phone**.
