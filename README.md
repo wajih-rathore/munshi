@@ -2,16 +2,13 @@
 
 **Talk to your bank in Urdu or English, point your camera at a bill, and approve with your fingerprint. Built for people who can't read a screen.**
 
+<img src="docs/screenshots/bank-home-phone.png" width="240" align="left" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay: Akif, Wajih, Ali Aan, Sagar">
+
 [Live app](https://askmunshi.vercel.app) · Track 3: FinTech & Financial Inclusion, Capital Youth Expo 2026 · Team Noctis, FAST University, Islamabad
 
-<p align="center">
-  <img src="docs/screenshots/bank-home.png" width="200" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay">
-  <img src="docs/screenshots/payment-readback.png" width="200" alt="Munshi asking in Urdu to confirm a Rs 5,000 payment, with a fingerprint to hold">
-  <img src="docs/screenshots/bill-read.png" width="200" alt="Munshi reading a paper bill aloud and showing its amount">
-  <img src="docs/screenshots/scam-pause.png" width="200" alt="Munshi pausing a payment to warn about a possible scam">
-</p>
-
 Munshi is a voice-and-camera banking companion that lives inside a bank's app as a "Talk to your bank" button. It is shown here inside a demo bank, Sahulat Bank. It is for blind and low-vision people, people who can't read, elderly customers, and the families who look after them.
+
+<br clear="left">
 
 ## The problem
 
