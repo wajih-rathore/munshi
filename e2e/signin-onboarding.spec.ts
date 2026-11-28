@@ -77,6 +77,22 @@ test("bank sign-in registers a passkey, signs in, and survives a reload", async 
   ]);
   await page.reload();
   await expect(page.getByRole("link", { name: /talk to your bank/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); // reload with a session lands on the heading
+});
+
+test("bank screens announce for TalkBack: focused heading, sign-in status, balance toggle without the amount", async ({ page }) => {
+  await withFingerprint(page);
+  await page.goto("/bank");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeFocused();
+  await expect(page.getByRole("status")).toBeAttached(); // exists before it changes
+  await page.getByRole("button", { name: /sign in with passkey/i }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  const status = page.getByRole("status");
+  await page.getByRole("button", { name: /hide balance/i }).click();
+  await expect(status).toHaveText("Balance hidden");
+  await page.getByRole("button", { name: /show balance/i }).click();
+  await expect(status).toHaveText("Balance shown");
+  await expect(status).not.toContainText(/\d/);
 });
 
 test("onboarding registers the passkey when the device has none", async ({ page }) => {

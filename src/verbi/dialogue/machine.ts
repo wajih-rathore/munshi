@@ -134,7 +134,7 @@ function handle(s: State, e: DialogueEvent): Step {
     }
     case "summary":
       if (waitingFor(f) !== "summary") return same(s);
-      return { state: { ...s, flow: NONE }, effects: [say(s, T(s).balance(words(s, e.summary.balance)), true, earLines.balance(e.summary.balance))] };
+      return { state: { ...s, frozen: e.summary.frozen ?? s.frozen, flow: NONE }, effects: [say(s, T(s).balance(words(s, e.summary.balance)), true, earLines.balance(e.summary.balance))] };
     case "history":
       if (waitingFor(f) !== "transactions") return same(s);
       if (!e.txns.length) return { state: { ...s, flow: NONE }, effects: [say(s, T(s).historyNone)] };
@@ -206,6 +206,8 @@ function handle(s: State, e: DialogueEvent): Step {
       return same({ ...s, onCall: e.onCall });
     case "set_privacy":
       return same({ ...s, privacy: e.privacy });
+    case "set_frozen":
+      return same({ ...s, frozen: e.frozen });
     case "set_lang":
       return same({ ...s, lang: e.lang });
     case "set_ear":
@@ -225,13 +227,20 @@ function quickIntent(text: string): Intent | "next" | null {
   return null;
 }
 
+/** "khol" alone is too loose ("balance khol ke batao"): it needs a transfer/account word or a very short utterance. */
+function asksUnfreeze(text: string): boolean {
+  if (/\bun ?(freeze|lock)\b|(?<![؀-ۿ])ان ?(فریز|لاک)/i.test(text)) return true;
+  if (!/کھول|\bkhol/i.test(text)) return false;
+  return /raqam|paisa|paise|transfer|account|bhejna|رقم|پیسے|اکاؤنٹ|ٹرانسفر|بھیجنا/i.test(text) || text.trim().split(/\s+/).length <= 3;
+}
+
 function heard(s: State, text: string): Step {
   const f = s.flow;
   const quick = quickIntent(text);
   if (quick === "next") return f.kind === "history" ? historyNext(s, f) : toServer(s, text);
   if (quick) return intent(s, quick);
   // There is no "unfreeze" intent (docs/07): asking for it while frozen opens the thumbprint (B9 locked).
-  if (s.frozen && /\bun(freeze|lock)\b/i.test(text)) return { state: { ...s, screen: "unlock", flow: { kind: "unlock" } }, effects: cue("understood") };
+  if (s.frozen && asksUnfreeze(text)) return { state: { ...s, screen: "unlock", flow: { kind: "unlock" } }, effects: cue("understood") };
   // On Scam X-ray, what is heard is the message to check (a voice note played aloud): outside text, never a request.
   if (s.screen === "scam_xray") return intent(s, { type: "check_message", text });
   switch (f.kind) {

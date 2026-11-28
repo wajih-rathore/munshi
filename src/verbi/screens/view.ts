@@ -71,6 +71,7 @@ export type VerbiAction =
   | { type: "repeat" } // two-finger tap or "Say again"
   | { type: "menu" } // swipe or "Menu"
   | { type: "pick"; action: ActionKey } // a menu tile
+  | { type: "unfreeze" } // the Unfreeze button: works like saying it, then the thumbprint
   | { type: "hold_complete" } // the thumbprint completed (payment, passkey creation, unlock)
   | { type: "cancel" } // stop the current payment or task
   | { type: "dismiss" } // leave this screen (receipt, menu, settings, verdict)

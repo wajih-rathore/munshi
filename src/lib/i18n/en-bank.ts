@@ -9,6 +9,7 @@ export const enBank = {
   balanceWord: " balance", // completes "Hide balance" / "Show balance" for screen readers
   hiddenBalance: "Rs ••••••",
   srHidden: "Balance hidden",
+  srShown: "Balance shown", // spoken after Show, never with the amount
   verbiOn: `${APP_NAME} is on`,
   talkTitle: "Talk to your bank",
   talkDetail: `${APP_NAME} listens and reads to you`,

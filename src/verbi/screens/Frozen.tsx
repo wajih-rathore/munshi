@@ -1,7 +1,7 @@
 "use client";
 import { Lock, Snowflake } from "lucide-react";
 import { screens as t } from "@/lib/i18n/live";
-import { ThumbprintHold } from "@/ui";
+import { Button, ThumbprintHold } from "@/ui";
 import { Alternatives, Strip } from "./Home";
 import { TalkSurface } from "./TalkSurface";
 import type { OnAction, VerbiContext } from "./view";
@@ -35,6 +35,11 @@ export function Frozen({ kind, ctx, onAction }: { kind: "frozen" | "locked"; ctx
       <p aria-hidden className="pointer-events-none relative px-6 text-center text-v-sm">
         {t.home.hint.frozen}
       </p>
+      <div className="relative px-6 pb-2">
+        <Button icon={Lock} speakOnTouch onClick={() => onAction({ type: "unfreeze" })} className="w-full">
+          {t.frozen.unfreeze}
+        </Button>
+      </div>
       <Alternatives onAction={onAction} />
     </div>
   );
