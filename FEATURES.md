@@ -46,7 +46,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 
 ## Needs a human to test
-Automated tests cover the logic, but these can only be judged by a person, on a real Android phone with Chrome. Report what you find as a comment on the linked issue, or [open a new one](https://github.com/wajih-rathore/munshi/issues/new/choose).
+Automated tests cover the logic, but these can only be judged by a person, on a real Android phone with Chrome. **Step-by-step instructions: [docs/user-testing.md](docs/user-testing.md).** Report what you find as a comment on the linked issue, or [open a new one](https://github.com/wajih-rathore/munshi/issues/new/choose).
 
 | What to try | What counts as a pass | Issue |
 |---|---|---|
