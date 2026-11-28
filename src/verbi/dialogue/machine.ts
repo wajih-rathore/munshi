@@ -309,7 +309,7 @@ function intent(s0: State, i: Intent): Step {
 }
 
 // An auto-opened mic must not outlive Cancel and transcribe Munshi's own "Cancelled".
-const micOff = (s: State): Effect[] => (s.phase === "listening" ? [{ type: "listen", on: false }] : []);
+const micOff = (s: State): Effect[] => (s.phase === "listening" ? [{ type: "listen", on: false, discard: true }] : []);
 
 function cancel(s: State): Step {
   const f = s.flow;

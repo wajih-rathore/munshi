@@ -229,8 +229,8 @@ describe("auto-listen after a question", () => {
 
   it("Cancel and dismiss close an auto-opened mic", () => {
     const open = run(run(PRIVATE, ...send("Ali", 5000)).s, { type: "spoken", listen: true }).s;
-    expect(run(open, { type: "heard", text: "cancel" }).effects).toContainEqual({ type: "listen", on: false });
-    expect(run(open, { type: "dismiss" }).effects).toContainEqual({ type: "listen", on: false });
+    expect(run(open, { type: "heard", text: "cancel" }).effects).toContainEqual({ type: "listen", on: false, discard: true });
+    expect(run(open, { type: "dismiss" }).effects).toContainEqual({ type: "listen", on: false, discard: true });
   });
 
   it("unparseable amounts count as misses, then fall to the menu", () => {

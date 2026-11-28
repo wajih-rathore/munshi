@@ -40,7 +40,10 @@ export function createDialogue(api: VerbiApi, onEffect: (e: Effect) => void, opt
       timer = setInterval(() => dispatch({ type: "tick" }), 1000);
     }
     if (fx.type === "timer_stop") clearInterval(timer);
-    if (fx.type === "listen" && !fx.on) recogniser?.stop();
+    if (fx.type === "listen" && !fx.on) {
+      if (fx.discard) recogniser?.abort();
+      else recogniser?.stop();
+    }
     if (fx.type === "listen" && fx.on) {
       if (recogniser)
         recogniser.start({

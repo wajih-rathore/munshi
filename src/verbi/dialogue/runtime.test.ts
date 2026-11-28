@@ -40,6 +40,16 @@ describe("runtime", () => {
     vi.useRealTimers();
   });
 
+  it("Cancel while the auto-opened mic is open aborts it instead of stopping", () => {
+    const rec = { start: vi.fn(), stop: vi.fn(), abort: vi.fn() };
+    const { d, said } = setup({ recogniser: rec });
+    d.dispatch({ type: "talk_start" });
+    d.dispatch({ type: "intent", intent: { type: "cancel" } });
+    expect(rec.abort).toHaveBeenCalledOnce();
+    expect(rec.stop).not.toHaveBeenCalled();
+    expect(said()).not.toContain(t.noSpeech);
+  });
+
   it("without a recogniser, push-to-talk falls back to the menu", async () => {
     const { d, effects } = setup();
     d.dispatch({ type: "talk_start" });

@@ -46,10 +46,11 @@ const ERRORS: Record<string, SpeechError | "no_speech"> = {
 export function createWebSpeech(lang?: string): Recogniser | null {
   const Ctor = nativeCtor();
   if (!Ctor) return null;
-  let current: { rec: NativeRecognition; settled: boolean } | null = null;
+  let current: { rec: NativeRecognition; settled: boolean; clearCap: () => void } | null = null;
   const drop = () => {
     if (!current) return;
     current.settled = true; // no callback for a dropped session
+    current.clearCap();
     current.rec.abort();
     current = null;
   };
@@ -58,7 +59,7 @@ export function createWebSpeech(lang?: string): Recogniser | null {
     start(h) {
       drop();
       const rec = new Ctor();
-      const session = { rec, settled: false };
+      const session = { rec, settled: false, clearCap: () => clearTimeout(cap) };
       current = session;
       const settle = (fn: () => void) => {
         if (session.settled) return;
@@ -78,6 +79,7 @@ export function createWebSpeech(lang?: string): Recogniser | null {
         h.onInterim?.(heard);
       };
       rec.onerror = (e) => {
+        clearTimeout(cap);
         if (e.error === "aborted") return;
         const kind = ERRORS[e.error] ?? "unavailable";
         settle(() => (kind === "no_speech" ? h.onNoSpeech() : h.onError(kind)));
