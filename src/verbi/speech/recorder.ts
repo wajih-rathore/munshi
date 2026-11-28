@@ -3,7 +3,50 @@
 import { currentLang, type Lang } from "@/lib/i18n/lang";
 import type { Recogniser } from "./index";
 
-type Session = { stopped: boolean; aborted: boolean; rec?: MediaRecorder };
+const AUTO_CAP_MS = 8000;
+const PAUSE_MS = 1500;
+const SPEECH_RMS = 0.02;
+
+type Session = { stopped: boolean; aborted: boolean; rec?: MediaRecorder; cleanup?: () => void };
+
+// Auto-opened mic: stop after PAUSE_MS of quiet following speech, or at the hard cap (a silent clip then fails STT -> no_speech).
+function autoStop(stream: MediaStream, session: Session, rec: MediaRecorder) {
+  let poll: ReturnType<typeof setInterval> | undefined;
+  let ctx: AudioContext | undefined;
+  const cleanup = () => {
+    clearTimeout(cap);
+    clearInterval(poll);
+    void ctx?.close().catch(() => {});
+  };
+  const stop = () => {
+    cleanup();
+    if (!session.aborted && rec.state === "recording") rec.stop();
+  };
+  const cap = setTimeout(stop, AUTO_CAP_MS);
+  session.cleanup = cleanup;
+  try {
+    // shortcut: without a working AudioContext only the cap ends it
+    ctx = globalThis.AudioContext ? new globalThis.AudioContext() : undefined;
+    if (!ctx) return;
+    void ctx.resume?.().catch(() => {});
+    const analyser = ctx.createAnalyser();
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    let spoke = false;
+    let quietSince = Date.now();
+    poll = setInterval(() => {
+      analyser.getFloatTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
+      if (rms > SPEECH_RMS) {
+        spoke = true;
+        quietSince = Date.now();
+      } else if (spoke && Date.now() - quietSince >= PAUSE_MS) stop();
+    }, 100);
+  } catch {
+    void ctx?.close().catch(() => {});
+    ctx = undefined; // the cap still ends it
+  }
+}
 
 /** Null when the browser cannot record audio. */
 export function createRecorder(stt: (audio: Blob, lang: Lang) => Promise<string>): Recogniser | null {
@@ -11,6 +54,7 @@ export function createRecorder(stt: (audio: Blob, lang: Lang) => Promise<string>
   let current: Session | null = null;
   const end = (s: Session, how: "stopped" | "aborted") => {
     s[how] = true;
+    s.cleanup?.();
     if (s.rec?.state === "recording") s.rec.stop();
   };
 
@@ -49,6 +93,7 @@ export function createRecorder(stt: (audio: Blob, lang: Lang) => Promise<string>
             }
           };
           rec.start();
+          if (h.endOnPause) autoStop(stream, session, rec);
         },
         (err: unknown) => {
           if (session.aborted) return;

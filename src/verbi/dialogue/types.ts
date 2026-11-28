@@ -54,7 +54,7 @@ export type Effect =
   | { type: "earcon"; name: EarconName } // playEarcon(name)
   | { type: "vibrate"; name: HapticName } // haptic(name)
   | { type: "navigate"; screen: Screen }
-  | { type: "listen"; on: boolean }
+  | { type: "listen"; on: boolean; auto?: boolean; discard?: boolean } // auto: opened by Munshi after a question, so it ends itself; discard (on:false): Cancel, drop the audio and any result
   | { type: "timer"; seconds: number } // runtime sends one `tick` per second until `timer_stop`
   | { type: "timer_stop" }
   | ({ type: "api" } & ApiCall);
@@ -68,7 +68,7 @@ export type DialogueEvent =
   | { type: "heard"; text: string } // final transcript (or a dev-injected utterance)
   | { type: "no_speech" }
   | { type: "speech_error"; error: SpeechError }
-  | { type: "spoken" } // TTS queue drained
+  | { type: "spoken"; listen?: boolean } // TTS queue drained; `listen`: the session allows opening the mic after a question
   // screens and gestures (menu picks, two-finger repeat, cancel gesture, Scam X-ray text)
   | { type: "intent"; intent: Intent }
   | { type: "hold_complete" } // thumbprint hold finished on the confirm screen
@@ -126,6 +126,7 @@ export type State = {
   privacy: PrivacyMode | null; // null until onboarding: nothing sensitive is spoken
   ear: boolean; // ear mode: in Private mode, private lines play at the ear from recorded clips
   frozen: boolean;
+  expectsAnswer: boolean; // the last line was a question (ask_payee / ask_amount): listen once it has been spoken
   lang: Lang; // what Munshi speaks; the session starts it from currentLang()
 };
 
@@ -139,6 +140,7 @@ export const initialState = (over: Partial<State> = {}): State => ({
   privacy: null,
   ear: false,
   frozen: false,
+  expectsAnswer: false,
   lang: "en",
   ...over,
 });

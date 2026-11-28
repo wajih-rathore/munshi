@@ -25,6 +25,8 @@ function nativeCtor(): RecognitionCtor | undefined {
   return g.SpeechRecognition ?? g.webkitSpeechRecognition;
 }
 
+const AUTO_CAP_MS = 8000;
+
 export const isWebSpeechSupported = () => nativeCtor() !== undefined;
 
 // Spec error codes -> ours. "aborted" is our own abort() and stays silent.
@@ -44,10 +46,11 @@ const ERRORS: Record<string, SpeechError | "no_speech"> = {
 export function createWebSpeech(lang?: string): Recogniser | null {
   const Ctor = nativeCtor();
   if (!Ctor) return null;
-  let current: { rec: NativeRecognition; settled: boolean } | null = null;
+  let current: { rec: NativeRecognition; settled: boolean; clearCap: () => void } | null = null;
   const drop = () => {
     if (!current) return;
     current.settled = true; // no callback for a dropped session
+    current.clearCap();
     current.rec.abort();
     current = null;
   };
@@ -56,7 +59,7 @@ export function createWebSpeech(lang?: string): Recogniser | null {
     start(h) {
       drop();
       const rec = new Ctor();
-      const session = { rec, settled: false };
+      const session = { rec, settled: false, clearCap: () => clearTimeout(cap) };
       current = session;
       const settle = (fn: () => void) => {
         if (session.settled) return;
@@ -65,7 +68,9 @@ export function createWebSpeech(lang?: string): Recogniser | null {
       };
       let heard = "";
       rec.lang = lang ?? (currentLang() === "ur" ? "ur-PK" : "en-IN");
-      rec.continuous = true; // keep listening while the finger is down
+      rec.continuous = !h.endOnPause; // keep listening while the finger is down; an auto-opened mic stops at the first pause
+      let cap: ReturnType<typeof setTimeout> | undefined;
+      if (h.endOnPause) cap = setTimeout(() => rec.stop(), AUTO_CAP_MS); // nothing heard: onend then reports no_speech
       rec.interimResults = true;
       rec.maxAlternatives = 1;
       rec.onresult = (e) => {
@@ -74,11 +79,16 @@ export function createWebSpeech(lang?: string): Recogniser | null {
         h.onInterim?.(heard);
       };
       rec.onerror = (e) => {
+        clearTimeout(cap);
         if (e.error === "aborted") return;
         const kind = ERRORS[e.error] ?? "unavailable";
         settle(() => (kind === "no_speech" ? h.onNoSpeech() : h.onError(kind)));
       };
-      rec.onend = () => settle(() => (heard ? h.onFinal(heard) : h.onNoSpeech()));
+      rec.onend = () => settle(() => {
+          clearTimeout(cap);
+          if (heard) h.onFinal(heard);
+          else h.onNoSpeech();
+        });
       try {
         rec.start();
       } catch {
