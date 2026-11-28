@@ -5,7 +5,7 @@ export const DEMO_FACES = {
   wajih: "/demo/faces/f2.svg",
   aliAan: "/demo/faces/f3.svg",
   sagar: "/demo/faces/f4.svg",
-  akif: "/demo/faces/f5.svg",
+  akif: "/demo/faces/f6.svg",
   bilalAhmed: "/demo/faces/f6.svg",
   groceryStore: "/demo/faces/f7.svg",
   lesco: "/demo/faces/f8.svg",
