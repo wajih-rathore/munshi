@@ -1,36 +1,76 @@
 # Munshi
 
-Banking for people that banking apps leave out.
+**Talk to your bank in Urdu or English, point your camera at a bill, and approve with your fingerprint. Built for people who can't read a screen.**
 
-Live: https://askmunshi.vercel.app
+[Live app](https://askmunshi.vercel.app) · Track 3: FinTech & Financial Inclusion, Capital Youth Expo 2026 · Team Noctis, FAST University, Islamabad
 
-Track 3: FinTech & Financial Inclusion (Capital Youth Expo 2026 hackathon)
+<p align="center">
+  <img src="docs/screenshots/bank-home.png" width="200" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay">
+  <img src="docs/screenshots/payment-readback.png" width="200" alt="Munshi asking in Urdu to confirm a Rs 5,000 payment, with a fingerprint to hold">
+  <img src="docs/screenshots/bill-read.png" width="200" alt="Munshi reading a paper bill aloud and showing its amount">
+  <img src="docs/screenshots/scam-pause.png" width="200" alt="Munshi pausing a payment to warn about a possible scam">
+</p>
 
-## What it is
+Munshi is a voice-and-camera banking companion that lives inside a bank's app as a "Talk to your bank" button. It is shown here inside a demo bank, Sahulat Bank. It is for blind and low-vision people, people who can't read, elderly customers, and the families who look after them.
 
-Munshi is a voice and camera banking companion that lives inside a bank's app. It is for blind and low-vision people, people who can't read, and elderly parents. You talk to it and point your camera at a bill, a rupee note or a QR code. You approve a payment by holding your thumb on the screen, then using your phone's fingerprint. That approval is bound to the exact payee and amount. Family Guard lets a trusted relative approve or block risky transfers on their own phone. Munshi is private by design.
+## The problem
 
-This is a hackathon prototype. Everything is real except the bank: passkeys, camera, QR decoding, AI and guardian alerts are real; the bank (Sahulat Bank) and its money are simulated.
+- **Banking apps assume you can read the screen.** 27.3% of adults in Pakistan have an account (11.9% of women). 37% of people aged 10+ can't read, 4.3 million have difficulty seeing, and 13.5 million are 60 or older (groups overlap). Sources: World Bank Findex 2025, Pakistan Economic Survey 2025-26, Census 2023 (PBS).
+- **Blind customers are shut out.** In a survey of 120 blind and low-vision people in Pakistan, 58.3% were denied digital banking at their first request and 53.3% were blocked by CAPTCHA/OTP logins. Source: Dr Muhammad Shabbir, "Banking on Rights" (SSRN 6645999).
+- **Help means giving up your privacy.** Only 17.5% of those respondents can use an ATM without help. Relying on a helper exposes balances and salary dates, and one helper used that to make himself a regular go-between for withdrawals (same survey).
 
-See everything it can do: [FEATURES.md](FEATURES.md)
+## What it does
+
+Full list, with what is live and what is still being tested: [FEATURES.md](FEATURES.md).
+
+**Just say it**
+- Hold anywhere on the screen and speak: "What's my balance?", "Send five thousand to Ali Aan." It asks instead of guessing.
+- Urdu and Roman Urdu are understood, and every screen can show Urdu script (the Urdu wording still needs a native speaker's review).
+- Before money moves it reads back the amount, the name and the last four digits of the account. If speech fails, you count out rupee notes by tapping.
+
+**Point and pay**
+- Point the camera at an electricity or gas bill (English or Urdu). Munshi guides you, reads the company, amount and due date, and one tap pays it.
+- It recognises rupee notes and scans Raast and shop QR codes, checking the account holder's name with the bank.
+
+**Protection built in**
+- Your voice can't move money. Every payment needs a fingerprint signed for that exact person and amount.
+- Scam pause: a large payment to someone new during a phone call makes Munshi stop and ask. Scam X-ray explains a suspicious message.
+- Family Guard: a trusted relative approves or blocks risky transfers on their own phone. Nothing is approved automatically.
+
+**Private by design**
+- In Private mode, names and amounts are spoken only into your earphones and never shown on screen.
+- The bank gets structured payment fields only, never your voice. No audio or transcripts are stored.
+
+## How a payment is approved
+
+Voice proposes, the fingerprint decides. When you ask to pay, Munshi reads the payment back, then you hold your thumb on the screen and use the phone's fingerprint lock. That passkey (WebAuthn) signs the exact payee and amount. If anyone changes the amount, swaps the payee or replays an old approval, the bank rejects it.
 
 ## Try it
 
-- https://askmunshi.vercel.app/bank : start here. Sign in with your phone's fingerprint.
-- https://askmunshi.vercel.app/verbi : Munshi itself. Add `?dev=1` to type instead of speaking.
-- https://askmunshi.vercel.app/guardian : the family member's phone.
-- https://askmunshi.vercel.app/console : presenter view. It shows what a bystander sees, what she hears, what the bank received, and live attacks.
-- https://askmunshi.vercel.app/dev/screens : every screen state.
+Open https://askmunshi.vercel.app on an Android phone with Chrome and sign in with the phone's fingerprint. Munshi opens from the "Talk to your bank" button (it lives at `/verbi`; add `?dev=1` to type instead of speaking). Step-by-step test scripts: [docs/user-testing.md](docs/user-testing.md).
 
-Reset the demo: the Reset button on /console.
+1. **Balance and pay.** Hold the screen and say "What's my balance?", then "Send five thousand to Ali Aan." Check the read-back, hold your thumb, use your fingerprint. Other payees: Akif Jawad, Wajih Rathore, Sagar Mehmood.
+2. **Point and pay.** Choose Pay bill and point the camera at a printed bill from [`public/demo/bills`](public/demo/bills), or Scan for the printed test QR codes in [`public/demo/qr`](public/demo/qr). Test codes only, no real money moves.
+3. **Scam pause and Family Guard.** On a second phone open `/guardian` (the guardian is Wajih) and turn on alerts. On the first, tick "On a call" with `?dev=1` and say "send fifty thousand to Bilal Ahmed". Munshi pauses; the guardian can block it.
+4. **Presenter view.** `/console` shows what a bystander sees, what the user hears, what the bank received, and live attacks. Its Reset button restores the demo.
 
-## Found a bug?
+## What's real, what's simulated
 
-Open an issue: https://github.com/wajih-rathore/munshi/issues/new/choose
+- **Real:** passkeys, camera, QR decoding, on-device OCR, speech, AI models, and guardian alerts.
+- **Simulated:** the bank (Sahulat Bank), its balance and payees. Bill payments and Raast transfers use the shapes of real Pakistani payment APIs but go to the simulated bank. The guardian-decision and demo-reset routes are unauthenticated because this is a demo.
 
-Say what you did, what you expected, what happened, and your phone and browser.
+## Tech stack
 
-## Run it locally
+| Layer | What we used |
+|---|---|
+| App | Next.js, React, TypeScript, Tailwind CSS, Motion |
+| Speech and AI | Groq (Whisper, gpt-oss, Qwen, Prompt Guard), Zod-validated output; Uplift AI and Edge read-aloud voices for speech |
+| Camera | OpenCV.js, jscanify, Tesseract.js (on-device OCR), BarcodeDetector with jsQR fallback |
+| Security | WebAuthn passkeys via SimpleWebAuthn |
+| State and hosting | Upstash Redis, Vercel |
+| Tests | Vitest, Playwright |
+
+## Run locally
 
 Needs Node 24 and pnpm (the version is pinned in `package.json`).
 
@@ -39,11 +79,9 @@ pnpm install
 pnpm dev                 # http://localhost:3000 (/bank is the host bank app, /verbi is Munshi)
 ```
 
-No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored). See `.env.example`. To have Munshi speak Urdu on every device, set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID`; without them it uses the device's own Urdu voice. `TTS_DAILY_LIMIT` (default 300) caps provider calls per day; over it the device voice is used. English lines are spoken with a natural Microsoft Edge neural voice by default, with no key (`TTS_PROVIDER_EN=off` turns it off; see docs/10-working-on-munshi.md).
+No keys are needed. Without `GROQ_API_KEY` the server uses a mock AI provider. Put real keys in `.env.local` (gitignored); see `.env.example`. To have Munshi speak Urdu on every device, set `TTS_PROVIDER=uplift`, `UPLIFT_API_KEY` and `UPLIFT_VOICE_ID`; without them it uses the device's own Urdu voice. `TTS_DAILY_LIMIT` (default 300) caps provider calls per day; over it the device voice is used. English lines are spoken with a Microsoft Edge neural voice by default, with no key (`TTS_PROVIDER_EN=off` turns it off; see [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md)).
 
-The product is called Munshi. The code paths still say `verbi` (folders, the `/verbi` route, storage keys).
-
-## Test it
+The code paths still say `verbi` (folders, the `/verbi` route, storage keys): that was the project's earlier name.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test   # what CI runs
@@ -51,7 +89,7 @@ pnpm build && pnpm start -p 3000 &         # or let playwright.config.ts start i
 PW_CHROMIUM_PATH=/usr/bin/chromium pnpm e2e
 ```
 
-Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) first. Design and architecture notes are in [docs/](docs/).
+Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) first. Design and architecture notes are in [docs/](docs/). Found a bug? [Open an issue](https://github.com/wajih-rathore/munshi/issues/new/choose).
 
 ## Third-party APIs, libraries and assets (disclosure)
 
@@ -103,4 +141,16 @@ Contributors: read [docs/10-working-on-munshi.md](docs/10-working-on-munshi.md) 
 - In Private mode, names and amounts are never shown on Munshi screens.
 - The guardian-decision and demo-reset routes are unauthenticated because this is a demo.
 
-Built with AI coding assistance (Claude Code).
+## AI assistance disclosure
+
+Built with AI coding assistance (Claude Code). It was used to write and review code, tests and docs throughout the project, and the team directed and checked the work. The AI models the product calls at runtime are listed in the table above.
+
+## Built during the hackathon
+
+Munshi was designed and built by the team between 16 and 28 November 2026 for Capital Youth Expo 2026. No part of it existed before the hackathon window. All third-party code, services and assets are listed above.
+
+The problem research rests on Dr Muhammad Shabbir's survey "Banking on Rights" (SSRN 6645999). Thank you.
+
+## Team
+
+Team Noctis, FAST University, Islamabad: Akif Jawad, Wajih Rathore, Ali Aan Khowaja, Sagar Mehmood.
