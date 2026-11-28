@@ -8,8 +8,8 @@ File names are neutral IDs, never a person's name: an image address shows up in 
 |---|---|---|
 | `f1.svg` | Nasreen Akhtar (Ammi, the user) | profile, Verbi home |
 | `f2.svg` | Hamza Akhtar (son, guardian) | Family Guard alert |
-| `f3.svg` | Ali Khan (glasses, light skin, blue) | payee |
-| `f4.svg` | Ali Raza (curly hair, beard, dark skin, orange) | payee; must not be confused with Ali Khan |
+| `f3.svg` | Ali Aan (glasses, light skin, blue) | payee |
+| `f4.svg` | Ali Raza (curly hair, beard, dark skin, orange) | payee; must not be confused with Ali Aan |
 | `f5.svg` | "Bilal" / MUHAMMAD BILAL TRADERS (grey beard, green) | payee with a title mismatch |
 | `f6.svg` | Bilal Ahmed (purple) | new payee in the scam scenario |
 | `f7.svg` | Grocery store | payee |

@@ -22,17 +22,17 @@ describe("runtime", () => {
 
   it("drives a full payment against the fixtures", async () => {
     const { d, said } = setup();
-    d.dispatch({ type: "heard", text: "send 5000 to ali khan" });
+    d.dispatch({ type: "heard", text: "send 5000 to ali aan" });
     await vi.waitFor(() => expect(d.getState().flow.kind).toBe("confirm"));
     d.dispatch({ type: "hold_complete" });
     await vi.waitFor(() => expect(d.getState().flow).toMatchObject({ kind: "done", outcome: "paid" }));
-    expect(said()).toContain(t.paid(words(5000), "Ali Khan"));
+    expect(said()).toContain(t.paid(words(5000), "Ali Aan"));
   });
 
   it("ticks the cancel window into the confirm step", async () => {
     vi.useFakeTimers();
     const { d, said } = setup();
-    d.dispatch({ type: "heard", text: "send 25000 to ali khan" }); // medium risk in the fixtures
+    d.dispatch({ type: "heard", text: "send 25000 to ali aan" }); // medium risk in the fixtures
     await vi.waitFor(() => expect(d.getState().flow.kind).toBe("cancel_window"));
     await vi.advanceTimersByTimeAsync(10_000);
     expect(d.getState().flow.kind).toBe("confirm");

@@ -9,7 +9,7 @@ import { mirrorScreen, pickEvent, toContext, toView, type Local } from "./view";
 const LOCAL: Local = { answered: null, rate: "normal", detail: "short", cameraTone: true, ear: false };
 const prepared = (over: Partial<PaymentIntent> = {}): Prepared => ({
   paymentIntent: {
-    id: "pi-1", kind: "transfer", payeeId: "ali-khan", payeeName: "Ali Khan", accountTitle: "ALI KHAN", accountTail: "4521",
+    id: "pi-1", kind: "transfer", payeeId: "ali-aan", payeeName: "Ali Aan", accountTitle: "ALI AAN", accountTail: "4521",
     amount: 5000, currency: "PKR", nonce: "n", expiresAt: new Date(Date.now() + 60_000).toISOString(), status: "pending",
     risk: { level: "high", reasons: ["This is a new person."], cooldownSeconds: 0, requiresGuardian: true }, readBack: "",
     ...over,
@@ -28,7 +28,7 @@ describe("engine state -> screen", () => {
 
   it("confirm: read-back while speaking, then ready; signing, receipt and the bank's reason", () => {
     const p = prepared();
-    const payee = { name: "Ali Khan", photo: DEMO_FACES.aliKhan };
+    const payee = { name: "Ali Aan", photo: DEMO_FACES.aliAan };
     expect(toView(at("confirm", { kind: "confirm", prepared: p }, { phase: "speaking" }), LOCAL)).toEqual({ screen: "confirm", payee, amount: 5000, state: "readback" });
     expect(toView(at("confirm", { kind: "confirm", prepared: p }), LOCAL)).toMatchObject({ state: "ready" });
     expect(toView(at("confirm", { kind: "cancel_window", prepared: p, left: 7 }), LOCAL)).toMatchObject({ state: "cooldown", secondsLeft: 7 });
@@ -88,7 +88,7 @@ describe("fresh passkey challenge (B3: re-prepare when under 15 s remain)", () =
 
   it("signs as prepared while 15 s or more remain", async () => {
     const { fresh, spy, p } = setup(40);
-    await fresh.prepare({ kind: "transfer", payeeId: "p-ali-khan", amount: 5000 });
+    await fresh.prepare({ kind: "transfer", payeeId: "p-ali-aan", amount: 5000 });
     await fresh.confirm(p);
     expect(spy.prepare).toHaveBeenCalledTimes(1);
     expect(spy.confirm).toHaveBeenCalledWith(p);
@@ -96,7 +96,7 @@ describe("fresh passkey challenge (B3: re-prepare when under 15 s remain)", () =
 
   it("prepares the same payment again, silently, when under 15 s remain", async () => {
     const { fresh, spy, p } = setup(10);
-    const body = { kind: "transfer" as const, payeeId: "p-ali-khan", amount: 5000 };
+    const body = { kind: "transfer" as const, payeeId: "p-ali-aan", amount: 5000 };
     await fresh.prepare(body);
     await fresh.confirm(p);
     expect(spy.prepare).toHaveBeenLastCalledWith(body);
@@ -106,7 +106,7 @@ describe("fresh passkey challenge (B3: re-prepare when under 15 s remain)", () =
 
   it("never re-prepares a guardian-approved payment (that would ask the guardian again)", async () => {
     const { fresh, spy, p } = setup(5, "awaiting_guardian");
-    await fresh.prepare({ kind: "transfer", payeeId: "p-ali-khan", amount: 50000 });
+    await fresh.prepare({ kind: "transfer", payeeId: "p-ali-aan", amount: 50000 });
     await fresh.confirm(p);
     expect(spy.confirm).toHaveBeenCalledWith(p);
   });

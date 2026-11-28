@@ -23,7 +23,7 @@ Automated tests cover the logic. These checks need a person and a real Android p
 **Bills and QR codes:** printing is best. Otherwise open them full screen on the laptop:
 - Bill: https://askmunshi.vercel.app/demo/bills/A_english.png
 - Shop QR code (Al-Madina Store, Rs 1,200): https://askmunshi.vercel.app/demo/qr/test-merchant-al-madina-store-rs1200.png
-- Ali Khan's QR code: https://askmunshi.vercel.app/demo/qr/test-p2p-ali-khan.png
+- Ali Aan's QR code: https://askmunshi.vercel.app/demo/qr/test-p2p-ali-aan.png
 
 **How Munshi's controls work**
 - The **first tap speaks** the button's name. **Tap again** (or hold) to use it.
@@ -47,10 +47,10 @@ Automated tests cover the logic. These checks need a person and a real Android p
    - Learn the sounds: listen to each.
 3. Hold and say **"what's my balance"**.
    - Pass: you hear "eighty four thousand three hundred fifty rupees".
-4. Say **"send five thousand to Ali Khan"**. Listen to the read-back, hold the thumbprint, then your fingerprint.
+4. Say **"send five thousand to Ali Aan"**. Listen to the read-back, hold the thumbprint, then your fingerprint.
    - Pass: you hear "Done", and the bank home shows **Rs 79,350**.
 5. Say **"send 5000 to Ali"**.
-   - Pass: it asks **"Ali Khan or Ali Raza?"** Answer it, then say "cancel".
+   - Pass: it asks **"Ali Aan or Ali Raza?"** Answer it, then say "cancel".
 6. Say **"what did I spend yesterday"**.
    - Pass: it reads a recent payment.
 7. Repeat steps 3–4 in a **noisy room** and in a **quiet room**.
@@ -82,8 +82,8 @@ Automated tests cover the logic. These checks need a person and a real Android p
    - Pass: you hear guidance ("move closer…") and soft beeps that speed up, then a steady tone, then the bill is read out (LESCO, Rs 12,847, due 18 December). Tap **Pay this bill** to pay it.
 2. Say **"scan a QR code"** and point at the shop code.
    - Pass: it says **Al-Madina Store, Rs 1,200**.
-3. Point at **Ali Khan's** code.
-   - Pass: it says **Ali Khan**.
+3. Point at **Ali Aan's** code.
+   - Pass: it says **Ali Aan**.
 4. **Blindfolded test:** close your eyes and frame the bill using only the beeps and voice.
    - Pass: it's read within **20 seconds**, and the spoken prompts are clear over the beeps.
 
@@ -128,7 +128,7 @@ Do this on **the phone you will demo on**, plus any other phones you have.
 1. In Munshi go to Menu → **Settings** → **Language** → **اردو**.
 2. Say each of these, and finish the payment:
    - **"mera balance kitna hai"**
-   - **"Ali Khan ko paanch hazaar bhej do"**
+   - **"Ali Aan ko paanch hazaar bhej do"**
    - **"bijli ka bill dena hai"**
    - **"ruk jao"**
 3. Check what you hear:
@@ -149,7 +149,7 @@ Do this test last.
 2. In Munshi go to Settings → **Screen reader: on**.
 3. Do these four tasks:
    - Ask for the **balance**.
-   - **Pay Ali Khan**: on the thumbprint, **double-tap twice**, or double-tap and hold.
+   - **Pay Ali Aan**: on the thumbprint, **double-tap twice**, or double-tap and hold.
    - Do the **scam pause** from T2.
    - **Cancel**.
 4. Pass when all of these hold:

@@ -101,7 +101,7 @@ export function Gallery() {
           <Section id="people" title="People">
             <ul className="flex gap-4">
               {[
-                { name: "Ali Khan", photo: DEMO_FACES.aliKhan },
+                { name: "Ali Aan", photo: DEMO_FACES.aliAan },
                 { name: "Ali Raza", photo: DEMO_FACES.aliRaza },
                 { name: "Bilal", photo: DEMO_FACES.bilalTraders },
                 { name: "Hamza Akhtar", photo: DEMO_FACES.hamza },
@@ -129,11 +129,11 @@ export function Gallery() {
             </Card>
             <ul className="divide-y divide-divider bg-raised">
               <ListRow
-                title="Ali Khan"
+                title="Ali Aan"
                 detail="12 Nov · Sent"
-                leading={<Face name="Ali Khan" photo={DEMO_FACES.aliKhan} size="sm" decorative />}
+                leading={<Face name="Ali Aan" photo={DEMO_FACES.aliAan} size="sm" decorative />}
                 trailing={<Amount value={-2000} />}
-                onClick={did("Row: Ali Khan")}
+                onClick={did("Row: Ali Aan")}
               />
               <ListRow
                 title="Salary"
@@ -236,7 +236,7 @@ export function Gallery() {
           <div id="v-hold" className="flex flex-col gap-4 border-t-2 border-divider py-8">
             <h2 className="px-6 text-title">Hold to confirm (live)</h2>
             <div className="flex flex-col items-center gap-2">
-              <Face name="Ali Khan" photo={DEMO_FACES.aliKhan} size="xl" decorative />
+              <Face name="Ali Aan" photo={DEMO_FACES.aliAan} size="xl" decorative />
               <p className="text-v-lg text-balance text-center">Confirm payment?</p>
             </div>
             <ThumbprintHold className="h-[26rem]" onConfirm={did("Thumbprint confirmed")} onCancel={did("Thumbprint cancelled")} />

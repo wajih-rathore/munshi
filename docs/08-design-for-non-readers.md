@@ -26,7 +26,7 @@ Ideation from 2026-11-27. These are design requirements; DESIGN.md must absorb t
    - Where an amount must appear (the host bank app; Open or low-vision mode), show **big digits plus the rupee note colours**.
    - Pakistani notes are known by colour: Rs 10 green, 20 orange, 50 purple, 100 red, 500 deep green, 1000 blue, 5000 mustard/brown. Use stylised note chips, not banknote photos.
 7. **"Count it like cash."** This is the amount picker when speech fails: tap note chips to build the amount. "5000, 5000, 1000" makes Rs 11,000, spoken back as it builds. It's a mental model everyone already has.
-8. **Faces, not names.** Payees show a photo or a coloured avatar and are spoken by name. "Ali Khan" and "Ali Raza" look different, not just read differently.
+8. **Faces, not names.** Payees show a photo or a coloured avatar and are spoken by name. "Ali Aan" and "Ali Raza" look different, not just read differently.
 9. **The thumbprint is a signature people already use.** People who can't sign use a thumb impression (*angootha*) on documents.
    - The **hold-to-confirm control is a thumbprint** that fills as you hold.
    - It's culturally familiar, it says "I am signing this", and it maps onto the passkey.

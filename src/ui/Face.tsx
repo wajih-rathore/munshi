@@ -10,7 +10,7 @@ const SIZE = {
   xl: { box: "size-24 text-[2.125rem]", px: 96 },
 } as const;
 
-/** "Ali Khan" -> "AK", "Hamza" -> "H", "MUHAMMAD BILAL TRADERS" -> "MT". */
+/** "Ali Aan" -> "AA", "Hamza" -> "H", "MUHAMMAD BILAL TRADERS" -> "MT". */
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (!words.length) return "";

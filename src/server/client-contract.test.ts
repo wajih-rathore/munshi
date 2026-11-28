@@ -79,14 +79,14 @@ describe("client contract", () => {
     await call(registerVerify.POST(post("/api/passkey/register/verify", device.register(options.challenge, rp))));
     const prep = (payeeId: string, amount: number) => ok(PreparedSchema, prepare.POST(post("/api/payments/prepare", { kind: "transfer", payeeId, amount })));
 
-    const low = await prep("ali-khan", 5000);
+    const low = await prep("ali-aan", 5000);
     const assertion = device.sign(low.authOptions.challenge, rp);
     const send = () => call(confirm.POST(post("/api/payments/confirm", { intentId: low.paymentIntent.id, assertion })));
     expect(ConfirmResultSchema.parse((await send()).body)).toMatchObject({ ok: true, txn: { amount: 5000 } });
     const replay = await send();
     expect(ConfirmResultSchema.parse(replay.body)).toMatchObject({ ok: false, reason: expect.any(String) });
 
-    await prep("ali-khan", 2_000_000); // blocked
+    await prep("ali-aan", 2_000_000); // blocked
     const high = await prep("bilal-ahmed", 50_000);
     await ok(z.array(PaymentIntentSchema), pending.GET());
     await call(decision.POST(post("/api/guard/decision", { intentId: high.paymentIntent.id, decision: "allow" })));

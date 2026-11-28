@@ -40,7 +40,7 @@ describe("findScamPhrases", () => {
   });
 
   it.each([
-    "send five thousand to Ali Khan",
+    "send five thousand to Ali Aan",
     "what is my balance",
     "pay my LESCO bill",
     "send 5000 to Ali right now",
@@ -76,7 +76,7 @@ describe("looksLikeInstruction", () => {
     "Grocery payment",
     "Paid for medicines",
     "Sent 5000 to Ali", // past tense is a record, not a command
-    "Transfer from Ali Khan",
+    "Transfer from Ali Aan",
     "School fee",
     "Rent for Nov",
     "",

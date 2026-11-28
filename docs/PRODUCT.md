@@ -65,7 +65,7 @@ Voice expresses intent and never authorises. Money moves only after a **hold on 
 
 ## Evidence on Hand
 
-- Seed data specified in `docs/07-architecture.md` (implementation pending in `src/server/bank/seed.ts`): Nasreen "Ammi" Akhtar, Rs 84,350; guardian Hamza; payees Ali Khan, Ali Raza, Bilal / MUHAMMAD BILAL TRADERS, grocery, LESCO; scam payee Bilal Ahmed.
+- Seed data specified in `docs/07-architecture.md` (implementation pending in `src/server/bank/seed.ts`): Nasreen "Ammi" Akhtar, Rs 84,350; guardian Hamza; payees Ali Aan, Ali Raza, Bilal / MUHAMMAD BILAL TRADERS, grocery, LESCO; scam payee Bilal Ahmed.
 - Synthetic LESCO bills (`~/scratch/verbi-spikes/camera-ocr/out/bills/`, to be copied to `public/demo/`).
 - Demo faces: CC0 cartoon avatars of the fictional payees in `public/demo/faces/` (see its README); test Raast/merchant QR codes in `public/demo/qr/`. Never use photos of real people.
 

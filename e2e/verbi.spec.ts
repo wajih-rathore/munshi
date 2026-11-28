@@ -80,46 +80,46 @@ test.beforeEach(async ({ context, request, page }) => {
   await expect(page.getByRole("button", { name: /talk to munshi/i })).toBeVisible();
 });
 
-test("(b) send five thousand to Ali Khan: read-back, thumbprint, passkey, paid", async ({ page }) => {
+test("(b) send five thousand to Ali Aan: read-back, thumbprint, passkey, paid", async ({ page }) => {
   await shot(page, "b2-home");
   await say(page, "what's my balance");
   await heardSay(page, /^You have eighty four thousand three hundred fifty rupees\.$/);
-  await say(page, "send five thousand to Ali Khan");
-  await heardSay(page, /^Send five thousand rupees to Ali Khan\. Account name .*ending 4 5 2 1\.$/i);
+  await say(page, "send five thousand to Ali Aan");
+  await heardSay(page, /^Send five thousand rupees to Ali Aan\. Account name .*ending 4 5 2 1\.$/i);
   await expect(page.getByRole("heading", { name: "Confirm payment?" })).toBeVisible();
   await shot(page, "b3-confirm");
   await hold(page, page.getByRole("button", { name: /hold your thumb here/i }));
-  await heardSay(page, /^Done\. five thousand rupees paid to Ali Khan\.$/i);
+  await heardSay(page, /^Done\. five thousand rupees paid to Ali Aan\.$/i);
   await expect(page.getByRole("heading", { name: "Sent" })).toBeVisible();
   await shot(page, "b3-sent");
   expect(await balance(page)).toBe(84_350 - 5000);
   // What the console shows: her words and Verbi's, and the bank's structured fields only.
   const mirror = (await (await page.request.get("/api/events?channel=mirror")).json()) as { type: string; payload: { text?: string } }[];
   expect(mirror.filter((e) => e.type === "caption").map((e) => e.payload.text)).toEqual(
-    expect.arrayContaining(["send five thousand to Ali Khan", expect.stringMatching(/paid to Ali Khan/)]),
+    expect.arrayContaining(["send five thousand to Ali Aan", expect.stringMatching(/paid to Ali Aan/)]),
   );
 });
 
 // Urdu: the same flow with verbi.lang = "ur", spoken in Roman Urdu (typed through ?dev=1). What Munshi says and
 // shows is Urdu, with amounts in Urdu words.
-test("(b) in Urdu: balance, send five thousand to Ali Khan, thumbprint, paid", async ({ page }) => {
+test("(b) in Urdu: balance, send five thousand to Ali Aan, thumbprint, paid", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("verbi.lang", "ur"));
   await page.reload();
   const surface = page.locator('[data-surface="verbi"]');
   await expect(surface).toHaveAttribute("lang", "ur");
   await expect(surface).toHaveAttribute("dir", "rtl");
   // Only names, "Munshi", "Rs" and the guardian may be in Latin script on a Munshi screen.
-  const english = async () => (await page.locator("main").innerText()).replace(/Munshi|Hamza|Ali Khan|Rs/g, "").match(/[A-Za-z]{2,}/g);
+  const english = async () => (await page.locator("main").innerText()).replace(/Munshi|Hamza|Ali Aan|Rs/g, "").match(/[A-Za-z]{2,}/g);
 
   await say(page, "mera balance kitna hai");
   await heardSay(page, new RegExp(`^${urDialogue.balance(amountInWordsUr(84_350))}$`));
   expect(await english()).toBeNull();
-  await say(page, "Ali Khan ko paanch hazaar bhej do");
-  await heardSay(page, new RegExp(`^Ali Khan کو ${amountInWordsUr(5000)} بھیجیں۔ اکاؤنٹ کا نام .*، آخری نمبر 4 5 2 1۔$`));
+  await say(page, "Ali Aan ko paanch hazaar bhej do");
+  await heardSay(page, new RegExp(`^Ali Aan کو ${amountInWordsUr(5000)} بھیجیں۔ اکاؤنٹ کا نام .*، آخری نمبر 4 5 2 1۔$`));
   await expect(page.getByRole("heading", { name: "ادائیگی کریں؟" })).toBeVisible();
   expect(await english()).toBeNull();
   await hold(page, page.getByRole("button", { name: /یہاں انگوٹھا رکھیں/ }));
-  await heardSay(page, new RegExp(`^${urDialogue.paid(amountInWordsUr(5000), "Ali Khan")}$`));
+  await heardSay(page, new RegExp(`^${urDialogue.paid(amountInWordsUr(5000), "Ali Aan")}$`));
   await expect(page.getByRole("heading", { name: "بھیج دیا" })).toBeVisible();
   expect(await english()).toBeNull();
   expect(await balance(page)).toBe(84_350 - 5000);
@@ -136,8 +136,8 @@ test("(b) with TalkBack: answers in live regions, no speech of its own, thumbpri
 
   await say(page, "what's my balance");
   await told("You have eighty four thousand three hundred fifty rupees.");
-  await say(page, "send five thousand to Ali Khan");
-  await told("Send five thousand rupees to Ali Khan.");
+  await say(page, "send five thousand to Ali Aan");
+  await told("Send five thousand rupees to Ali Aan.");
   await expect(page.getByRole("heading", { name: "Confirm payment?" })).toBeVisible();
   const thumb = page.getByRole("button", { name: /hold your thumb here/i });
   await expect(thumb).toHaveAccessibleDescription(/double-tap twice to sign/i);
@@ -145,11 +145,11 @@ test("(b) with TalkBack: answers in live regions, no speech of its own, thumbpri
   await expect(page.getByRole("button", { name: "Press again to sign" })).toBeVisible();
   await page.getByRole("button", { name: "Press again to sign" }).tap(); // the second one signs, then the passkey
   await expect(page.getByRole("heading", { name: "Sent" })).toBeVisible();
-  await told("Done. five thousand rupees paid to Ali Khan.");
+  await told("Done. five thousand rupees paid to Ali Aan.");
   expect(await balance(page)).toBe(84_350 - 5000);
 
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await say(page, "send five thousand to Ali Khan");
+  await say(page, "send five thousand to Ali Aan");
   await expect(thumb).toBeVisible({ timeout: 20_000 });
   await expect(thumb).not.toHaveAttribute("aria-disabled", "true");
   await thumb.dispatchEvent("contextmenu"); // TalkBack's double-tap and hold

@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { Payee } from "@/lib/contracts";
 import { assessRisk, type RiskInput } from "./risk";
 
-const aliKhan: Payee = { id: "ali-khan", nickname: "Ali Khan", accountTitle: "ALI KHAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false };
+const aliAan: Payee = { id: "ali-aan", nickname: "Ali Aan", accountTitle: "ALI AAN", bank: "Sahulat Bank", accountTail: "4521", isNew: false };
 const bilalAhmed: Payee = { id: "bilal-ahmed", nickname: "Bilal Ahmed", accountTitle: "BILAL AHMED", bank: "Sahulat Bank", accountTail: "9032", isNew: true };
 
 const AFTERNOON = new Date("2026-11-27T10:00:00Z"); // 15:00 in Pakistan
 const LATE_NIGHT = new Date("2026-11-27T19:30:00Z"); // 00:30 in Pakistan
 
 const base: RiskInput = {
-  payee: aliKhan,
+  payee: aliAan,
   amount: 5000,
   usualAmount: 5000,
   onCall: false,

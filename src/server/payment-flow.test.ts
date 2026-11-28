@@ -49,21 +49,21 @@ afterEach(() => {
 });
 
 describe("payment flow", () => {
-  it("happy path: Rs 5,000 to Ali Khan executes after hold + passkey", async () => {
-    const { status, body } = await prepareTransfer("ali-khan", 5000);
+  it("happy path: Rs 5,000 to Ali Aan executes after hold + passkey", async () => {
+    const { status, body } = await prepareTransfer("ali-aan", 5000);
     expect(status).toBe(200);
-    expect(body.paymentIntent).toMatchObject({ payeeName: "Ali Khan", amount: 5000, currency: "PKR", status: "pending" });
-    expect(body.paymentIntent.readBack).toBe("Send 5000 rupees to Ali Khan. Account name Ali Khan, ending 4 5 2 1.");
+    expect(body.paymentIntent).toMatchObject({ payeeName: "Ali Aan", amount: 5000, currency: "PKR", status: "pending" });
+    expect(body.paymentIntent.readBack).toBe("Send 5000 rupees to Ali Aan. Account name Ali Aan, ending 4 5 2 1.");
     expect(body.authOptions.allowCredentials.map((c: { id: string }) => c.id)).toEqual([device.credential.id]);
 
     const done = await confirmWith(body.paymentIntent.id, device.sign(body.authOptions.challenge, rp));
     expect(done.status).toBe(200);
-    expect(done.body).toMatchObject({ ok: true, balance: 79_350, txn: { amount: 5000, counterparty: "Ali Khan" }, paymentIntent: { status: "executed" } });
+    expect(done.body).toMatchObject({ ok: true, balance: 79_350, txn: { amount: 5000, counterparty: "Ali Aan" }, paymentIntent: { status: "executed" } });
     expect(await balance()).toBe(79_350);
 
     const bankEvents = await channel("bank");
     expect(bankEvents.find((e: { type: string }) => e.type === "payment.authorization").payload).toMatchObject({
-      payeeId: "ali-khan",
+      payeeId: "ali-aan",
       amount: 5000,
       noncePresent: true,
       signatureValid: true,
@@ -79,15 +79,15 @@ describe("payment flow", () => {
   });
 
   it("tamper: an approval signed for Rs 5,000 can't execute a Rs 50,000 intent", async () => {
-    const signed = (await prepareTransfer("ali-khan", 5000)).body;
-    const other = (await prepareTransfer("ali-khan", 50_000)).body;
+    const signed = (await prepareTransfer("ali-aan", 5000)).body;
+    const other = (await prepareTransfer("ali-aan", 50_000)).body;
     const res = await confirmWith(other.paymentIntent.id, device.sign(signed.authOptions.challenge, rp));
     expect(res).toMatchObject({ status: 403, body: { ok: false, code: "wrong_payment", reason: expect.stringMatching(/different payment/) } });
     expect(await balance()).toBe(84_350);
   });
 
   it("replay: the same approval works once", async () => {
-    const { body } = await prepareTransfer("ali-khan", 5000);
+    const { body } = await prepareTransfer("ali-aan", 5000);
     const assertion = device.sign(body.authOptions.challenge, rp);
     expect((await confirmWith(body.paymentIntent.id, assertion)).status).toBe(200);
     const again = await confirmWith(body.paymentIntent.id, assertion);
@@ -97,14 +97,14 @@ describe("payment flow", () => {
 
   it("expiry: the approval window closes after 60 seconds", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const { body } = await prepareTransfer("ali-khan", 5000);
+    const { body } = await prepareTransfer("ali-aan", 5000);
     const assertion = device.sign(body.authOptions.challenge, rp);
     vi.setSystemTime(Date.now() + 61_000);
     expect(await confirmWith(body.paymentIntent.id, assertion)).toMatchObject({ status: 409, body: { reason: expect.stringMatching(/expired/) } });
   });
 
   it("a passkey that isn't enrolled can't approve", async () => {
-    const { body } = await prepareTransfer("ali-khan", 5000);
+    const { body } = await prepareTransfer("ali-aan", 5000);
     const res = await confirmWith(body.paymentIntent.id, createSoftAuthenticator().sign(body.authOptions.challenge, rp));
     expect(res).toMatchObject({ status: 403, body: { ok: false, code: "unknown_passkey" } });
   });
@@ -171,7 +171,7 @@ describe("Family Guard (high risk)", () => {
   });
 
   it("risk 'blocked' can never be approved", async () => {
-    const { body } = await prepareTransfer("ali-khan", 2_000_000);
+    const { body } = await prepareTransfer("ali-aan", 2_000_000);
     expect(body.paymentIntent).toMatchObject({ status: "rejected", risk: { level: "blocked" } });
     expect((await confirmWith(body.paymentIntent.id, device.sign(body.authOptions.challenge, rp))).status).toBe(409);
   });
@@ -179,9 +179,9 @@ describe("Family Guard (high risk)", () => {
 
 describe("freeze", () => {
   it("freezing stops prepare and confirm; unfreezing needs the passkey", async () => {
-    const before = (await prepareTransfer("ali-khan", 5000)).body;
+    const before = (await prepareTransfer("ali-aan", 5000)).body;
     expect((await call(freeze.POST())).body).toEqual({ frozen: true });
-    expect(await prepareTransfer("ali-khan", 5000)).toMatchObject({ status: 423, body: { error: expect.stringMatching(/frozen/) } });
+    expect(await prepareTransfer("ali-aan", 5000)).toMatchObject({ status: 423, body: { error: expect.stringMatching(/frozen/) } });
     expect(await confirmWith(before.paymentIntent.id, device.sign(before.authOptions.challenge, rp))).toMatchObject({ status: 423 });
 
     // A sign-in assertion can't unfreeze: the challenge must be one issued for unfreezing.
@@ -195,6 +195,6 @@ describe("freeze", () => {
     expect(authOptions.userVerification).toBe("required");
     const res = await call(unfreeze.POST(post("/api/account/unfreeze", { assertion: device.sign(authOptions.challenge, rp) })));
     expect(res).toEqual({ status: 200, body: { frozen: false } });
-    expect((await prepareTransfer("ali-khan", 5000)).status).toBe(200);
+    expect((await prepareTransfer("ali-aan", 5000)).status).toBe(200);
   });
 });

@@ -56,8 +56,8 @@ const codes = {
     title: 'Al-Madina Store, Lahore: Rs 1,200',
     payload: merchant({ iban: pkIban('SAHL', '0100234500009117'), mcc: '5411', name: 'Al-Madina Store', city: 'Lahore', amount: '1200.00', bill: 'INV-0042' }),
   },
-  'p2p-ali-khan': {
-    title: 'Person to person: Ali Khan (no amount)',
+  'p2p-ali-aan': {
+    title: 'Person to person: Ali Aan (no amount)',
     payload: p2p({ iban: pkIban('SAHL', '0100234500004521'), fi: 'Sahulat Bank' }),
   },
 };

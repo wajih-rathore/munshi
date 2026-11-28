@@ -73,7 +73,7 @@ describe("voice choice", () => {
 
   it("picks the voice by script, so an English fallback line keeps an English voice", () => {
     expect(speechLanguage("آپ کے پاس پانچ ہزار روپے ہیں۔")).toBe("ur");
-    expect(speechLanguage("Ali Khan یا Ali Raza؟")).toBe("ur");
+    expect(speechLanguage("Ali Aan یا Ali Raza؟")).toBe("ur");
     expect(speechLanguage("Check a message")).toBe("en");
   });
 

@@ -23,7 +23,7 @@ const NO_RISK: RiskAssessment = { level: "low", reasons: [], cooldownSeconds: 0,
 
 /** A pending, armed intent to a known payee, outside the risk/guardian flow (red-team only). */
 async function throwawayIntent(amount: number) {
-  const payee = (await getBank().listPayees()).find((p) => p.id === "ali-khan")!;
+  const payee = (await getBank().listPayees()).find((p) => p.id === "ali-aan")!;
   return createIntent({ kind: "transfer", payee, amount }, NO_RISK, "pending");
 }
 

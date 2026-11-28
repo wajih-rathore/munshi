@@ -90,22 +90,22 @@ describe("fixture client", () => {
     expect((await api.summary()).balance).toBe(84350);
     expect(await api.transactions({ day: "today" })).toHaveLength(1);
     expect((await api.transactions({ count: 10 })).some((x) => x.flaggedMemo)).toBe(true);
-    expect((await api.transactions({ payee: "ali khan" }))[0].counterparty).toBe("ALI KHAN");
+    expect((await api.transactions({ payee: "ali aan" }))[0].counterparty).toBe("ALI AAN");
   });
 
   it("assesses risk like the docs/07 rules", async () => {
     const api = createFixtureApi(now);
     const level = async (payeeId: string, amount: number, onCall = false) =>
       (await api.prepare({ kind: "transfer", payeeId, amount, onCall })).paymentIntent.risk.level;
-    expect(await level("p-ali-khan", 5000)).toBe("low");
-    expect(await level("p-ali-khan", 25000)).toBe("medium");
+    expect(await level("p-ali-aan", 5000)).toBe("low");
+    expect(await level("p-ali-aan", 25000)).toBe("medium");
     expect(await level("p-bilal-ahmed", 50000)).toBe("high");
     expect(await level("p-bilal-ahmed", 500, true)).toBe("high");
   });
 
   it("executes once per prepared payment and moves the balance", async () => {
     const api = createFixtureApi(now);
-    const p = await api.prepare({ kind: "transfer", payeeId: "p-ali-khan", amount: 5000 });
+    const p = await api.prepare({ kind: "transfer", payeeId: "p-ali-aan", amount: 5000 });
     expect((await api.confirm(p)).ok).toBe(true);
     expect((await api.confirm(p)).ok).toBe(false);
     expect((await api.summary()).balance).toBe(79350);
