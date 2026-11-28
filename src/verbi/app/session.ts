@@ -26,7 +26,7 @@ export function createSession(api: VerbiApi, privacy: PrivacyMode, ear = false) 
   // cancel() without an end event, so counting our own utterances would stall.
   const drained = () => {
     const s = typeof speechSynthesis === "undefined" ? null : speechSynthesis;
-    if (!s?.speaking && !s?.pending && speechIdle() && !line) dialogue.dispatch({ type: "spoken" });
+    if (!s?.speaking && !s?.pending && speechIdle() && !line) dialogue.dispatch({ type: "spoken", listen: getSelfVoicing() }); // not with TalkBack: its reading time is unknown, the mic would hear it
   };
 
   // Screen-reader mode: Munshi's lines go to TalkBack through live regions (VerbiApp renders them), never to speech.

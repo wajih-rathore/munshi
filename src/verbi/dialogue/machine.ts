@@ -94,6 +94,10 @@ export function reduce(s: State, e: DialogueEvent): Step {
       ...step.state,
       phase: busy ? "thinking" : says.length ? "speaking" : step.state.phase,
       lastSaid: says.length ? says : step.state.lastSaid,
+      // Only the two question flows; not after silence or a mic error, so a quiet user is not asked again forever.
+      expectsAnswer:
+        (says.length ? e.type !== "no_speech" && e.type !== "speech_error" : step.state.expectsAnswer) &&
+        (step.state.flow.kind === "ask_payee" || step.state.flow.kind === "ask_amount"),
     },
     effects: [...nav, ...step.effects],
   };
@@ -103,11 +107,14 @@ function handle(s: State, e: DialogueEvent): Step {
   const f = s.flow;
   switch (e.type) {
     case "talk_start":
-      return { state: { ...s, phase: "listening" }, effects: [{ type: "silence" }, { type: "listen", on: true }, ...cue("listenStart")] };
+      return { state: { ...s, phase: "listening", expectsAnswer: false }, effects: [{ type: "silence" }, { type: "listen", on: true }, ...cue("listenStart")] };
     case "talk_end":
       return { state: { ...s, phase: "thinking" }, effects: [{ type: "listen", on: false }, ...cue("listenStop")] };
     case "spoken":
-      return s.phase === "speaking" ? { state: { ...s, phase: "idle" }, effects: [] } : same(s);
+      if (s.phase !== "speaking") return same(s);
+      // A question has been said: open the mic so she can answer without holding. Voice still never authorises a payment.
+      if (e.listen && s.expectsAnswer) return { state: { ...s, phase: "listening", expectsAnswer: false }, effects: [{ type: "listen", on: true }, ...cue("listenStart")] };
+      return { state: { ...s, phase: "idle", expectsAnswer: false }, effects: [] };
     case "heard":
       return heard(s, e.text);
     case "no_speech":

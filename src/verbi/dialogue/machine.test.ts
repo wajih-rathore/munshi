@@ -193,6 +193,42 @@ describe("history", () => {
   });
 });
 
+describe("auto-listen after a question", () => {
+  const listening = (e: Effect[]) => e.some((x) => x.type === "listen" && x.on);
+
+  it("flags the questions and listens once they are spoken, not before", () => {
+    const asked = run(PRIVATE, ...send("Ali", 5000));
+    expect(asked.s.expectsAnswer).toBe(true);
+    const missing = run(PRIVATE, ...send("Ali Khan", 0));
+    expect(missing.s.flow.kind).toBe("ask_amount");
+    expect(missing.s.expectsAnswer).toBe(true);
+    expect(listening(asked.effects)).toBe(false);
+    const after = run(asked.s, { type: "spoken", listen: true });
+    expect(listening(after.effects)).toBe(true);
+    expect(after.s).toMatchObject({ phase: "listening", expectsAnswer: false });
+  });
+
+  it("does not listen when the session says no (screen-reader mode)", () => {
+    const after = run(run(PRIVATE, ...send("Ali", 5000)).s, { type: "spoken" });
+    expect(listening(after.effects)).toBe(false);
+    expect(after.s.phase).toBe("idle");
+  });
+
+  it("is not set by information or by the payment confirmation", () => {
+    expect(run(PRIVATE, heard("what is my balance")).s.expectsAnswer).toBe(false);
+    const confirm = run(PRIVATE, ...send("Ali Khan", 5000), { type: "prepared", prepared: prepared("low") });
+    expect(confirm.s.flow.kind).toBe("confirm");
+    expect(confirm.s.expectsAnswer).toBe(false);
+    expect(listening(run(confirm.s, { type: "spoken", listen: true }).effects)).toBe(false);
+  });
+
+  it("stops after silence, and when the question is cancelled", () => {
+    const asked = run(PRIVATE, ...send("Ali", 5000)).s;
+    expect(reduce(asked, { type: "no_speech" }).state.expectsAnswer).toBe(false);
+    expect(run(asked, { type: "intent", intent: { type: "cancel" } }).s.expectsAnswer).toBe(false);
+  });
+});
+
 describe("send money", () => {
   it("happy path: resolve, prepare, read back, hold, passkey, receipt", () => {
     let r = run(PRIVATE, ...send("Ali Khan", 5000));
