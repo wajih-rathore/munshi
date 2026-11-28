@@ -26,6 +26,7 @@ export function Home({ autoOpen, justSignedIn }: { autoOpen: boolean; justSigned
   const mark = useRef<HTMLSpanElement>(null);
   const [launch, setLaunch] = useState<{ slab: DOMRect; mark: DOMRect } | null>(null);
   const [hidden, setHidden] = useState(false);
+  const [said, setSaid] = useState(""); // live-region text; the region exists empty so the change is announced
 
   const openVerbi = useCallback(() => {
     if (slab.current && mark.current)
@@ -40,9 +41,11 @@ export function Home({ autoOpen, justSignedIn }: { autoOpen: boolean; justSigned
   };
 
   useEffect(() => {
-    if (!justSignedIn) return;
-    heading.current?.focus(); // the sign-in button is gone: land on the new screen's heading
-    if (!autoOpen) return;
+    heading.current?.focus(); // after sign-in or a reload, land on this screen's heading
+  }, []);
+
+  useEffect(() => {
+    if (!justSignedIn || !autoOpen) return;
     const t = setTimeout(openVerbi, 800); // let the bank home register before Verbi takes over
     return () => clearTimeout(t);
   }, [justSignedIn, autoOpen, openVerbi]);
@@ -70,7 +73,10 @@ export function Home({ autoOpen, justSignedIn }: { autoOpen: boolean; justSigned
             <p className="text-caption text-white/80">{enBank.balance}</p>
             <button
               type="button"
-              onClick={() => setHidden(!hidden)}
+              onClick={() => {
+                setHidden(!hidden);
+                setSaid(hidden ? enBank.srShown : enBank.srHidden);
+              }}
               className="-mr-3 inline-flex min-h-12 items-center gap-2 rounded-control px-3 text-caption font-semibold active:bg-cobalt-deep focus-visible:outline-white"
             >
               {hidden ? <Eye aria-hidden className="size-5" /> : <EyeOff aria-hidden className="size-5" />}
@@ -78,6 +84,9 @@ export function Home({ autoOpen, justSignedIn }: { autoOpen: boolean; justSigned
               <span className="sr-only">{enBank.balanceWord}</span>
             </button>
           </div>
+          <p role="status" className="sr-only">
+            {said}
+          </p>
           {!data ? (
             <p className="font-digits text-amount text-white/80">—</p>
           ) : hidden ? (
