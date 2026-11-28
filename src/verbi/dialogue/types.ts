@@ -85,6 +85,7 @@ export type DialogueEvent =
   | { type: "account"; frozen: boolean } // freeze / unfreeze answered
   | { type: "understood"; result: IntentResult }
   | { type: "summary"; summary: AccountSummary }
+  | { type: "set_frozen"; frozen: boolean } // the bank still has transfers frozen (read on open)
   | { type: "history"; txns: Txn[]; now: number }
   | { type: "payees"; payees: Payee[] }
   | { type: "prepared"; prepared: Prepared }
