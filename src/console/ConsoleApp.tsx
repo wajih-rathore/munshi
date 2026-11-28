@@ -41,6 +41,7 @@ import {
   EventsResponse,
   LedgerResponse,
   resetFeed,
+  shouldStick,
   type Attack,
   type Feed,
   type LedgerRow,
@@ -239,10 +240,23 @@ const EARCON_TONE: Record<string, string> = {
 };
 
 function Captions({ lines }: { lines: Line[] }) {
+  const list = useRef<HTMLOListElement>(null);
+  const stuck = useRef(true);
+  useEffect(() => {
+    const el = list.current;
+    if (el && stuck.current) el.scrollTop = el.scrollHeight;
+  }, [lines]);
   if (!lines.length) return <p className="text-stage-body text-stage-text-2">{t.quiet}</p>;
   return (
-    // Roll-up: newest at the bottom; older lines fade out at the top instead of being cut mid-glyph.
-    <ol className="flex h-full flex-col justify-end gap-5 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_6rem)]">
+    // Newest at the bottom; scroll up for older lines. They fade at the top instead of being cut mid-glyph.
+    <ol
+      ref={list}
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        stuck.current = shouldStick(el.scrollTop, el.scrollHeight, el.clientHeight);
+      }}
+      className="flex h-full flex-col gap-5 overflow-y-auto [&>li:first-child]:mt-auto [mask-image:linear-gradient(to_bottom,transparent,black_6rem)]"
+    >
       {lines.map((line) => (
         <motion.li
           key={line.id}

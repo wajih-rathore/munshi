@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VerbiEvent } from "@/lib/contracts";
-import { applyEvents, bankFields, EMPTY_FEED, EventsResponse, MAX_LINES, resetFeed } from "./feed";
+import { applyEvents, bankFields, EMPTY_FEED, EventsResponse, MAX_LINES, resetFeed, shouldStick } from "./feed";
 
 let seq = 0;
 const ev = (channel: VerbiEvent["channel"], type: string, payload: unknown): VerbiEvent => ({ id: ++seq, ts: "2026-11-27T10:00:00Z", channel, type, payload });
@@ -24,10 +24,16 @@ describe("captions", () => {
     ]);
   });
 
-  it("rolls up to the last few lines and skips malformed or repeated events", () => {
-    const events = Array.from({ length: 6 }, (_, i) => ev("mirror", "caption", { speaker: "verbi", text: `line ${i}` }));
+  it("rolls up to the last lines and skips malformed or repeated events", () => {
+    const events = Array.from({ length: MAX_LINES + 2 }, (_, i) => ev("mirror", "caption", { speaker: "verbi", text: `line ${i}` }));
     const feed = applyEvents(EMPTY_FEED, [...events, ev("mirror", "caption", { speaker: "bank", text: "x" }), ...events]);
-    expect(feed.lines.map((l) => l.text)).toEqual(["line 2", "line 3", "line 4", "line 5"].slice(-MAX_LINES));
+    expect(feed.lines.map((l) => l.text)).toEqual(Array.from({ length: MAX_LINES }, (_, i) => `line ${i + 2}`));
+  });
+
+  it("sticks to the bottom only when the reader is within 40 px of it", () => {
+    expect(shouldStick(500, 1000, 500)).toBe(true);
+    expect(shouldStick(460, 1000, 500)).toBe(true);
+    expect(shouldStick(100, 1000, 500)).toBe(false);
   });
 
   it("tracks the bystander screen, ignoring unknown states", () => {
