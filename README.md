@@ -4,7 +4,7 @@
 
 **A banking companion for blind, low-vision and elderly people, and anyone who can't read a screen.** Talk to your bank in Urdu or English, point your camera at a bill, and approve with your fingerprint.
 
-[**Live app**](https://askmunshi.vercel.app) · [**Demo video**](https://youtu.be/xKc9KiSpgVA) · Track 3: FinTech & Financial Inclusion, Capital Youth Expo 2026 · Team Noctis, FAST University, Islamabad
+[**Live app**](https://askmunshi.vercel.app) · [**Demo video**](https://youtu.be/xKc9KiSpgVA) · [**Pitch deck (PDF)**](docs/pitch/deck/Munshi-pitch-deck.pdf) · Track 3: FinTech & Financial Inclusion, Capital Youth Expo 2026 · Team Noctis, FAST University, Islamabad
 
 Munshi lives inside a bank's app as a "Talk to your bank" button (shown here in a demo bank, Sahulat Bank). It is for blind and low-vision people, people who can't read, elderly customers, and the families who look after them.
 
@@ -65,6 +65,25 @@ Open https://askmunshi.vercel.app on an Android phone with Chrome and sign in wi
 
 - **Real:** passkeys, camera, QR decoding, on-device OCR, speech, AI models, and guardian alerts.
 - **Simulated:** the bank (Sahulat Bank), its balance and payees. Bill payments and Raast transfers use the shapes of real Pakistani payment APIs but go to the simulated bank. The guardian-decision and demo-reset routes are unauthenticated because this is a demo.
+
+## Why a simulated bank, and the SBP Regulatory Sandbox
+
+- Real customer accounts and payment rails are open only to licensed banks and payment providers, and rightly so. A student team should not, and cannot, touch real customers' money or data.
+- Munshi is built to plug in. It talks to the bank only through one interface, `BankAdapter` ([src/server/bank/adapter.ts](src/server/bank/adapter.ts)).
+- The demo bank (Sahulat Bank) uses the shapes of real Pakistani payment APIs (Raast transfers, bill payments). A licensed partner connects by implementing one adapter, not by rebuilding Munshi.
+- The route to such a partner and to real customers is the State Bank of Pakistan's Regulatory Sandbox. We are applying to cohort 2 (deadline 30 Nov 2026).
+- Its first theme, AI in Financial Services, names "AI agents that initiate and execute payments within an explicit customer mandate" ([SBP Cohort 2 Themes Brief](https://www.sbp.org.pk/assets/document/RSB_2_-_Themes_Brief.pdf)). Munshi does exactly that: the voice AI proposes, and every payment needs the customer's fingerprint-signed mandate for that exact payee and amount.
+- SBP's evaluation also scores consumer utility, including accessibility "with focus to the disadvantaged groups" ([Guidelines](https://www.sbp.org.pk/assets/document/RegulatorySandboxGuidlines.pdf), [FAQs](https://www.sbp.org.pk/assets/document/RSB-FAQs.pdf), [cohort 2 press release](https://www.sbp.org.pk/assets/documents/press-release/PR-02-Oct-2026.pdf)).
+- SBP already requires accessible banking for blind customers: CPD Circular 6 of 2014 and BC&CPD Circular 5 of 2021 (Annexure-E).
+
+## How Munshi meets the judging criteria
+
+| Criterion | Evidence |
+|---|---|
+| **Innovation & Creativity** | Voice and camera banking inside the bank's own app, in Urdu and English. A scam pause during phone calls, [Family Guard](FEATURES.md) approvals from a relative's phone, and Private mode (names and amounts only in earphones). Payment notes that try to give orders are read out, never obeyed. |
+| **Technical Execution & Functionality** | [Live app](https://askmunshi.vercel.app). 1136 unit tests (Vitest, 45 files) and 21 end-to-end browser tests (Playwright, `e2e/`). Passkey (WebAuthn) signing per payee and amount. AI via Groq with a mock fallback when no key is set. On-device OCR and vision (Tesseract.js, OpenCV.js). Real-phone checks: [TESTING.md](TESTING.md). |
+| **Real-World Impact & Viability** | [The problem numbers](#the-problem): 4.3 million Pakistanis have difficulty seeing, and 58.3% of surveyed blind people were denied digital banking. Banks are the customers: Munshi plugs into a bank's app through one adapter. Backed by SBP's accessibility circulars and the SBP Regulatory Sandbox application (cohort 2). Runs on any Android phone in Chrome, nothing to install. |
+| **Presentation, UI/UX & Pitch Clarity** | [Demo video](https://youtu.be/xKc9KiSpgVA) (1:41, under the 2-minute limit) and [pitch deck (PDF)](docs/pitch/deck/Munshi-pitch-deck.pdf). Every screen speaks itself and works by touch, hold and voice. Accessible design: [docs/DESIGN.md](docs/DESIGN.md). |
 
 ## Tech stack
 
@@ -157,6 +176,15 @@ Built with AI coding assistance (Claude Code). It was used to write and review c
 Munshi was designed and built by the team between 16 and 28 November 2026 for Capital Youth Expo 2026. No part of it existed before the hackathon window. All third-party code, services and assets are listed above.
 
 The problem research rests on Dr Muhammad Shabbir's survey "Banking on Rights" (SSRN 6645999). Thank you.
+
+## Submission checklist (Capital Youth Expo 2026 rulebook)
+
+- ✅ Public repo with a clear README (this file).
+- ✅ Live deployment: https://askmunshi.vercel.app
+- ✅ Video walkthrough under 2 minutes (1:41): https://youtu.be/xKc9KiSpgVA
+- ✅ Slide deck PDF: [docs/pitch/deck/Munshi-pitch-deck.pdf](docs/pitch/deck/Munshi-pitch-deck.pdf)
+- ✅ AI coding assistants and all third-party APIs and libraries disclosed: [AI assistance](#ai-assistance-disclosure), [third-party list](#third-party-apis-libraries-and-assets-disclosure)
+- ✅ Core logic built in the 16-28 Nov 2026 window (first commit: 2026-11-27, see [Built during the hackathon](#built-during-the-hackathon))
 
 ## Team
 
