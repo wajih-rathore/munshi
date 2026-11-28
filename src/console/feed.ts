@@ -52,7 +52,10 @@ export type Feed = {
   transcriptReceived: boolean;
 };
 
-export const MAX_LINES = 4; // broadcast roll-up
+export const MAX_LINES = 200; // keeps the whole conversation scrollable; older lines drop off
+
+// Follow new lines only while the reader is at (or within 40 px of) the bottom.
+export const shouldStick = (scrollTop: number, scrollHeight: number, clientHeight: number) => scrollHeight - scrollTop - clientHeight <= 40;
 export const MAX_REQUESTS = 3;
 
 export const EMPTY_FEED: Feed = {
