@@ -18,7 +18,7 @@ h1,h2{font-family:"Inter Tight","Inter",sans-serif;font-weight:700;letter-spacin
 h2{font-size:38px;line-height:1.1;margin-bottom:8px}
 h2 em{font-style:normal;color:var(--blue)}
 .sub{font-size:16px;color:var(--mut);margin-bottom:24px}
-.row{display:flex;gap:20px}
+.row{display:flex;gap:20px}.row>.col{flex:1 1 0;min-width:0}
 .col{flex:1}
 .num{font-weight:700;font-size:15px;color:var(--blue);border-top:3px solid var(--yel);padding-top:10px;margin-bottom:8px}
 .col h3{font-size:19px;font-weight:700;margin-bottom:6px}
@@ -59,10 +59,10 @@ td:first-child{color:var(--blue);font-weight:700;width:230px}
 <h2>Banking apps assume you can <em>read the screen.</em></h2>
 <div style="height:30px"></div>
 <div class="row">
-<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:38px;color:var(--blue);line-height:1.1;white-space:nowrap">27.3%</div><p style="margin-top:10px">adults in Pakistan with an account (11.9% of women)</p></div>
-<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:38px;color:var(--blue);line-height:1.1;white-space:nowrap">37%</div><p style="margin-top:10px">people aged 10+ who can't read</p></div>
-<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:38px;color:var(--blue);line-height:1.1;white-space:nowrap">4.3 million</div><p style="margin-top:10px">people with difficulty seeing</p></div>
-<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:38px;color:var(--blue);line-height:1.1;white-space:nowrap">13.5 million</div><p style="margin-top:10px">aged 60 or older</p></div>
+<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:31px;color:var(--blue);line-height:1.1;white-space:nowrap">27.3%</div><p style="margin-top:10px">adults in Pakistan with an account (11.9% of women)</p></div>
+<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:31px;color:var(--blue);line-height:1.1;white-space:nowrap">37%</div><p style="margin-top:10px">people aged 10+ who can't read</p></div>
+<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:31px;color:var(--blue);line-height:1.1;white-space:nowrap">4.3 million</div><p style="margin-top:10px">people with difficulty seeing</p></div>
+<div class="box y col"><div style="font-family:'Inter Tight','Inter',sans-serif;font-weight:700;font-size:31px;color:var(--blue);line-height:1.1;white-space:nowrap">13.5 million</div><p style="margin-top:10px">aged 60 or older</p></div>
 </div>
 <p class="src" style="position:absolute;left:56px;bottom:44px">World Bank Findex 2025 · Pakistan Economic Survey 2025-26 · Census 2023 (PBS). Groups overlap; not additive.</p>
 <div class="pg">02</div>
@@ -134,7 +134,7 @@ td:first-child{color:var(--blue);font-weight:700;width:230px}
 <div class="lab">Protection</div>
 <div class="phone" style="position:absolute;left:56px;top:48px;width:230px"><img src="assets/d-scam.png"></div>
 <div style="margin-left:330px">
-<h2>Stops the scam call <em>mid-payment.</em></h2>
+<h2>Stops the scam call <em style="white-space:nowrap">mid-payment.</em></h2>
 <div style="height:16px"></div>
 <div class="col" style="margin-bottom:14px"><div class="num">Scam pause</div><p>A large payment to someone new during a phone call makes Munshi stop and ask.</p></div>
 <div class="col" style="margin-bottom:14px"><div class="num">Family Guard</div><p>A trusted family member approves or blocks on their own phone. Nothing is approved automatically.</p></div>
