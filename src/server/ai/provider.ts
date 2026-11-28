@@ -10,7 +10,7 @@ import { MockProvider } from "./mock";
 export type IntentContext = {
   onCall?: boolean; // client flag "on a call"
   pending?: Intent; // the half-finished intent we asked about, e.g. send_money missing an amount
-  candidates?: string[]; // names offered in the last question ("Ali Aan or Ali Raza?")
+  candidates?: string[]; // names offered in the last question ("Ali Aan or Ali Qureshi?")
 };
 
 /**

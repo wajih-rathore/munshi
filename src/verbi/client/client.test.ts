@@ -115,7 +115,7 @@ describe("fixture client", () => {
     const api = createFixtureApi(now);
     const parse = async (text: string) => (await api.intent(text)).intent;
     expect(await parse("send 5000 to Ali")).toEqual({ type: "send_money", payee: "ali", amount: 5000 });
-    expect(await parse("send money to Bilal")).toEqual({ type: "send_money", payee: "bilal", amount: 0 });
+    expect(await parse("send money to Akif")).toEqual({ type: "send_money", payee: "akif", amount: 0 });
     expect(await parse("pay my electricity bill")).toEqual({ type: "pay_bill" });
     expect(await parse("what note is this")).toEqual({ type: "scan", mode: "note" });
     expect(await parse("what did I spend yesterday")).toEqual({ type: "history", day: "yesterday" });

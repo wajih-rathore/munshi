@@ -7,15 +7,15 @@ import type { Person, VerbiContext, VerbiView } from "./view";
 
 export const DEMO_PEOPLE = {
   ali: { name: "Ali Aan", photo: DEMO_FACES.aliAan, tone: 0 },
-  bilalSaid: { name: "Bilal" }, // what she said: no photo, an initials face
-  bilalTraders: { name: "MUHAMMAD BILAL TRADERS", photo: DEMO_FACES.bilalTraders },
+  zahidSaid: { name: "Zahid" }, // what she said: no photo, an initials face
+  zahidTraders: { name: "MUHAMMAD ZAHID TRADERS" }, // a made-up business title, for the mismatch screen only
   bilalAhmed: { name: "Bilal Ahmed", photo: DEMO_FACES.bilalAhmed },
   lesco: { name: "LESCO", photo: DEMO_FACES.lesco },
-  hamza: { name: "Hamza", photo: DEMO_FACES.hamza },
+  wajih: { name: "Wajih", photo: DEMO_FACES.wajih },
 } satisfies Record<string, Person>;
 
 const P = DEMO_PEOPLE;
-export const DEMO_CTX: VerbiContext = { privacy: "private", audio: "earphones", guardian: P.hamza, frozen: false };
+export const DEMO_CTX: VerbiContext = { privacy: "private", audio: "earphones", guardian: P.wajih, frozen: false };
 
 export type DemoEntry = { id: string; title: string; view: VerbiView; ctx: VerbiContext };
 
@@ -49,7 +49,7 @@ const entries: [string, string, VerbiView, VerbiContext?][] = [
   ["b3-readback", "B3 Confirm: read-back", { ...pay, state: "readback" }],
   ["b3-ready", "B3 Confirm: ready to hold", { ...pay, state: "ready" }],
   ["b3-ready-open", "B3 Confirm: Open mode", { ...pay, state: "ready" }, open],
-  ["b3-mismatch", "B3 Confirm: name mismatch", { screen: "confirm", payee: P.bilalTraders, amount: 3000, state: "mismatch", said: P.bilalSaid }],
+  ["b3-mismatch", "B3 Confirm: name mismatch", { screen: "confirm", payee: P.zahidTraders, amount: 3000, state: "mismatch", said: P.zahidSaid }],
   ["b3-cooldown", "B3 Confirm: cancel window", { ...pay, state: "cooldown", secondsLeft: 8 }],
   ["b3-signing", "B3 Confirm: signing", { ...pay, state: "signing" }],
   ["b3-success", "B3 Confirm: receipt", { ...pay, state: "success" }],
@@ -73,7 +73,7 @@ const entries: [string, string, VerbiView, VerbiContext?][] = [
   ["b7-scam", "B7 Scam X-ray: scam", { screen: "scam", state: "verdict", verdict: "scam", quote, reasons: [enCoreLib.scamReasons.aid, enCoreLib.scamReasons.secrecy] }],
   ["b7-scam-open", "B7 Scam X-ray: scam, Open mode", { screen: "scam", state: "verdict", verdict: "scam", quote, reasons: [enCoreLib.scamReasons.aid, enCoreLib.scamReasons.secrecy] }, open],
   ["b7-suspicious", "B7 Scam X-ray: suspicious", { screen: "scam", state: "verdict", verdict: "suspicious", quote: "Your account will be blocked today. Call this number now.", reasons: [enCoreLib.scamReasons.urgency] }],
-  ["b7-ok", "B7 Scam X-ray: no scam signs", { screen: "scam", state: "verdict", verdict: "ok", quote: "Ammi, I will come home at 7. Hamza", reasons: [] }],
+  ["b7-ok", "B7 Scam X-ray: no scam signs", { screen: "scam", state: "verdict", verdict: "ok", quote: "Ammi, I will come home at 7. Wajih", reasons: [] }],
 
   ["b8-settings-1", "B8 Settings: page 1", { screen: "settings", rate: "normal", detail: "short", cameraTone: true, ear: false }],
   ["b8-settings-2", "B8 Settings: page 2", { screen: "settings", rate: "normal", detail: "short", cameraTone: true, ear: false, page: 1 }],

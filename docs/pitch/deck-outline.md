@@ -31,10 +31,10 @@ Source labels: **PRIMARY** = official data or docs. **SECONDARY** = news or vend
 - **People who cannot read well, and elderly customers:** a speaking, camera-reading banking surface.
 - **Their families:** Family Guard puts a son or daughter in the loop on risky transfers.
 
-**Notes (20 s):** Persona: Nasreen Akhtar (Ammi), with her son Hamza as guardian. The "a blind person hands a stranger their PIN" hook has no source in `docs/03`: tell it as a scenario or replace it with a real quote before Dec 2. We have not yet tested with blind users (see `judge-qa.md` Q8). Say who is *in* the room (blindfolded teammate) so nobody thinks that is a user study.
+**Notes (20 s):** Persona: Nasreen Akhtar (Ammi), with her guardian Wajih. The "a blind person hands a stranger their PIN" hook has no source in `docs/03`: tell it as a scenario or replace it with a real quote before Dec 2. We have not yet tested with blind users (see `judge-qa.md` Q8). Say who is *in* the room (blindfolded teammate) so nobody thinks that is a user study.
 
 ## 4. One product, four pillars
-- **Speak:** "send five thousand to Ali"; repair dialogues ("Ali Aan or Ali Raza?"); spoken answers.
+- **Speak:** "send five thousand to Ali"; repair dialogues ("How much should I send?"); spoken answers.
 - **See:** the camera guides you ("move left... hold still... captured"), reads paper bills, identifies notes, reads Raast and merchant QR codes aloud.
 - **Guard and Private:** the fingerprint signs the exact payee and amount; Family Guard alerts a guardian; sensitive details go only to the earphone, the screen stays black.
 

@@ -46,21 +46,20 @@ const BANK_FIELDS = new Set([
 beforeEach(() => seed(getStore()));
 
 describe("seeded account", () => {
-  it("is Nasreen Akhtar with Rs 84,350 and guardian Hamza Akhtar", async () => {
+  it("is Nasreen Akhtar with Rs 84,350 and guardian Wajih Rathore", async () => {
     expect(await getBank().getSummary()).toEqual({
       holderName: "Nasreen Akhtar",
       accountTail: "6021",
       balance: 84_350,
       currency: "PKR",
-      guardianName: "Hamza Akhtar",
+      guardianName: "Wajih Rathore",
       frozen: false,
     });
   });
 
-  it("has the demo payees, including the title mismatch and the new scam payee", async () => {
+  it("has the four team members, the shop and the new scam payee", async () => {
     const payees = await getBank().listPayees();
-    expect(payees.map((p) => p.nickname)).toEqual(["Ali Aan", "Ali Raza", "Bilal", "Madina General Store", "Bilal Ahmed"]);
-    expect(payees.find((p) => p.nickname === "Bilal")?.accountTitle).toBe("MUHAMMAD BILAL TRADERS");
+    expect(payees.map((p) => p.nickname)).toEqual(["Ali Aan", "Sagar Mehmood", "Akif Jawad", "Wajih Rathore", "Madina General Store", "Bilal Ahmed"]);
     expect(payees.find((p) => p.nickname === "Bilal Ahmed")).toMatchObject({ accountTitle: "BILAL AHMED", accountTail: "9032", isNew: true });
   });
 
@@ -80,7 +79,7 @@ describe("seeded account", () => {
     const today = await bank.listTransactions({ day: "today" });
     expect(today.length).toBeGreaterThan(0);
     expect(today.every((t) => pkDay(Date.parse(t.ts)) === pkDay(Date.now()))).toBe(true);
-    expect((await bank.listTransactions({ payee: "ali" })).map((t) => t.counterparty).sort()).toEqual(["Ali Aan", "Ali Raza"]);
+    expect((await bank.listTransactions({ payee: "ali" })).map((t) => t.counterparty)).toEqual(["Ali Aan"]);
     expect(await bank.listTransactions({ count: 2 })).toHaveLength(2);
   });
 

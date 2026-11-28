@@ -27,8 +27,8 @@ import { getPrefs, RATE, saveLang, savePrefs, subscribePrefs, type Prefs } from 
 import { createSession, type Session } from "./session";
 import { mirrorScreen, pickEvent, toContext, toView } from "./view";
 
-// Hamza until the guardian is set in the bank app (GET /api/account/guardian; server seed.ts holds the default)
-const DEMO_GUARDIAN: Person = { name: "Hamza", photo: DEMO_FACES.hamza };
+// Wajih until the guardian is set in the bank app (GET /api/account/guardian; server seed.ts holds the default)
+const DEMO_GUARDIAN: Person = { name: "Wajih", photo: DEMO_FACES.wajih };
 
 const finishOnboarding = () => savePrefs({ onboarded: true });
 

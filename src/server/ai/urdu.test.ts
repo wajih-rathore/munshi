@@ -5,6 +5,7 @@ import * as reset from "@/app/api/demo/reset/route";
 import * as intent from "@/app/api/intent/route";
 import * as stt from "@/app/api/stt/route";
 import type { Intent } from "@/lib/contracts";
+import { BANK_KEYS, PAYEES } from "@/server/bank/seed";
 import { getStore } from "@/server/store/store";
 import { call, ORIGIN, post } from "@/server/testing/http";
 import { parseCommand } from "./mock";
@@ -18,9 +19,9 @@ describe("MockProvider: Roman Urdu and Urdu", () => {
     ["Ali Aan ko paanch hazaar bhej do", { type: "send_money", payee: "Ali Aan", amount: 5000 }],
     ["علی آن کو پانچ ہزار بھیج دو", { type: "send_money", payee: "علی آن", amount: 5000 }],
     ["Ali ko 5000 bhejo.", { type: "send_money", payee: "Ali", amount: 5000 }],
-    ["paanch hazaar Bilal ko bhej dein", { type: "send_money", payee: "Bilal", amount: 5000 }],
-    ["بلال کو دو ہزار بھیجو", { type: "send_money", payee: "بلال", amount: 2000 }],
-    ["Ali Raza ko 2.5 lakh send kar do", { type: "send_money", payee: "Ali Raza", amount: 250_000 }],
+    ["paanch hazaar Akif ko bhej dein", { type: "send_money", payee: "Akif", amount: 5000 }],
+    ["عاکف کو دو ہزار بھیجو", { type: "send_money", payee: "عاکف", amount: 2000 }],
+    ["Sagar ko 2.5 lakh send kar do", { type: "send_money", payee: "Sagar", amount: 250_000 }],
     ["Ali Aan ko paise bhej do", { type: "send_money", payee: "Ali Aan", amount: 0 }],
     ["paise bhejo", { type: "send_money", payee: "", amount: 0 }],
     ["bijli ka bill dena hai", { type: "pay_bill" }],
@@ -33,7 +34,7 @@ describe("MockProvider: Roman Urdu and Urdu", () => {
   });
 
   it("a name with بل in it is not a bill", () => {
-    expect(parseCommand("بلال کو بھیجو")).toEqual({ type: "send_money", payee: "بلال", amount: 0 });
+    expect(parseCommand("بلال احمد کو بھیجو")).toEqual({ type: "send_money", payee: "بلال احمد", amount: 0 });
   });
 });
 
@@ -54,12 +55,22 @@ describe("POST /api/intent in Urdu (keyless)", () => {
     expect(await say(text)).toEqual({ intent: { type: "send_money", payee: "Ali Aan", amount: 5000 }, payeeId: "ali-aan" });
   });
 
-  it("Ali ko 5000 bhejo asks Ali Aan or Ali Raza, and an Urdu answer picks one", async () => {
+  it.each([
+    ["Sagar ko 5000 bhejo", "Sagar Mehmood", "sagar-mehmood"],
+    ["عاکف کو پانچ ہزار بھیج دو", "Akif Jawad", "akif-jawad"],
+    ["وجیہ کو 5000 bhejo", "Wajih Rathore", "wajih-rathore"],
+  ])("%s -> %s with no question", async (text, nickname, payeeId) => {
+    expect(await say(text)).toEqual({ intent: { type: "send_money", payee: nickname, amount: 5000 }, payeeId });
+  });
+
+  it("Ali ko 5000 bhejo asks when two Alis are saved, and an Urdu answer picks one", async () => {
+    const alis = [...PAYEES, { id: "ali-qureshi", nickname: "Ali Qureshi", accountTitle: "ALI QURESHI", bank: "Sahulat Bank", accountTail: "2468", isNew: false }];
+    await getStore().set(BANK_KEYS.payees, alis); // made-up look-alike: the team has only one Ali
     const first = await say("Ali ko 5000 bhejo");
-    expect(first).toMatchObject({ intent: { type: "send_money", payee: "Ali", amount: 5000 }, candidates: ["Ali Aan", "Ali Raza"] });
+    expect(first).toMatchObject({ intent: { type: "send_money", payee: "Ali", amount: 5000 }, candidates: ["Ali Aan", "Ali Qureshi"] });
     expect(first.clarify).toEqual(expect.any(String));
-    const second = await say("علی رضا", { pending: first.intent, candidates: first.candidates });
-    expect(second).toEqual({ intent: { type: "send_money", payee: "Ali Raza", amount: 5000 }, payeeId: "ali-raza" });
+    const second = await say("علی قریشی", { pending: first.intent, candidates: first.candidates });
+    expect(second).toEqual({ intent: { type: "send_money", payee: "Ali Qureshi", amount: 5000 }, payeeId: "ali-qureshi" });
   });
 
   it("ruk jao cancels a pending question", async () => {

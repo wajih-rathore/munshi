@@ -102,9 +102,9 @@ export function Gallery() {
             <ul className="flex gap-4">
               {[
                 { name: "Ali Aan", photo: DEMO_FACES.aliAan },
-                { name: "Ali Raza", photo: DEMO_FACES.aliRaza },
-                { name: "Bilal", photo: DEMO_FACES.bilalTraders },
-                { name: "Hamza Akhtar", photo: DEMO_FACES.hamza },
+                { name: "Sagar Mehmood", photo: DEMO_FACES.sagar },
+                { name: "Akif Jawad", photo: DEMO_FACES.akif },
+                { name: "Wajih Rathore", photo: DEMO_FACES.wajih },
                 { name: "Grocery store", photo: DEMO_FACES.groceryStore },
               ].map((p) => (
                 <li key={p.name} className="flex w-14 flex-col items-center gap-2">
@@ -173,7 +173,7 @@ export function Gallery() {
       {/* ── Verbi (night) ────────────────────────────────── */}
       <Surface kind="verbi" className="mx-auto w-full max-w-[430px]">
         <div id="verbi" className="flex flex-col">
-          <StatusStrip privacy="private" audio="earphones" guardian={{ name: "Hamza", photo: DEMO_FACES.hamza }} />
+          <StatusStrip privacy="private" audio="earphones" guardian={{ name: "Wajih", photo: DEMO_FACES.wajih }} />
           <Section id="v-menu" title="Menu: three at a time">
             <ul className="flex flex-col gap-3">
               {(["balance", "recent", "send"] as ActionKey[]).map((a) => (

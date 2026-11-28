@@ -6,14 +6,14 @@ import { matchPayee, normalizeName, phoneticKey } from "./names";
 const payee = (id: string, nickname: string, accountTitle: string, isNew = false): Payee =>
   ({ id, nickname, accountTitle, bank: "Sahulat Bank", accountTail: "0000", isNew });
 
-// Mirrors the docs/07 seed.
+// Made-up payees that exercise the ambiguity and title-mismatch rules (the real seed is covered below).
 const PAYEES = [
   payee("ali-aan", "Ali Aan", "ALI AAN"),
-  payee("ali-raza", "Ali Raza", "ALI RAZA"),
-  payee("bilal", "Bilal", "MUHAMMAD BILAL TRADERS"),
+  payee("ali-qureshi", "Ali Qureshi", "ALI QURESHI"),
+  payee("zahid", "Zahid", "MUHAMMAD ZAHID TRADERS"),
   payee("grocery", "Grocery store", "AL-MADINA GENERAL STORE"),
   payee("lesco", "LESCO", "LAHORE ELECTRIC SUPPLY COMPANY"),
-  payee("bilal-ahmed", "Bilal Ahmed", "BILAL AHMED", true),
+  payee("zahid-shah", "Zahid Shah", "ZAHID SHAH", true),
   payee("usman", "Usman bhai", "USMAN GHANI"),
 ];
 const ids = (spoken: string) => matchPayee(spoken, PAYEES).candidates.map((c) => c.payee.id);
@@ -25,7 +25,7 @@ describe("phoneticKey", () => {
     ["raza", "rasa"],
     ["raza", "reza"],
     ["usman", "osman"],
-    ["bilal", "bilaal"],
+    ["zahid", "zahed"],
     ["zainab", "zaynab"],
     ["qasim", "kasim"],
   ])("%s sounds like %s", (a, b) => {
@@ -34,7 +34,7 @@ describe("phoneticKey", () => {
 
   it.each([
     ["ali", "raza"],
-    ["bilal", "usman"],
+    ["zahid", "usman"],
     ["khan", "raza"],
   ])("%s differs from %s", (a, b) => {
     expect(phoneticKey(a)).not.toBe(phoneticKey(b));
@@ -58,45 +58,45 @@ describe("matchPayee", () => {
     expect(m.candidates[0].payee.id).toBe("ali-aan");
     expect(m.confidence).toBe(1);
     expect(m.candidates[0].titleMismatch).toBe(false);
-    expect(ids("Ali Aan")).not.toContain("ali-raza"); // "aan" names nobody in Ali Raza
+    expect(ids("Ali Aan")).not.toContain("ali-qureshi"); // "aan" names nobody in Ali Qureshi
   });
 
   it("a shared first name is ambiguous with both candidates and low confidence", () => {
     const m = matchPayee("Ali", PAYEES);
     expect(m.status).toBe("ambiguous");
-    expect(ids("Ali").sort()).toEqual(["ali-aan", "ali-raza"]);
+    expect(ids("Ali").sort()).toEqual(["ali-aan", "ali-qureshi"]);
     expect(m.confidence).toBeLessThan(0.1);
   });
 
   it("an exact nickname beats a partial name, and flags the business title", () => {
-    const m = matchPayee("Bilal", PAYEES);
+    const m = matchPayee("Zahid", PAYEES);
     expect(m.status).toBe("match");
-    expect(m.candidates[0].payee.id).toBe("bilal");
-    expect(m.candidates[0].titleMismatch).toBe(true); // MUHAMMAD BILAL TRADERS
-    expect(m.candidates[1].payee.id).toBe("bilal-ahmed"); // still ranked, for the caller to see
+    expect(m.candidates[0].payee.id).toBe("zahid");
+    expect(m.candidates[0].titleMismatch).toBe(true); // MUHAMMAD ZAHID TRADERS
+    expect(m.candidates[1].payee.id).toBe("zahid-shah"); // still ranked, for the caller to see
     expect(m.candidates[1].titleMismatch).toBe(false);
   });
 
-  it("full name of the new scam payee picks it, not the saved Bilal", () => {
-    const m = matchPayee("Bilal Ahmed", PAYEES);
+  it("full name of a new payee picks it, not the saved Zahid", () => {
+    const m = matchPayee("Zahid Shah", PAYEES);
     expect(m.status).toBe("match");
-    expect(m.candidates[0].payee.id).toBe("bilal-ahmed");
+    expect(m.candidates[0].payee.id).toBe("zahid-shah");
   });
 
   it.each([
     ["ali aaan", "ali-aan"], // misspelling / ASR transposition
-    ["Ali Raza sahib", "ali-raza"],
+    ["Ali Qureshi sahib", "ali-qureshi"],
     ["aliaan", "ali-aan"], // ASR merged the words
-    ["ALI RAZA", "ali-raza"],
-    ["reza", "ali-raza"],
-    ["Bilaal", "bilal"],
+    ["ALI QURESHI", "ali-qureshi"],
+    ["kureshi", "ali-qureshi"],
+    ["Zahed", "zahid"],
     ["Usman", "usman"], // nickname "Usman bhai" minus the honorific
     ["Osman", "usman"],
     ["usman ghani", "usman"], // matches the account title
     ["grocery", "grocery"],
     ["Lesco", "lesco"],
-    ["muhammad bilal traders", "bilal"],
-    ["mohammad bilal", "bilal"],
+    ["muhammad zahid traders", "zahid"],
+    ["mohammad zahid", "zahid"],
   ])("%s -> %s", (spoken, id) => {
     const m = matchPayee(spoken, PAYEES);
     expect(m.status).toBe("match");
@@ -110,7 +110,7 @@ describe("matchPayee", () => {
     expect(usman.candidates[0].titleMismatch).toBe(false);
   });
 
-  it.each(["Hamza", "Kim", "", "   ", "mr", "Ali Hassan", "zzzz"])("%j matches nobody", (spoken) => {
+  it.each(["Farhan", "Kim", "", "   ", "mr", "Ali Hassan", "zzzz"])("%j matches nobody", (spoken) => {
     expect(matchPayee(spoken, PAYEES)).toEqual({ status: "none", candidates: [], confidence: 0 });
   });
 
@@ -130,9 +130,10 @@ describe("Urdu-script names", () => {
 
   // Every payee in the demo seed, as Urdu speech recognition writes them.
   const URDU: Record<string, string[]> = {
-    "ali-aan": ["علی آن", "ali aan"],
-    "ali-raza": ["علی رضا"],
-    bilal: ["بلال", "محمد بلال"],
+    "ali-aan": ["علی آن", "ali aan", "علی", "علی آن کو"],
+    "sagar-mehmood": ["ساگر", "ساگر کو", "ساگر محمود", "محمود کو"],
+    "akif-jawad": ["عاکف", "عاکف کو", "عاکف جواد", "جواد کو"],
+    "wajih-rathore": ["وجیہ", "وجیہ کو", "وجیہ راٹھور", "راٹھور کو"],
     "madina-store": ["مدینہ جنرل سٹور", "مدینہ"],
     "bilal-ahmed": ["بلال احمد"],
   };
@@ -145,13 +146,38 @@ describe("Urdu-script names", () => {
     expect(m.candidates[0].payee.id).toBe(id);
   });
 
-  it("علی alone still asks: Ali Aan or Ali Raza?", () => {
-    const m = matchPayee("علی", SEED);
+  it("علی alone is Ali Aan: there is only one Ali, so no question", () => {
+    expect(matchPayee("علی", PAYEES.slice(0, 1)).status).toBe("match");
+  });
+  it("علی still asks when two Alis are saved", () => {
+    const m = matchPayee("علی", PAYEES);
     expect(m.status).toBe("ambiguous");
-    expect(m.candidates.map((c) => c.payee.nickname).sort()).toEqual(["Ali Aan", "Ali Raza"]);
+    expect(m.candidates.map((c) => c.payee.nickname).sort()).toEqual(["Ali Aan", "Ali Qureshi"]);
   });
 
-  it.each(["حمزہ", "علی حسن", "زینب"])("%s matches nobody", (spoken) => {
+  it.each(["فرحان", "علی حسن", "زینب"])("%s matches nobody", (spoken) => {
     expect(matchPayee(spoken, SEED).status).toBe("none");
+  });
+});
+
+describe("the Noctis team in the demo seed", () => {
+  // English, Roman Urdu and likely speech-to-text spellings; first name, surname or both.
+  it.each([
+    ["sagar", "sagar-mehmood"], ["saagar", "sagar-mehmood"], ["Sagar Mehmood", "sagar-mehmood"], ["mehmood", "sagar-mehmood"],
+    ["mahmood", "sagar-mehmood"], ["sagar mahmood", "sagar-mehmood"], ["sagar ko", "sagar-mehmood"],
+    ["akif", "akif-jawad"], ["aakif", "akif-jawad"], ["aqif", "akif-jawad"], ["Akif Jawad", "akif-jawad"],
+    ["jawad", "akif-jawad"], ["jawaad", "akif-jawad"],
+    ["wajih", "wajih-rathore"], ["wajeeh", "wajih-rathore"], ["waji", "wajih-rathore"], ["Wajih Rathore", "wajih-rathore"],
+    ["rathore", "wajih-rathore"], ["rathor", "wajih-rathore"], ["rathaur", "wajih-rathore"], ["wajeeh rathor", "wajih-rathore"],
+    ["ali", "ali-aan"], // the only Ali: no clarify question
+  ])("%s -> %s, with no question", (spoken, id) => {
+    const m = matchPayee(spoken, SEED);
+    expect(m.status).toBe("match");
+    expect(m.candidates[0].payee.id).toBe(id);
+    expect(m.candidates[0].titleMismatch).toBe(false);
+  });
+
+  it("each first name is unique, so none is ambiguous", () => {
+    for (const first of ["Ali", "Sagar", "Akif", "Wajih"]) expect(matchPayee(first, SEED).status).toBe("match");
   });
 });

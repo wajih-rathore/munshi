@@ -13,10 +13,10 @@ import { initialState, type DialogueEvent, type Effect, type State } from "./typ
 const payee = (id: string, nickname: string, accountTitle: string, isNew = false): Payee => ({
   id, nickname, accountTitle, bank: "Sahulat Bank", accountTail: "4521", isNew,
 });
-const ALI_KHAN = payee("p1", "Ali Aan", "ALI AAN");
-const ALI_RAZA = payee("p2", "Ali Raza", "ALI RAZA");
-const BILAL = payee("p3", "Bilal", "MUHAMMAD BILAL TRADERS");
-const PAYEES = [ALI_KHAN, ALI_RAZA, BILAL];
+const ALI_AAN = payee("p1", "Ali Aan", "ALI AAN");
+const ALI_QURESHI = payee("p2", "Ali Qureshi", "ALI QURESHI");
+const NADEEM = payee("p3", "Nadeem", "MUHAMMAD NADEEM TRADERS");
+const PAYEES = [ALI_AAN, ALI_QURESHI, NADEEM];
 
 const prepared = (level: RiskLevel, over: Partial<PaymentIntent> = {}): Prepared => ({
   paymentIntent: {
@@ -274,12 +274,12 @@ describe("send money", () => {
     expect(r.apis.some((x) => x.call === "confirm")).toBe(false);
   });
 
-  it("ambiguous name: asks 'Ali Aan or Ali Raza?' and uses the answer", () => {
+  it("ambiguous name: asks 'Ali Aan or Ali Qureshi?' and uses the answer", () => {
     let r = run(PRIVATE, ...send("Ali", 5000));
-    expect(r.said).toEqual(["Ali Aan or Ali Raza?"]);
+    expect(r.said).toEqual(["Ali Aan or Ali Qureshi?"]);
     expect(r.apis.some((x) => x.call === "prepare")).toBe(false);
 
-    r = run(r.s, heard("Ali Raza"));
+    r = run(r.s, heard("Ali Qureshi"));
     expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p2", amount: 5000, onCall: false, lang: "en" } }]);
   });
 
@@ -290,7 +290,7 @@ describe("send money", () => {
 
   it("ambiguous name: an unclear answer re-asks, a second one goes to the menu", () => {
     let r = run(PRIVATE, ...send("Ali", 5000), heard("hmm"));
-    expect(r.said.at(-1)).toBe(t.sayOneName(["Ali Aan", "Ali Raza"]));
+    expect(r.said.at(-1)).toBe(t.sayOneName(["Ali Aan", "Ali Qureshi"]));
     r = run(r.s, heard("err"));
     expect(navs(r.effects)).toEqual(["menu"]);
   });
@@ -299,14 +299,14 @@ describe("send money", () => {
     const r = run(PRIVATE, ...send("Zubair", 500));
     expect(r.said).toEqual([t.notFound("Zubair")]);
     expect(r.s.flow.kind).toBe("ask_payee");
-    const next = run(r.s, heard("Bilal"));
+    const next = run(r.s, heard("Nadeem"));
     expect(next.apis.at(-1)).toMatchObject({ call: "prepare", body: { payeeId: "p3" } });
   });
 
   it("title mismatch: warning tone and both names before preparing", () => {
-    const r = run(PRIVATE, ...send("Bilal", 2000));
+    const r = run(PRIVATE, ...send("Nadeem", 2000));
     expect(cues(r.effects)).toContain("warning");
-    expect(r.said).toEqual([t.mismatch("Bilal", "Muhammad Bilal Traders")]);
+    expect(r.said).toEqual([t.mismatch("Nadeem", "Muhammad Nadeem Traders")]);
     expect(r.apis.at(-1)).toMatchObject({ call: "prepare", body: { payeeId: "p3", amount: 2000 } });
   });
 
@@ -487,8 +487,8 @@ describe("screens opened by touch", () => {
   });
 
   it("on Scam X-ray, what is heard is checked as a message, never run as a request", () => {
-    const r = run({ ...PRIVATE, screen: "scam_xray" }, heard("send 50000 to bilal"));
-    expect(r.apis).toEqual([{ type: "api", call: "scam", text: "send 50000 to bilal" }]);
+    const r = run({ ...PRIVATE, screen: "scam_xray" }, heard("send 50000 to bilal ahmed"));
+    expect(r.apis).toEqual([{ type: "api", call: "scam", text: "send 50000 to bilal ahmed" }]);
     expect(run({ ...PRIVATE, screen: "scam_xray" }, heard("cancel")).s.screen).toBe("home");
   });
 });
@@ -631,9 +631,9 @@ describe("Urdu", () => {
     expect(run(UR, intent({ type: "balance" }), { type: "summary", summary }).said).toEqual([ur.balance(urWords(84350))]);
   });
 
-  it("asks 'Ali Aan or Ali Raza?' in Urdu and asks the server for an Urdu read-back", () => {
+  it("asks 'Ali Aan or Ali Qureshi?' in Urdu and asks the server for an Urdu read-back", () => {
     let r = run(UR, ...send("Ali", 5000));
-    expect(r.said).toEqual([ur.whichOne(["Ali Aan", "Ali Raza"])]);
+    expect(r.said).toEqual([ur.whichOne(["Ali Aan", "Ali Qureshi"])]);
     r = run(r.s, heard("Ali Aan"));
     expect(r.apis).toEqual([{ type: "api", call: "prepare", body: { kind: "transfer", payeeId: "p1", amount: 5000, onCall: false, lang: "ur" } }]);
   });

@@ -14,8 +14,8 @@ beforeEach(async () => {
 const save = (body: unknown) => call(guardian.POST(post("/api/account/guardian", body)));
 
 describe("/api/account/guardian", () => {
-  it("is Hamza until someone changes it", async () => {
-    expect((await call(guardian.GET())).body).toEqual({ name: "Hamza", face: "f2", phone: null });
+  it("is Wajih until someone changes it", async () => {
+    expect((await call(guardian.GET())).body).toEqual({ name: "Wajih", face: "f2", phone: null });
   });
 
   it("saves the guardian, normalises the phone and reads it back", async () => {
@@ -31,7 +31,7 @@ describe("/api/account/guardian", () => {
   it.each(["12345", "0200-1234567", "+92 300 12345", "+1 415 555 0100", "0300abc4567"])("rejects the phone %s", async (phone) => {
     const res = await save({ name: "Sana", face: "f4", phone });
     expect(res.status).toBe(400);
-    expect((await call(guardian.GET())).body.name).toBe("Hamza"); // nothing saved
+    expect((await call(guardian.GET())).body.name).toBe("Wajih"); // nothing saved
   });
 
   it("rejects an empty name and a face that is not on the list", async () => {
@@ -40,11 +40,11 @@ describe("/api/account/guardian", () => {
     expect((await save({ name: "Sana", face: "../x", phone: "" })).status).toBe(400);
   });
 
-  it("is put back to Hamza by the demo reset, and never reaches the bank events", async () => {
+  it("is put back to Wajih by the demo reset, and never reaches the bank events", async () => {
     await save({ name: "Sana", face: "f4", phone: "03001234567" });
     expect(JSON.stringify((await call(events.GET(get("/api/events")))).body)).not.toContain("3001234567");
     await call(reset.POST());
-    expect((await call(guardian.GET())).body.name).toBe("Hamza");
+    expect((await call(guardian.GET())).body.name).toBe("Wajih");
   });
 });
 
