@@ -47,7 +47,7 @@ Voice proposes, the fingerprint decides. When you ask to pay, Munshi reads the p
 
 ## Try it
 
-Open https://askmunshi.vercel.app on an Android phone with Chrome and sign in with the phone's fingerprint. Munshi opens from the "Talk to your bank" button (it lives at `/verbi`; add `?dev=1` to type instead of speaking). Step-by-step test scripts: [docs/user-testing.md](docs/user-testing.md).
+Open https://askmunshi.vercel.app on an Android phone with Chrome and sign in with the phone's fingerprint. Munshi opens from the "Talk to your bank" button (it lives at `/verbi`; add `?dev=1` to type instead of speaking). Step-by-step test scripts: [TESTING.md](TESTING.md).
 
 1. **Balance and pay.** Hold the screen and say "What's my balance?", then "Send five thousand to Ali Aan." Check the read-back, hold your thumb, use your fingerprint. Other payees: Akif Jawad, Wajih Rathore, Sagar Mehmood.
 2. **Point and pay.** Choose Pay bill and point the camera at a printed bill from [`public/demo/bills`](public/demo/bills), or Scan for the printed test QR codes in [`public/demo/qr`](public/demo/qr). Test codes only, no real money moves.

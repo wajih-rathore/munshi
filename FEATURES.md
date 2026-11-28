@@ -48,21 +48,9 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 
 ## Needs a human to test
-Automated tests cover the logic, but these can only be judged by a person, on a real Android phone with Chrome. **Step-by-step instructions: [docs/user-testing.md](docs/user-testing.md).** Report what you find as a comment on the linked issue, or [open a new one](https://github.com/wajih-rathore/munshi/issues/new/choose).
+Automated tests cover the logic, but a few things can only be judged by a person on a real Android phone with Chrome: voice in a noisy room, the camera tone, vibrations, TalkBack, hold-to-ear, Urdu wording and notifications.
 
-| What to try | What counts as a pass | Issue |
-|---|---|---|
-| The whole demo on two phones: fingerprint sign-in, speaking to it, paying Ali Aan, the scam pause with the guardian blocking and allowing, a printed bill, both printed QR codes, Scam X-ray, freeze and unfreeze | Every step works without help; the balance changes only after the fingerprint | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
-| Speaking to it in a noisy room and a quiet one | It hears you right, or asks again instead of guessing | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
-| Family Guard notification with the guardian page in the background or the screen locked | The notification arrives, shows no amount or name, and tapping it opens the alert | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
-| Installing it to the home screen | It opens full screen with the Munshi icon | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
-| The vibrations, eyes closed | You can tell success, failure and warning apart 9 times out of 10; the short taps are felt on your phone | [#29](https://github.com/wajih-rathore/munshi/issues/29), [#33](https://github.com/wajih-rathore/munshi/issues/33) |
-| Sounds with the phone on silent or vibrate | You know what is happening | [#33](https://github.com/wajih-rathore/munshi/issues/33) |
-| Hold to your ear (open `/dev/ear` first) | The phone counts as stereo; you hear the balance at your ear; a friend 1 metre away can't; it stops when you lower the phone | [#36](https://github.com/wajih-rathore/munshi/issues/36), [#37](https://github.com/wajih-rathore/munshi/issues/37) |
-| TalkBack on: balance, paying Ali Aan, the scam pause, cancel | Done without sighted help; only one voice speaks; double-tap and double-tap-and-hold work | [#30](https://github.com/wajih-rathore/munshi/issues/30) |
-| The camera tone with a printed bill, blindfolded | The bill is framed in under 20 seconds; the spoken prompts are clear over the tone | [#31](https://github.com/wajih-rathore/munshi/issues/31), [#43](https://github.com/wajih-rathore/munshi/issues/43) |
-| Urdu: read every Urdu line and listen to the Urdu voice | The wording is natural and respectful; numbers and names are read correctly; "lakh" sounds right in ear mode | [#44](https://github.com/wajih-rathore/munshi/issues/44) |
-| Speaking Urdu and Roman Urdu to it | It understands everyday phrasing, e.g. "bijli ka bill dena hai", "ruk jao" | [#44](https://github.com/wajih-rathore/munshi/issues/44) |
+**Step-by-step scenarios, with what counts as a pass and where to report: [TESTING.md](TESTING.md).**
 
 ## Where the demo is simulated
 The bank, its balance and its payees are simulated (Sahulat Bank). Bill payments and Raast transfers use the shapes of real Pakistani payment APIs but go to the simulated bank.
