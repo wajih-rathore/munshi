@@ -15,6 +15,7 @@ import { cancelSpeech, speak } from "@/verbi/audio/tts";
 import { captureDocument, openCamera, stopCamera, torchControl } from "@/verbi/camera/capture";
 import { alignment, createQrSteadyWatch, type GuidanceState, type Quad, smoothAlignment, startGuidance } from "@/verbi/camera/guidance";
 import { ocrBill, releaseOcr } from "@/verbi/camera/ocr";
+import { cameraPermissionState, deniedKind } from "@/verbi/camera/permission";
 import { scanQr } from "@/verbi/camera/qr";
 import { readBillWithVision, readNote } from "@/verbi/camera/vision";
 import type { CameraResult, ScanMode } from "@/verbi/dialogue/types";
@@ -149,7 +150,7 @@ export function CameraScreen({
       await v.play(); // resumes a frozen frame on "scan again"
     } catch (e) {
       const denied = e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError");
-      return fail(r, denied ? "denied" : "camera");
+      return fail(r, denied ? deniedKind(await cameraPermissionState()) : "camera");
     }
     if (!r.live) return;
     setPhase({ kind: "aiming" });

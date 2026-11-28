@@ -43,7 +43,8 @@ export const enCamera = {
   /** Spoken after a payable read-back: what to do next. */
   payHint: { bill: "To pay it, press Pay this bill.", qr: "To pay, press Pay." },
   failed: {
-    denied: "The camera is not allowed. Allow it in your phone's settings, then try again.",
+    deniedBlocked: "The camera is blocked for this site. Tap the icon next to the address bar, then Permissions, then Camera, then Allow. Then try again.",
+    deniedPhone: "Your phone is not letting Chrome use the camera. Open Settings, then Apps, then Chrome, then Permissions, then Camera, then Allow. Then try again.",
     camera: "The camera did not open. Try again.",
     offline: "The camera tools did not load. Check the internet, then try again.",
     bill: "I could not read this bill. Hold it flat in good light, then try again.",
