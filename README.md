@@ -1,10 +1,10 @@
 # Munshi
 
-<img src="docs/screenshots/bank-home-phone.png" width="230" align="left" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay: Akif, Wajih, Ali Aan, Sagar">
+<img src="docs/screenshots/bank-home-phone.png" width="230" align="right" alt="Sahulat Bank home screen with a Talk to your bank button, balance, and people to pay: Akif, Wajih, Ali Aan, Sagar">
 
 **A banking companion for blind, low-vision and elderly people, and anyone who can't read a screen.** Talk to your bank in Urdu or English, point your camera at a bill, and approve with your fingerprint.
 
-[**Live app**](https://askmunshi.vercel.app) · Track 3: FinTech & Financial Inclusion, Capital Youth Expo 2026 · Team Noctis, FAST University, Islamabad
+[**Live app**](https://askmunshi.vercel.app) · [**Demo video**](https://youtu.be/xKc9KiSpgVA) · Track 3: FinTech & Financial Inclusion, Capital Youth Expo 2026 · Team Noctis, FAST University, Islamabad
 
 Munshi lives inside a bank's app as a "Talk to your bank" button (shown here in a demo bank, Sahulat Bank). It is for blind and low-vision people, people who can't read, elderly customers, and the families who look after them.
 
@@ -14,7 +14,7 @@ Munshi lives inside a bank's app as a "Talk to your bank" button (shown here in 
 **Protection built in:** your fingerprint approves every payment; a scam call mid-payment makes Munshi stop and ask, and family can block it.<br>
 **Private by design:** in Private mode, names and amounts go only into your earphones.
 
-<br clear="left">
+<br clear="right">
 
 ## The problem
 
