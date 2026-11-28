@@ -66,7 +66,7 @@ Automated tests cover the logic. These checks need a person and a real Android p
 
 **Steps**
 1. Reset demo. On the laptop, switch to the console tab so the guardian tab is in the background.
-2. On the phone open https://askmunshi.vercel.app/verbi?dev=1, tick **On a call**, then hold and say "send fifty thousand to Bilal Ahmed".
+2. On the phone open https://askmunshi.vercel.app/verbi?dev=1, tick **On a call** (the demo's simulated call flag; Munshi never hears a real call), then hold and say "send fifty thousand to Bilal Ahmed".
 3. On the laptop, look at the notification, then click it.
 4. Click **Block transfer**.
 5. Repeat steps 2 and 3. This time **press and hold "Hold to allow"** on the laptop.
