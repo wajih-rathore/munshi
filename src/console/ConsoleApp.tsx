@@ -244,6 +244,7 @@ function Captions({ lines }: { lines: Line[] }) {
   const stuck = useRef(true);
   useEffect(() => {
     const el = list.current;
+    if (!lines.length) stuck.current = true; // Reset: follow new lines again
     if (el && stuck.current) el.scrollTop = el.scrollHeight;
   }, [lines]);
   if (!lines.length) return <p className="text-stage-body text-stage-text-2">{t.quiet}</p>;
@@ -251,11 +252,13 @@ function Captions({ lines }: { lines: Line[] }) {
     // Newest at the bottom; scroll up for older lines. They fade at the top instead of being cut mid-glyph.
     <ol
       ref={list}
+      tabIndex={0}
+      aria-label={t.hears}
       onScroll={(e) => {
         const el = e.currentTarget;
         stuck.current = shouldStick(el.scrollTop, el.scrollHeight, el.clientHeight);
       }}
-      className="flex h-full flex-col gap-5 overflow-y-auto [&>li:first-child]:mt-auto [mask-image:linear-gradient(to_bottom,transparent,black_6rem)]"
+      className="flex h-full flex-col gap-5 overflow-y-auto pt-24 [&>li:first-child]:mt-auto [mask-image:linear-gradient(to_bottom,transparent,black_6rem)]"
     >
       {lines.map((line) => (
         <motion.li
