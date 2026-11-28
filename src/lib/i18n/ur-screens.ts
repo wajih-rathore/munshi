@@ -176,6 +176,7 @@ export const urScreens: typeof enScreens = {
   frozen: {
     frozen: "رقم بھیجنا بند ہے",
     locked: "لاک ہے",
+    unfreeze: "رقم بھیجنا کھولیں",
     unlock: "کھولنے کے لیے انگوٹھا رکھیں",
     arrive: {
       frozen: "رقم بھیجنا بند ہے۔ آپ کے اکاؤنٹ سے کچھ نہیں جا سکتا۔ کھولنے کے لیے کہیں بھی دبا کر بات کریں۔",

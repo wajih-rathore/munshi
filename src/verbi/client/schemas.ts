@@ -30,6 +30,7 @@ export const SummarySchema = z.object({
   accountTail: z.string(),
   balance: z.number(),
   currency: z.literal("PKR"),
+  frozen: z.boolean().optional(), // lets a reopened Verbi know the bank still has transfers frozen
 }) satisfies z.ZodType<AccountSummary>;
 
 const RiskSchema = z.object({

@@ -13,6 +13,7 @@ import { useAtEar } from "@/verbi/audio/ear/detector";
 import { unlockAudio } from "@/verbi/audio/earcons";
 import { cancelSpeech, getSelfVoicing, setRate, setSelfVoicing } from "@/verbi/audio/tts";
 import { createApi } from "@/verbi/client";
+import { SummarySchema } from "@/verbi/client/schemas";
 import type { CameraResult, ScanMode } from "@/verbi/dialogue";
 import { DevInjector } from "@/verbi/dialogue/dev";
 import { arrival } from "@/verbi/screens/arrival";
@@ -47,6 +48,15 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
   const state = useSyncExternalStore(dialogue.subscribe, dialogue.getState, dialogue.getState);
   const [answered, setAnswered] = useState<string | null>(null); // guard question answered, by payment intent id
   const [guardian, setGuardian] = useState(DEMO_GUARDIAN);
+  useEffect(() => {
+    fetch(`${baseUrl}/bank/summary`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const s = SummarySchema.safeParse(data);
+        if (s.success && s.data.frozen) dialogue.dispatch({ type: "set_frozen", frozen: true });
+      })
+      .catch(() => {}); // no server: stays unfrozen
+  }, [baseUrl, dialogue]);
   useEffect(() => {
     fetch(`${baseUrl}/account/guardian`, { cache: "no-store" })
       .then((res) => res.json())
@@ -116,6 +126,8 @@ function Running({ baseUrl, prefs }: { baseUrl: string; prefs: Prefs }) {
       case "repeat":
       case "cancel":
         return send({ type: "intent", intent: { type: a.type } });
+      case "unfreeze":
+        return send({ type: "heard", text: "unfreeze" });
       case "menu":
         return send({ type: "open", screen: "menu" });
       case "pick":

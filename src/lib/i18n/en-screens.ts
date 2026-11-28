@@ -191,6 +191,7 @@ export const enScreens = {
   frozen: {
     frozen: "Transfers frozen",
     locked: "Locked",
+    unfreeze: "Unfreeze",
     unlock: "Hold to unlock",
     arrive: {
       frozen: "Transfers are frozen. Nothing can leave your account. Hold anywhere and talk to unfreeze.",

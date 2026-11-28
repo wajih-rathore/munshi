@@ -383,6 +383,15 @@ describe("send money", () => {
     expect(s.apis.some((x) => x.call === "payees" || x.call === "prepare")).toBe(false);
   });
 
+  it("unfreeze: a reopened Verbi learns the frozen state from the bank, then voice (en/ur) opens the thumbprint", () => {
+    const opened = run(PRIVATE, { type: "set_frozen", frozen: true }).s;
+    expect(opened.frozen).toBe(true);
+    for (const said of ["unfreeze", "ان فریز کرو", "اکاؤنٹ کھولو", "khol do"])
+      expect(run(opened, heard(said)).s).toMatchObject({ screen: "unlock", flow: { kind: "unlock" } });
+    const bal = run({ ...PRIVATE, flow: { kind: "wait", for: "summary" } }, { type: "summary", summary: { holderName: "A", accountTail: "1", balance: 5, currency: "PKR", frozen: true } });
+    expect(bal.s.frozen).toBe(true);
+  });
+
   it("unfreeze: asking opens the thumbprint, the passkey unfreezes; a failed fingerprint stays locked", () => {
     const frozen = { ...PRIVATE, frozen: true };
     expect(run(frozen, heard("unfreeze my account")).s).toMatchObject({ screen: "unlock", flow: { kind: "unlock" } });
