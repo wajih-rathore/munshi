@@ -40,7 +40,8 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 
 ## For banks
 - ✅ It drops into any bank app as a "Talk to your bank" button, shown here inside a demo bank, Sahulat Bank.
-- ✅ It runs on any Android phone, with nothing to install.
+- ✅ It runs in the browser on any smartphone, Android or iPhone, with nothing to install.
+  Built and tested on Android with Chrome. On iPhone, vibration feedback isn't available (iPhone browsers have no vibration API).
 - ✅ It helps banks meet State Bank of Pakistan rules on accessible banking for blind customers.
 
 ## Coming next
@@ -48,7 +49,7 @@ Munshi lives inside your bank's app. You talk to it, point your camera, and appr
 - 🧪 Learn the vibrations: each outcome feels different ([#29](https://github.com/wajih-rathore/munshi/issues/29))
 
 ## Needs a human to test
-Automated tests cover the logic, but a few things can only be judged by a person on a real Android phone with Chrome: voice in a noisy room, the camera tone, vibrations, TalkBack, hold-to-ear, Urdu wording and notifications.
+Automated tests cover the logic, but a few things can only be judged by a person on a real phone: voice in a noisy room, the camera tone, vibrations, TalkBack, hold-to-ear, Urdu wording and notifications.
 
 **Step-by-step scenarios, with what counts as a pass and where to report: [TESTING.md](TESTING.md).**
 

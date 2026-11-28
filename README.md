@@ -54,7 +54,7 @@ Voice proposes, the fingerprint decides. When you ask to pay, Munshi reads the p
 
 ## Try it
 
-Open https://askmunshi.vercel.app on an Android phone with Chrome and sign in with the phone's fingerprint. Munshi opens from the "Talk to your bank" button (it lives at `/verbi`; add `?dev=1` to type instead of speaking). Step-by-step test scripts: [TESTING.md](TESTING.md).
+Open https://askmunshi.vercel.app on any smartphone (Android with Chrome works best) and sign in with the phone's fingerprint. Munshi opens from the "Talk to your bank" button (it lives at `/verbi`; add `?dev=1` to type instead of speaking). Step-by-step test scripts: [TESTING.md](TESTING.md).
 
 1. **Balance and pay.** Hold the screen and say "What's my balance?", then "Send five thousand to Ali Aan." Check the read-back, hold your thumb, use your fingerprint. Other payees: Akif Jawad, Wajih Rathore, Sagar Mehmood.
 2. **Point and pay.** Choose Pay bill and point the camera at a printed bill from [`public/demo/bills`](public/demo/bills), or Scan for the printed test QR codes in [`public/demo/qr`](public/demo/qr). Test codes only, no real money moves.
@@ -82,7 +82,7 @@ Open https://askmunshi.vercel.app on an Android phone with Chrome and sign in wi
 |---|---|
 | **Innovation & Creativity** | Voice and camera banking inside the bank's own app, in Urdu and English. A scam pause during phone calls, [Family Guard](FEATURES.md) approvals from a relative's phone, and Private mode (names and amounts only in earphones). Payment notes that try to give orders are read out, never obeyed. |
 | **Technical Execution & Functionality** | [Live app](https://askmunshi.vercel.app). 1136 unit tests (Vitest, 45 files) and 21 end-to-end browser tests (Playwright, `e2e/`). Passkey (WebAuthn) signing per payee and amount. AI via Groq with a mock fallback when no key is set. On-device OCR and vision (Tesseract.js, OpenCV.js). Real-phone checks: [TESTING.md](TESTING.md). |
-| **Real-World Impact & Viability** | [The problem numbers](#the-problem): 4.3 million Pakistanis have difficulty seeing, and 58.3% of surveyed blind people were denied digital banking. Banks are the customers: Munshi plugs into a bank's app through one adapter. Backed by SBP's accessibility circulars and the SBP Regulatory Sandbox application (cohort 2). Runs on any Android phone in Chrome, nothing to install. |
+| **Real-World Impact & Viability** | [The problem numbers](#the-problem): 4.3 million Pakistanis have difficulty seeing, and 58.3% of surveyed blind people were denied digital banking. Banks are the customers: Munshi plugs into a bank's app through one adapter. Backed by SBP's accessibility circulars and the SBP Regulatory Sandbox application (cohort 2). Runs on any smartphone, nothing to install. |
 | **Presentation, UI/UX & Pitch Clarity** | [Demo video](https://youtu.be/xKc9KiSpgVA) (1:41, under the 2-minute limit) and [pitch deck (PDF)](docs/pitch/deck/Munshi-pitch-deck.pdf). Every screen speaks itself and works by touch, hold and voice. Accessible design: [docs/DESIGN.md](docs/DESIGN.md). |
 
 ## Tech stack
