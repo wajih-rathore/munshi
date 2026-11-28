@@ -12,7 +12,7 @@ Source labels: **PRIMARY** = official data or docs. **SECONDARY** = news or vend
 - Demoed inside "Sahulat Bank", our fictional reference bank.
 
 **Notes (15 s):** Name, team, track. State the one line once. Do not read the stats here.
-**Track:** register under whichever track the team entered (still unknown in `docs/02`): Track 5 (Urdu & Regional Tech) or Track 3 (FinTech & Financial Inclusion).
+**Track:** Track 3, FinTech & Financial Inclusion.
 
 ## 2. Most people with the least access are the ones banking apps assume can read a screen
 - Only **27.3%** of adults in Pakistan have an account; only **11.9% of women** (men 42.3%).

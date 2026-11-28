@@ -4,7 +4,7 @@ Banking for people that banking apps leave out.
 
 Live: https://askmunshi.vercel.app
 
-Track 5: Urdu & Regional Tech (Capital Youth Expo 2026 hackathon)
+Track 3: FinTech & Financial Inclusion (Capital Youth Expo 2026 hackathon)
 
 ## What it is
 
